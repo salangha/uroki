@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Твой музей — квест по окружающему миру</title>
+<style>
+  :root{
+    --bg:#151226; --panel:#221d3d; --panel2:#2b2450; --gold:#e8b830; --gold2:#f7d774;
+    --text:#fff6e6; --muted:#b9b0d6; --good:#3fbf6f; --bad:#e05252; --wood:#6b4226;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  [hidden]{display:none !important;}
+  html{font-size:20px;}
+  body{
+    font-family:Verdana,'Segoe UI',Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -100px,#2b2450 0%,var(--bg) 60%);
+    color:var(--text); min-height:100vh; font-size:1.35rem; line-height:1.5;
+  }
+  #app{max-width:1150px; margin:0 auto; padding:26px 30px 70px;}
+  header{
+    position:sticky; top:0; z-index:50; background:#1b1732ee; backdrop-filter:blur(4px);
+    border-bottom:3px solid var(--gold); padding:12px 26px;
+    display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+  }
+  header .logo{font-size:1.5rem; font-weight:bold; color:var(--gold2); white-space:nowrap;}
+  header .who{color:var(--muted); font-size:1.05rem;}
+  header .spacer{flex:1;}
+  .chip{background:var(--panel2); border:2px solid #463c78; border-radius:14px; padding:6px 16px; font-size:1.15rem; font-weight:bold;}
+  .chip small{color:var(--muted); font-weight:normal; font-size:.9rem;}
+  .hbtn{
+    background:var(--panel2); color:var(--text); border:2px solid #463c78; border-radius:14px;
+    padding:8px 16px; font-size:1.05rem; cursor:pointer; font-family:inherit;
+  }
+  .hbtn:hover{border-color:var(--gold);}
+  .hbtn.on{border-color:var(--gold); color:var(--gold2);}
+  h1{font-size:2.1rem; color:var(--gold2); margin:18px 0 10px; text-align:center;}
+  h2{font-size:1.6rem; color:var(--gold2); margin:12px 0 8px;}
+  .center{text-align:center;}
+  .muted{color:var(--muted);}
+  .btn{
+    display:inline-block; background:linear-gradient(180deg,#f3cd62,#e0a71f); color:#241a05;
+    border:none; border-radius:18px; padding:16px 40px; font-size:1.45rem; font-weight:bold;
+    cursor:pointer; font-family:inherit; box-shadow:0 6px 0 #9a6f0d; transition:transform .08s;
+    margin:10px 6px;
+  }
+  .btn:active{transform:translateY(4px); box-shadow:0 2px 0 #9a6f0d;}
+  .btn.ghost{
+    background:var(--panel2); color:var(--text); box-shadow:0 6px 0 #14102b; border:2px solid #463c78;
+  }
+  .btn.small{font-size:1.1rem; padding:10px 22px; box-shadow:0 4px 0 #9a6f0d;}
+  .btn.big{font-size:1.7rem; padding:20px 54px;}
+  .btn:disabled{opacity:.45; cursor:default;}
+  .card{
+    background:var(--panel); border:3px solid #463c78; border-radius:22px;
+    padding:26px 30px; margin:16px 0; animation:fadeIn .35s;
+  }
+  @keyframes fadeIn{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+  .glow{border-color:var(--gold); box-shadow:0 0 26px #e8b83044;}
+  /* ---------- титул ---------- */
+  .titleScreen{text-align:center; padding-top:40px;}
+  .facade{font-size:7rem; line-height:1; filter:drop-shadow(0 0 30px #e8b83066);}
+  .titleScreen h1{font-size:3rem; margin:10px 0;}
+  .subtitle{font-size:1.4rem; color:var(--muted);}
+  .nameRow{margin:26px 0 6px;}
+  .nameRow input{
+    font-family:inherit; font-size:1.6rem; text-align:center; color:var(--text);
+    background:var(--panel); border:3px solid var(--gold); border-radius:16px; padding:12px 20px; width:340px;
+  }
+  /* ---------- хаб ---------- */
+  .zalGrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:18px; margin-top:18px;}
+  .zal{
+    background:var(--panel); border:3px solid #463c78; border-radius:20px; padding:20px 22px;
+    cursor:pointer; transition:transform .12s, border-color .12s; position:relative;
+  }
+  .zal:hover{transform:translateY(-4px); border-color:var(--gold);}
+  .zal.locked{opacity:.55; filter:grayscale(.5);}
+  .zal.locked:hover{transform:none; border-color:#463c78;}
+  .zal .ic{font-size:2.6rem;}
+  .zal .nm{font-size:1.3rem; font-weight:bold; margin:6px 0 2px;}
+  .zal .st{color:var(--muted); font-size:1.02rem;}
+  .zal .lock{position:absolute; top:14px; right:16px; font-size:1.5rem;}
+  .pulse{animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #e8b83000;} 50%{box-shadow:0 0 24px 6px #e8b83055;}}
+  /* ---------- зал ---------- */
+  .miniGrid{display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin:12px 0;}
+  .miniBox{width:210px; background:linear-gradient(180deg,#2b2450,#1b1732); border:4px solid var(--gold); border-radius:16px; padding:12px; text-align:center;}
+  .miniBox .mn{font-size:1rem; margin-top:6px;}
+  .pedestal{
+    display:flex; justify-content:center; align-items:center;
+    min-height:340px; margin:14px 0;
+  }
+  .plaqueBox{background:linear-gradient(180deg,#2b2450,#1b1732); border:6px solid var(--gold); border-radius:24px; padding:26px; text-align:center; box-shadow:0 0 40px #e8b83033;}
+  .plaqueEmpty{font-size:5rem; color:#463c78; border:5px dashed #463c78; border-radius:24px; padding:60px 70px; text-align:center;}
+  /* ---------- миссия ---------- */
+  .taskHead{display:flex; align-items:center; gap:14px; margin-bottom:14px; flex-wrap:wrap;}
+  .stageTag{
+    background:var(--gold); color:#241a05; font-weight:bold; border-radius:12px; padding:5px 16px; font-size:1.1rem;
+  }
+  .stageTag.boss{background:var(--bad); color:#fff;}
+  .stageTag.exc{background:#5b8dd9; color:#fff;}
+  .progressWrap{flex:1; min-width:160px; background:#14102b; border-radius:12px; height:22px; overflow:hidden; border:2px solid #463c78;}
+  .progressBar{height:100%; background:linear-gradient(90deg,#f3cd62,#e0a71f); transition:width .3s;}
+  .question{font-size:1.75rem; font-weight:bold; margin:18px 0 20px; line-height:1.4;}
+  .opts{display:grid; grid-template-columns:repeat(auto-fit,minmax(400px,1fr)); gap:16px;}
+  .opt{
+    background:var(--panel2); border:3px solid #463c78; border-radius:18px; padding:18px 20px;
+    font-size:1.35rem; cursor:pointer; display:flex; gap:16px; align-items:center; transition:border-color .12s, transform .08s;
+    font-family:inherit; color:var(--text); text-align:left;
+  }
+  .opt:hover{border-color:var(--gold); transform:translateY(-2px);}
+  .opt .num{
+    background:var(--gold); color:#241a05; min-width:52px; height:52px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center; font-size:1.5rem; font-weight:bold; flex-shrink:0;
+  }
+  .opt.correct{border-color:var(--good); background:#1d3d2b;}
+  .opt.wrong{border-color:var(--bad); background:#3d1d1d;}
+  .opt.sel{border-color:var(--gold2); background:#3a305f;}
+  .opts.locked .opt{pointer-events:none; opacity:.92;}
+  .tfRow{display:flex; gap:22px; justify-content:center; flex-wrap:wrap;}
+  .tfRow .opt{min-width:260px; justify-content:center; font-size:1.6rem; padding:26px;}
+  /* ---------- сортировка ---------- */
+  .tray{
+    background:#14102b; border:3px dashed #463c78; border-radius:18px;
+    padding:14px; display:flex; flex-wrap:wrap; gap:12px; min-height:96px; margin-bottom:16px;
+  }
+  .sortItem{
+    background:var(--panel2); border:3px solid #463c78; border-radius:14px; padding:10px 16px;
+    font-size:1.3rem; cursor:grab; user-select:none; display:flex; gap:10px; align-items:center;
+  }
+  .sortItem.sel{border-color:var(--gold2); background:#3a305f; transform:scale(1.05);}
+  .sortItem.wrongFlash{animation:shake .4s; border-color:var(--bad);}
+  @keyframes shake{0%,100%{transform:translateX(0);} 25%{transform:translateX(-8px);} 75%{transform:translateX(8px);}}
+  .sortZones{display:flex; gap:16px; flex-wrap:wrap;}
+  .zone{
+    flex:1; min-width:230px; background:#1b1732; border:4px solid #463c78; border-radius:16px;
+    padding:14px; min-height:190px; transition:border-color .15s;
+  }
+  .zone.over{border-color:var(--gold);}
+  .zone .zt{text-align:center; font-weight:bold; font-size:1.25rem; margin-bottom:10px; padding-bottom:8px; border-bottom:2px solid #463c78;}
+  .zone .chips{display:flex; flex-wrap:wrap; gap:10px;}
+  /* ---------- фидбек ---------- */
+  .feedback{
+    border-radius:18px; padding:20px 24px; margin-top:20px; font-size:1.3rem; animation:fadeIn .3s;
+    border:3px solid;
+  }
+  .feedback.ok{border-color:var(--good); background:#1d3d2b;}
+  .feedback.no{border-color:var(--bad); background:#3d1d1d;}
+  .feedback .ft{font-weight:bold; font-size:1.5rem; margin-bottom:6px;}
+  /* ---------- экспозиция ---------- */
+  .expoCard{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:4px solid var(--gold); border-radius:26px; padding:40px 44px; text-align:center;
+    animation:fadeIn .35s;
+  }
+  .expoCard .ic{font-size:6rem; line-height:1.15;}
+  .expoCard .t{font-size:2rem; font-weight:bold; color:var(--gold2); margin:14px 0 12px;}
+  .expoCard .x{font-size:1.5rem; line-height:1.55;}
+  /* ---------- модалка подсказки ---------- */
+  .modalBg{
+    position:fixed; inset:0; background:#0b0918cc; z-index:100; display:flex;
+    align-items:center; justify-content:center; padding:30px;
+  }
+  .modalBox{
+    background:var(--panel); border:4px solid var(--gold); border-radius:24px;
+    max-width:820px; width:100%; max-height:82vh; overflow:auto; padding:28px 32px;
+  }
+  .modalBox .mrow{display:flex; gap:14px; margin-bottom:14px; align-items:flex-start;}
+  .modalBox .mi{font-size:2rem; flex-shrink:0;}
+  .modalBox .mt{font-weight:bold; color:var(--gold2);}
+  /* ---------- церемония ---------- */
+  .ceremony{text-align:center;}
+  .frame{
+    display:inline-block; background:linear-gradient(180deg,#2b2450,#1b1732);
+    border:10px solid var(--gold); border-radius:26px; padding:30px 40px;
+    box-shadow:0 0 60px #e8b83066; animation:pop .6s;
+  }
+  @keyframes pop{0%{transform:scale(.4); opacity:0;} 70%{transform:scale(1.06);} 100%{transform:scale(1); opacity:1;}}
+  .diploma{
+    background:#f7efdc; color:#3a2a10; border-radius:16px; padding:20px 30px; margin:22px auto;
+    max-width:640px; font-size:1.35rem; border:6px double #a98544;
+  }
+  .xpGain{font-size:1.7rem; font-weight:bold; color:var(--gold2); margin:10px 0;}
+  .rankup{
+    background:linear-gradient(180deg,#f3cd62,#e0a71f); color:#241a05; border-radius:16px;
+    display:inline-block; padding:12px 30px; font-size:1.4rem; font-weight:bold; margin:12px 0; animation:pulse 1.2s infinite;
+  }
+  /* ---------- отчёт ---------- */
+  table.rep{border-collapse:collapse; width:100%; margin-top:14px; font-size:1.15rem;}
+  table.rep th, table.rep td{border:2px solid #463c78; padding:10px 14px; text-align:left;}
+  table.rep th{background:var(--panel2); color:var(--gold2);}
+  .cf{position:fixed; top:-30px; width:14px; height:20px; z-index:999; animation:fall linear forwards; border-radius:3px;}
+  @keyframes fall{to{transform:translateY(112vh) rotate(720deg);}}
+  #toasts{position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:200; display:flex; flex-direction:column; gap:10px; align-items:center;}
+  .toast{
+    background:#f3cd62; color:#241a05; font-weight:bold; border-radius:14px; padding:12px 26px;
+    font-size:1.15rem; animation:fadeIn .25s; box-shadow:0 6px 20px #00000066;
+  }
+  .danger{background:#3d1d1d; border-color:var(--bad);}
+  /* ---------- режим учителя ---------- */
+  .tnav{
+    position:fixed; bottom:14px; right:14px; z-index:150; display:flex; gap:10px;
+    background:#1b1732dd; border:2px solid var(--gold); border-radius:14px; padding:10px;
+  }
+</style>
+</head>
+<body>
+<header id="hdr" hidden>
+  <span class="logo">🏛 Твой музей</span>
+  <span class="who" id="whoName"></span>
+  <span class="spacer"></span>
+  <span class="chip"><small>⭐ </small><span id="xpVal">0</span></span>
+  <span class="chip"><small>🎖 </small><span id="rankVal"></span></span>
+  <button class="hbtn" id="btnSound" title="Звук">🔊</button>
+  <button class="hbtn" id="btnTeacher" title="Режим учителя: свободный переход между экранами">👁</button>
+  <button class="hbtn" id="btnReport">📊 Отчёт куратора</button>
+  <button class="hbtn" id="btnHome" hidden>🚪 В музей</button>
+</header>
+<main id="app"></main>
+<div id="toasts"></div>
+
+<script>
+'use strict';
+/* ================= состояние ================= */
+const KEY='museumQuestV1';
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+let S = load() || { name:'', xp:0, done:[], stats:{}, sound:true, teacher:false };
+if(S.teacher===undefined) S.teacher=false;
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+const RANKS=[[0,'Стажёр музея'],[200,'Помощник смотрителя'],[500,'Младший хранитель'],[900,'Хранитель'],[1400,'Магистр музея'],[2000,'Легенда музея']];
+function rankIdx(xp){ let i=0; RANKS.forEach((r,k)=>{ if(xp>=r[0]) i=k; }); return i; }
+function rankName(xp){ return RANKS[rankIdx(xp)][1]; }
+
+const ZALS=[
+  {id:'priroda', name:'Зал природы', icon:'🌿', open:true},
+  {id:'cosmos',  name:'Зал космоса и Земли', icon:'🪐', open:true},
+  {id:'map',     name:'Зал карты России', icon:'🗺️', open:false},
+  {id:'zones',   name:'Зал природных зон', icon:'🐻‍❄️', open:false},
+  {id:'human',   name:'Зал человека', icon:'🫀', open:false},
+  {id:'history', name:'Зал истории', icon:'⚔️', open:false},
+  {id:'citizen', name:'Зал гражданина', icon:'⚖️', open:false},
+];
+
+/* ================= случайность ================= */
+function shuffle(a){
+  const r=[...a];
+  for(let i=r.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [r[i],r[j]]=[r[j],r[i]]; }
+  return r;
+}
+function sample(arr,n){ return shuffle(arr).slice(0,Math.min(n,arr.length)); }
+
+/* ================= экспонаты (SVG) ================= */
+const EXHIBIT_SVGS={
+ dino:`
+<svg viewBox="0 0 340 300" style="width:100%;display:block">
+  <rect x="4" y="4" width="332" height="292" rx="20" fill="#2a2438" stroke="#e8b830" stroke-width="7"/>
+  <line x1="44" y1="256" x2="296" y2="256" stroke="#e8b830" stroke-width="4" opacity=".45"/>
+  <g stroke="#f3e9d2" stroke-width="9" stroke-linecap="round" fill="none">
+    <path d="M70,168 C110,136 160,136 205,158 C238,172 268,168 300,128"/>
+    <path d="M100,150 C100,180 112,192 126,186"/>
+    <path d="M118,146 C119,178 131,192 145,187"/>
+    <path d="M136,143 C138,176 150,191 164,186"/>
+    <path d="M154,141 C157,172 169,187 182,182"/>
+    <path d="M60,190 L60,226 L44,252 M60,226 L76,252"/>
+    <path d="M176,184 L190,224 L176,252 M190,224 L206,250"/>
+    <path d="M148,158 L162,176"/>
+    <path d="M96,108 C104,128 92,150 72,160"/>
+  </g>
+  <g>
+    <path d="M30,84 L100,76 L112,98 L96,126 L58,132 L32,112 Z" fill="#f3e9d2"/>
+    <circle cx="84" cy="100" r="9" fill="#2a2438"/>
+    <path d="M36,116 L92,124" stroke="#2a2438" stroke-width="5"/>
+  </g>
+  <text x="170" y="284" text-anchor="middle" fill="#e8b830" font-size="17" font-family="Verdana">Тираннозавр · 66 млн лет</text>
+</svg>`,
+ butterflies:`
+<svg viewBox="0 0 340 300" style="width:100%;display:block">
+  <rect x="4" y="4" width="332" height="292" rx="20" fill="#2a2438" stroke="#e8b830" stroke-width="7"/>
+  <rect x="26" y="30" width="288" height="226" rx="12" fill="#332b52" stroke="#463c78" stroke-width="3"/>
+  <g transform="translate(105,120)">
+    <ellipse cx="-16" cy="-10" rx="19" ry="12" fill="#e0863a" transform="rotate(-28 -16 -10)" stroke="#7a4a12" stroke-width="2"/>
+    <ellipse cx="16" cy="-10" rx="19" ry="12" fill="#e0863a" transform="rotate(28 16 -10)" stroke="#7a4a12" stroke-width="2"/>
+    <ellipse cx="-11" cy="10" rx="13" ry="10" fill="#c96f2a" transform="rotate(20 -11 10)" stroke="#7a4a12" stroke-width="2"/>
+    <ellipse cx="11" cy="10" rx="13" ry="10" fill="#c96f2a" transform="rotate(-20 11 10)" stroke="#7a4a12" stroke-width="2"/>
+    <line x1="0" y1="-18" x2="0" y2="20" stroke="#f3e9d2" stroke-width="4" stroke-linecap="round"/>
+    <path d="M0,-18 Q-8,-30 -12,-32 M0,-18 Q8,-30 12,-32" stroke="#f3e9d2" stroke-width="2" fill="none"/>
+  </g>
+  <g transform="translate(172,100)">
+    <ellipse cx="-15" cy="-9" rx="18" ry="11" fill="#6fa8dc" transform="rotate(-28 -15 -9)" stroke="#2a4d7a" stroke-width="2"/>
+    <ellipse cx="15" cy="-9" rx="18" ry="11" fill="#6fa8dc" transform="rotate(28 15 -9)" stroke="#2a4d7a" stroke-width="2"/>
+    <ellipse cx="-10" cy="9" rx="12" ry="9" fill="#5b8dd9" transform="rotate(20 -10 9)" stroke="#2a4d7a" stroke-width="2"/>
+    <ellipse cx="10" cy="9" rx="12" ry="9" fill="#5b8dd9" transform="rotate(-20 10 9)" stroke="#2a4d7a" stroke-width="2"/>
+    <line x1="0" y1="-16" x2="0" y2="19" stroke="#f3e9d2" stroke-width="4" stroke-linecap="round"/>
+    <path d="M0,-16 Q-7,-27 -11,-29 M0,-16 Q7,-27 11,-29" stroke="#f3e9d2" stroke-width="2" fill="none"/>
+  </g>
+  <g transform="translate(238,138)">
+    <ellipse cx="-14" cy="-9" rx="17" ry="11" fill="#e8c53a" transform="rotate(-28 -14 -9)" stroke="#7a6412" stroke-width="2"/>
+    <ellipse cx="14" cy="-9" rx="17" ry="11" fill="#e8c53a" transform="rotate(28 14 -9)" stroke="#7a6412" stroke-width="2"/>
+    <ellipse cx="-9" cy="9" rx="12" ry="9" fill="#c9a52a" transform="rotate(20 -9 9)" stroke="#7a6412" stroke-width="2"/>
+    <ellipse cx="9" cy="9" rx="12" ry="9" fill="#c9a52a" transform="rotate(-20 9 9)" stroke="#7a6412" stroke-width="2"/>
+    <line x1="0" y1="-15" x2="0" y2="18" stroke="#f3e9d2" stroke-width="4" stroke-linecap="round"/>
+    <path d="M0,-15 Q-7,-25 -10,-27 M0,-15 Q7,-25 10,-27" stroke="#f3e9d2" stroke-width="2" fill="none"/>
+  </g>
+  <circle cx="70" cy="70" r="3" fill="#e8b83066"/>
+  <circle cx="290" cy="220" r="3" fill="#e8b83066"/>
+  <circle cx="60" cy="215" r="2.5" fill="#e8b83044"/>
+  <circle cx="280" cy="66" r="2.5" fill="#e8b83044"/>
+  <text x="170" y="284" text-anchor="middle" fill="#e8b830" font-size="17" font-family="Verdana">Тропики · 12 видов</text>
+</svg>`,
+ herbarium:`
+<svg viewBox="0 0 340 300" style="width:100%;display:block">
+  <rect x="4" y="4" width="332" height="292" rx="20" fill="#2a2438" stroke="#e8b830" stroke-width="7"/>
+  <rect x="30" y="34" width="280" height="212" rx="8" fill="#e9dfc4"/>
+  <path d="M90,200 Q60,140 95,90 Q120,120 112,190 Q100,200 90,200 Z" fill="#7d9a5b" stroke="#4c6636" stroke-width="3"/>
+  <path d="M95,90 L98,200" stroke="#4c6636" stroke-width="4"/>
+  <path d="M160,206 Q150,120 170,70 Q196,110 182,200 Q170,210 160,206 Z" fill="#9ab56e" stroke="#4c6636" stroke-width="3"/>
+  <path d="M170,70 L172,206" stroke="#4c6636" stroke-width="4"/>
+  <g transform="translate(240,140)">
+    <ellipse cx="-13" cy="-8" rx="15" ry="10" fill="#d9a03a" transform="rotate(-30 -13 -8)" stroke="#7a5a12" stroke-width="2"/>
+    <ellipse cx="13" cy="-8" rx="15" ry="10" fill="#d9a03a" transform="rotate(30 13 -8)" stroke="#7a5a12" stroke-width="2"/>
+    <line x1="0" y1="-14" x2="0" y2="16" stroke="#8a6a20" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <text x="240" y="180" text-anchor="middle" fill="#8a6a20" font-size="14" font-family="Verdana">ромашка сухая</text>
+  <text x="170" y="284" text-anchor="middle" fill="#e8b830" font-size="17" font-family="Verdana">Гербарий · собран 100 лет назад</text>
+</svg>`,
+ minerals:`
+<svg viewBox="0 0 340 300" style="width:100%;display:block">
+  <rect x="4" y="4" width="332" height="292" rx="20" fill="#2a2438" stroke="#e8b830" stroke-width="7"/>
+  <rect x="26" y="36" width="288" height="218" rx="10" fill="#3a2d1e" stroke="#6b4226" stroke-width="4"/>
+  <rect x="46" y="56" width="248" height="82" rx="8" fill="#241c12"/>
+  <rect x="46" y="152" width="248" height="82" rx="8" fill="#241c12"/>
+  <path d="M84,120 L104,72 L124,120 L104,132 Z" fill="#9a6fd6" stroke="#d8c2f0" stroke-width="2"/>
+  <path d="M160,124 L182,84 L204,124 L182,136 Z" fill="#e8e4da" stroke="#f7f7f7" stroke-width="2"/>
+  <path d="M236,122 L254,88 L272,122 L254,134 Z" fill="#e0a832" stroke="#f7d774" stroke-width="2"/>
+  <path d="M92,216 L112,176 L132,216 L112,228 Z" fill="#3f9a58" stroke="#a8e8bc" stroke-width="2"/>
+  <path d="M170,214 L188,182 L206,214 L188,226 Z" fill="#d95f3a" stroke="#f0b09a" stroke-width="2"/>
+  <path d="M244,218 L262,184 L280,218 L262,230 Z" fill="#5b8dd9" stroke="#a8ccf0" stroke-width="2"/>
+  <text x="170" y="284" text-anchor="middle" fill="#e8b830" font-size="17" font-family="Verdana">Минералы · глубины Земли</text>
+</svg>`,
+ drop:`
+<svg viewBox="0 0 340 300" style="width:100%;display:block">
+  <rect x="4" y="4" width="332" height="292" rx="20" fill="#2a2438" stroke="#e8b830" stroke-width="7"/>
+  <path d="M170,58 C210,120 236,150 236,186 A66,66 0 1,1 104,186 C104,150 130,120 170,58 Z" fill="#5b8dd9" stroke="#a8ccf0" stroke-width="5"/>
+  <ellipse cx="146" cy="168" rx="14" ry="22" fill="#a8ccf0" opacity=".6"/>
+  <path d="M170,222 A52,52 0 0,1 118,170" fill="none" stroke="#f7d774" stroke-width="7" stroke-linecap="round"/>
+  <path d="M118,170 L110,182 M118,170 L128,160" stroke="#f7d774" stroke-width="7" stroke-linecap="round"/>
+  <path d="M170,222 A52,52 0 0,0 222,170" fill="none" stroke="#f7d774" stroke-width="7" stroke-linecap="round"/>
+  <path d="M222,170 L214,160 M222,170 L232,182" stroke="#f7d774" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="170" cy="132" r="9" fill="#f7d774"/>
+  <text x="170" y="284" text-anchor="middle" fill="#e8b830" font-size="17" font-family="Verdana">Круговорот воды · вечно</text>
+</svg>`,
+ globe:`
+<svg viewBox="0 0 340 300" style="width:100%;display:block">
+  <rect x="4" y="4" width="332" height="292" rx="20" fill="#2a2438" stroke="#e8b830" stroke-width="7"/>
+  <path d="M70,236 L130,236 L150,262 L110,262 Z" fill="#6b4226"/>
+  <rect x="166" y="60" width="8" height="190" rx="4" fill="#e8b830"/>
+  <circle cx="170" cy="140" r="86" fill="#3f7fbf" stroke="#a8ccf0" stroke-width="4"/>
+  <path d="M120,92 Q140,78 162,88 Q150,106 128,104 Q118,98 120,92 Z" fill="#7dc47f"/>
+  <path d="M196,84 Q226,92 232,116 Q210,124 194,108 Q188,94 196,84 Z" fill="#7dc47f"/>
+  <path d="M118,150 Q142,142 158,158 Q150,178 128,174 Q114,164 118,150 Z" fill="#7dc47f"/>
+  <path d="M186,150 Q214,146 228,164 Q214,182 192,174 Q182,160 186,150 Z" fill="#c96f2a"/>
+  <path d="M158,206 Q170,196 184,206 Q176,218 162,216 Z" fill="#e8e4da"/>
+  <path d="M104,110 A86,86 0 0,1 170,54" fill="none" stroke="#e8b830" stroke-width="2" opacity=".7"/>
+  <path d="M236,170 A86,86 0 0,1 170,226" fill="none" stroke="#e8b830" stroke-width="2" opacity=".7"/>
+  <text x="170" y="284" text-anchor="middle" fill="#e8b830" font-size="17" font-family="Verdana">Вся Земля · в одном шаре</text>
+</svg>`
+};
+
+/* ================= миссии ================= */
+/* choice/multi: правильный ответ задаётся ТЕКСТОМ (ans / ans-массив), варианты перемешиваются при показе.
+   sort: карточки перемешиваются при показе.
+   Банк заданий: каждое прохождение получает случайный набор. */
+const MISSIONS=[
+ {
+  id:'zhivaya', zal:'priroda', num:1,
+  title:'Живая и неживая природа',
+  story:'Директор, срочная новость! Рабочие нашли в подвале музея старую карту смотрителя. На ней отмечено место, где спрятан экспонат для Зала природы. Но карта работает только для того, кто умеет отличать живую природу от неживой. Собирайся в экспедицию!',
+  exhibit:{name:'Скелет динозавра', caption:'Тираннозавр · жил 66 миллионов лет назад', svg:'dino'},
+  practiceCount:10, bossCount:5,
+  cards:[
+   {icon:'🌍', t:'Что такое природа', x:'Природа — это всё, что существует само по себе, без человека: солнце, воздух, вода, камни, растения, животные.'},
+   {icon:'🌱', t:'Живая природа', x:'Всё, что рождается, дышит, питается, растёт и оставляет потомство: растения, животные, грибы, бактерии и мы с тобой.'},
+   {icon:'☀️', t:'Неживая природа', x:'Солнце, Луна, звёзды, камни, вода, воздух, облака и горы. Они не дышат, не питаются и не растут от еды.'},
+   {icon:'🏠', t:'Рукотворный мир', x:'Всё, что сделал человек: дома, машины, книги, игрушки, ложки. Это НЕ природа — хотя сделано из природных материалов.'},
+   {icon:'🦴', t:'Хитрость старого смотрителя', x:'Стол сделан из дерева, но сам стол — рукотворный. А скелет динозавра? Динозавр был живым, но его скелет давно стал камнем. Природные загадки повсюду!'}
+  ],
+  practiceBank:[
+   {type:'choice', q:'Что такое природа?',
+    opts:['Всё, что существует само по себе','Всё, что придумали люди для удобства','Только растения и животные'],
+    ans:'Всё, что существует само по себе',
+    why:'Природа — это всё, что существует без участия человека: и солнце, и реки, и животные.'},
+   {type:'choice', q:'Какой предмет — рукотворный мир?',
+    opts:['Кружка','Сосна','Ручей','Комар'],
+    ans:'Кружка',
+    why:'Кружку сделал человек. Сосна, ручей и комар — природа.'},
+   {type:'choice', q:'Чем живая природа отличается от неживой?',
+    opts:['Она дышит, питается и растёт','Она самая крупная на свете','Она красивее и ярче всех','Она сделана из стекла'],
+    ans:'Она дышит, питается и растёт',
+    why:'Главные признаки живого: рождение, дыхание, питание, рост, потомство.'},
+   {type:'choice', q:'Растения, животные, грибы и люди — это…',
+    opts:['живая природа','неживая природа','рукотворный мир'],
+    ans:'живая природа',
+    why:'Все они дышат, питаются и растут — это живая природа.'},
+   {type:'choice', q:'Что из этого — рукотворный мир?',
+    opts:['Деревянный стул','Гранитный валун','Глиняный овраг','Снежный сугроб'],
+    ans:'Деревянный стул',
+    why:'Стул сделал человек. Валун, овраг и сугроб создала природа.'},
+   {type:'choice', q:'Выбери карточку, на которой изображена неживая природа',
+    opts:['Вулкан 🌋','Бегемот 🦛','Василёк 🌼','Сом 🐟'],
+    ans:'Вулкан 🌋',
+    why:'Вулкан — неживая природа. Бегемот, василёк и сом — живая.'},
+   {type:'choice', q:'Признак живого существа — это…',
+    opts:['рост и дыхание','цвет и форма','цена и вес','звук и свет'],
+    ans:'рост и дыхание',
+    why:'Живое рождается, дышит, питается, растёт и оставляет потомство.'},
+   {type:'choice', q:'Что общего у гриба, берёзы и кита?',
+    opts:['Они дышат и питаются','Они сделаны людьми','Они всегда неподвижны','Они светятся в темноте'],
+    ans:'Они дышат и питаются',
+    why:'Все трое — живая природа: растут, дышат и питаются.'},
+   {type:'tf', q:'Солнце — это неживая природа.', a:true,
+    why:'Верно! Солнце — раскалённый шар газа: не дышит, не питается.'},
+   {type:'tf', q:'Если камень «покормить», он вырастет.', a:false,
+    why:'Не вырастет! Рост и питание — признаки живого. Камень — неживая природа.'},
+   {type:'tf', q:'Стол сделан из дерева, поэтому стол — живая природа.', a:false,
+    why:'Дерево было живым, но стол сделал человек. Стол — рукотворный мир.'},
+   {type:'tf', q:'Бабочка — часть живой природы.', a:true,
+    why:'Верно! Бабочка рождается, дышит, питается и растёт.'},
+   {type:'tf', q:'Дом — это неживая природа.', a:false,
+    why:'Дом вообще не природа: его построили люди. Это рукотворный мир.'},
+   {type:'tf', q:'Вулкан — часть неживой природы.', a:true,
+    why:'Верно! Вулкан — каменная гора, способная извергаться. Живым он не является.'},
+   {type:'tf', q:'Море — это живая природа.', a:false,
+    why:'Море — вода, неживая природа. Но киты и рыбы в нём — живые!'},
+   {type:'tf', q:'Бактерии такие маленькие, что их нельзя назвать живой природой.', a:false,
+    why:'Можно! Бактерии — живые: они питаются, дышат и размножаются.'},
+   {type:'sort', q:'Разложи карточки по корзинам', cats:['🌿 Живая','☀️ Неживая'],
+    items:[{t:'берёза',e:'🌳',c:0},{t:'камень',e:'🪨',c:1},{t:'бабочка',e:'🦋',c:0},{t:'вода',e:'💧',c:1},{t:'гриб',e:'🍄',c:0},{t:'песок',e:'🏖️',c:1}],
+    why:'Берёза, бабочка и гриб — живые. Камень, вода и песок — неживые.'},
+   {type:'sort', q:'Сложная сортировка — три корзины!', cats:['🌿 Живая','☀️ Неживая','🏠 Рукотворный мир'],
+    items:[{t:'мухомор',e:'🍄',c:0},{t:'облако',e:'⛅',c:1},{t:'стул',e:'🪑',c:2},{t:'дельфин',e:'🐬',c:0},{t:'луна',e:'🌙',c:1},{t:'телефон',e:'📱',c:2}],
+    why:'Мухомор и дельфин — живые. Облако и луна — неживые. Стул и телефон сделал человек.'},
+   {type:'sort', q:'Разложи карточки по корзинам', cats:['🌿 Живая','☀️ Неживая'],
+    items:[{t:'пингвин',e:'🐧',c:0},{t:'река',e:'🏞️',c:1},{t:'одуванчик',e:'🌼',c:0},{t:'скала',e:'⛰️',c:1},{t:'стрекоза',e:'🦟',c:0},{t:'туча',e:'☁️',c:1}],
+    why:'Пингвин, одуванчик и стрекоза — живые. Река, скала и туча — неживые.'},
+   {type:'sort', q:'Сложная сортировка — три корзины!', cats:['🌿 Живая','☀️ Неживая','🏠 Рукотворный мир'],
+    items:[{t:'арбуз',e:'🍉',c:0},{t:'изба',e:'🏠',c:2},{t:'кит',e:'🐋',c:0},{t:'скала',e:'⛰️',c:1},{t:'чайник',e:'🫖',c:2},{t:'звезда',e:'⭐',c:1}],
+    why:'Арбуз и кит — живые. Скала и звезда — неживые. Избу и чайник сделал человек.'},
+   {type:'multi', q:'Выбери все карточки, на которых изображена живая природа',
+    opts:['кот 🐈','гора ⛰️','роза 🌹','море 🌊','пчела 🐝','трактор 🚜'],
+    ans:['кот 🐈','роза 🌹','пчела 🐝'],
+    why:'Кот, роза и пчела — живые. Гора и море — неживая природа, трактор — рукотворный.'},
+   {type:'multi', q:'Выбери все карточки, на которых изображена неживая природа',
+    opts:['песок 🏖️','лиса 🦊','лужа 💦','клён 🌳'],
+    ans:['песок 🏖️','лужа 💦'],
+    why:'Песок и лужа — неживая природа. Лиса и клён — живая.'},
+   {type:'multi', q:'Выбери все карточки, на которых изображён рукотворный мир',
+    opts:['молоток 🔨','пингвин 🐧','плита 🍳','тайга 🌲'],
+    ans:['молоток 🔨','плита 🍳'],
+    why:'Молоток и плиту сделал человек. Пингвин и тайга — природа.'}
+  ],
+  bossBank:[
+   {type:'choice', q:'Водопад — это…',
+    opts:['живая природа','неживая природа','рукотворный мир'],
+    ans:'неживая природа',
+    why:'Водопад — падающая вода, часть неживой природы.'},
+   {type:'tf', q:'Гриб — часть живой природы.', a:true,
+    why:'Грибы растут и питаются — живая природа, да ещё и особое царство!'},
+   {type:'choice', q:'Что НЕ является природой?',
+    opts:['болото','ежевика','океан','самолёт'],
+    ans:'самолёт',
+    why:'Самолёт построили люди — это рукотворный мир.'},
+   {type:'multi', q:'Выбери все карточки, на которых изображена неживая природа',
+    opts:['ручей 🏞️','лиса 🦊','лужа 💦','скала ⛰️'],
+    ans:['ручей 🏞️','лужа 💦','скала ⛰️'],
+    why:'Ручей, лужа и скала — неживая природа. Лиса — живая.'},
+   {type:'choice', q:'Скелет динозавра, который ждёт в экспедиции, — какая это природа?',
+    opts:['живая','неживая','рукотворный мир'],
+    ans:'неживая',
+    why:'Сам динозавр был живым, но скелет давно окаменел — это неживая природа.'},
+   {type:'choice', q:'Какого царства природы не существует?',
+    opts:['царство животных','царство камней','царство растений','царство грибов'],
+    ans:'царство камней',
+    why:'Живые царства: бактерии, грибы, растения, животные. Камни — неживая природа.'},
+   {type:'tf', q:'Человек — часть живой природы.', a:true,
+    why:'Верно! Человек рождается, дышит, растёт — значит, живая природа.'},
+   {type:'choice', q:'Что из этого сделали люди?',
+    opts:['алмаз','ложку','грозу','остров'],
+    ans:'ложку',
+    why:'Ложку сделал человек. Алмаз, гроза и остров — природа.'},
+   {type:'tf', q:'Воздух — неживая природа.', a:true,
+    why:'Верно! Воздух — смесь газов, живым существом он не является.'},
+   {type:'multi', q:'Выбери все карточки, на которых изображена живая природа',
+    opts:['папоротник 🌿','звезда ⭐','муравей 🐜','скала ⛰️'],
+    ans:['папоротник 🌿','муравей 🐜'],
+    why:'Папоротник и муравей — живые. Звезда и скала — неживая природа.'},
+   {type:'choice', q:'Признаки живого верно перечислены в строке:',
+    opts:['питается, дышит, растёт','скрипит, блестит, звенит','стоит, лежит, висит','гремит, сверкает, шумит'],
+    ans:'питается, дышит, растёт',
+    why:'Живое питается, дышит, растёт, размножается и умирает.'}
+  ]
+ },
+ {
+  id:'zhivotnye', zal:'priroda', num:2,
+  title:'Группы животных',
+  story:'Запись старого смотрителя: «В зимнем саду за музеем летает самая редкая бабочка на свете. Коллекцию достанется только тому, кто знает все группы животных: насекомых, рыб, птиц и зверей». Собирайся в зимний сад, директор!',
+  exhibit:{name:'Коллекция тропических бабочек', caption:'Двенадцать видов · тропические леса', svg:'butterflies'},
+  practiceCount:10, bossCount:5,
+  cards:[
+   {icon:'🐜', t:'Насекомые', x:'Шесть ножек — вот их главный признак! Пчела, муравей, бабочка, жук и муха — все насекомые. А вот паук — НЕ насекомое: посчитай его ножки, их восемь!'},
+   {icon:'🐟', t:'Рыбы', x:'Живут в воде, дышат жабрами, плавают с помощью плавников, тело покрыто чешуёй. Карась, щука, сом и даже акула — рыбы.'},
+   {icon:'🐦', t:'Птицы', x:'Перья, клюв и две ноги. Птенцы вылупляются из яиц. Воробей, орёл и сорока — птицы. И даже страус с пингвином — тоже птицы, хоть и не летают!'},
+   {icon:'🐈', t:'Звери', x:'Тело покрыто шерстью, звери кормят детёнышей молоком. Кошка, лиса и слон — звери. И даже кит — зверь, хотя и живёт в воде!'},
+   {icon:'🐄', t:'Домашние и дикие', x:'Домашние животные живут рядом с человеком, и он о них заботится: корова, собака, курица. Дикие живут сами по себе, без человека: волк, медведь, лось.'},
+   {icon:'🦋', t:'Хитрость старого смотрителя', x:'Природа любит маскировку! Кит похож на рыбу — но это зверь. Пингвин не летает — но это птица. Летучая мышь летает — но это зверь. Не верь глазам, проверяй признаки!'}
+  ],
+  practiceBank:[
+   {type:'choice', q:'Главный признак насекомых — это…',
+    opts:['шесть ножек','пёстрые крылья','умные глаза','полосатое брюшко'],
+    ans:'шесть ножек',
+    why:'Верно! У насекомых ровно шесть ножек. У паука восемь — поэтому он не насекомое.'},
+   {type:'choice', q:'Чем дышат рыбы?',
+    opts:['жабрами','лёгкими','кожей спины','клювом'],
+    ans:'жабрами',
+    why:'Рыбы дышат жабрами: вода проходит через них и даёт кислород.'},
+   {type:'choice', q:'Главный признак птиц — это…',
+    opts:['перья и клюв','мягкая шерсть','четыре ноги','острые зубы'],
+    ans:'перья и клюв',
+    why:'У всех птиц есть перья и клюв. Птенцы вылупляются из яиц.'},
+   {type:'choice', q:'Главный признак зверей — это…',
+    opts:['шерсть и молоко','чешуя и жабры','шесть ножек','крылья и клюв'],
+    ans:'шерсть и молоко',
+    why:'Тело зверей покрыто шерстью, и они кормят детёнышей молоком.'},
+   {type:'choice', q:'Кто из этих животных — насекомое?',
+    opts:['муравей','паук','ящерица','крот'],
+    ans:'муравей',
+    why:'Муравей — насекомое: шесть ножек. У паука их восемь, а ящерица и крот — звери.'},
+   {type:'choice', q:'Кто из этих животных — рыба?',
+    opts:['карась','дельфин','кит','пингвин'],
+    ans:'карась',
+    why:'Карась — рыба. А дельфин и кит — звери, и пингвин — птица!'},
+   {type:'choice', q:'Кто из них живёт у человека?',
+    opts:['корова','косуля','барсук','горностай'],
+    ans:'корова',
+    why:'Корова — домашнее животное. Косуля, барсук и горностай живут в природе.'},
+   {type:'choice', q:'Какое животное — дикое?',
+    opts:['медведь','кролик','хомяк','лошадь'],
+    ans:'медведь',
+    why:'Медведь живёт в лесу сам по себе. Кролик, хомяк и лошадь живут у человека.'},
+   {type:'tf', q:'Кит — это гигантская рыба.', a:false,
+    why:'Нет! Кит дышит лёгкими и кормит детёнышей молоком. Кит — зверь.'},
+   {type:'tf', q:'Пингвин — птица, хотя и не летает.', a:true,
+    why:'Верно! У пингвина перья и клюв, птенцы — из яиц. Значит, птица.'},
+   {type:'tf', q:'Летучая мышь — это птица.', a:false,
+    why:'Нет, летучая мышь летает, но это зверь: у неё шерсть, детёнышам она даёт молоко.'},
+   {type:'tf', q:'Паук — насекомое.', a:false,
+    why:'Не насекомое! У паука восемь ножек, а у насекомых — шесть.'},
+   {type:'tf', q:'У всех птиц есть крылья и клюв.', a:true,
+    why:'Верно! Перья, крылья и клюв есть у всех птиц — даже у страуса и пингвина.'},
+   {type:'tf', q:'Рыбы кормят детёнышей молоком.', a:false,
+    why:'Нет, молоко дают только звери. Рыбы мечут икру.'},
+   {type:'tf', q:'Змея — это зверь.', a:false,
+    why:'Нет: у змеи нет шерсти, и молоком детёнышей она не кормит.'},
+   {type:'tf', q:'Собака — домашнее животное.', a:true,
+    why:'Верно! Собака живёт рядом с человеком и верно ему служит.'},
+   {type:'sort', q:'Разложи карточки: насекомые и не только', cats:['🐜 Насекомое','🚫 Не насекомое'],
+    items:[{t:'пчела',e:'🐝',c:0},{t:'паук',e:'🕷️',c:1},{t:'муравей',e:'🐜',c:0},{t:'воробей',e:'🐦',c:1},{t:'бабочка',e:'🦋',c:0},{t:'лягушка',e:'🐸',c:1}],
+    why:'Пчела, муравей и бабочка — насекомые. Паук, воробей и лягушка — другие животные.'},
+   {type:'sort', q:'Большая сортировка — четыре группы!', cats:['🐜 Насекомые','🐟 Рыбы','🐦 Птицы','🐈 Звери'],
+    items:[{t:'пчела',e:'🐝',c:0},{t:'карась',e:'🐟',c:1},{t:'сорока',e:'🐦',c:2},{t:'рысь',e:'🐈',c:3},{t:'кузнечик',e:'🦗',c:0},{t:'пингвин',e:'🐧',c:2}],
+    why:'Пчела и кузнечик — насекомые. Карась — рыба. Сорока и даже пингвин — птицы. Рысь — зверь.'},
+   {type:'sort', q:'Кто где живёт?', cats:['🏡 Домашние','🌲 Дикие'],
+    items:[{t:'коза',e:'🐐',c:0},{t:'волк',e:'🐺',c:1},{t:'свинья',e:'🐷',c:0},{t:'лось',e:'🦌',c:1},{t:'курица',e:'🐔',c:0},{t:'медведь',e:'🐻',c:1}],
+    why:'Коза, свинья и курица — домашние. Волк, лось и медведь — дикие.'},
+   {type:'sort', q:'Четыре группы — расставь всех!', cats:['🐜 Насекомые','🐟 Рыбы','🐦 Птицы','🐈 Звери'],
+    items:[{t:'бабочка',e:'🦋',c:0},{t:'ворона',e:'🐦',c:2},{t:'окунь',e:'🐟',c:1},{t:'лиса',e:'🦊',c:3},{t:'пчела',e:'🐝',c:0},{t:'кролик',e:'🐰',c:3}],
+    why:'Бабочка и пчела — насекомые. Окунь — рыба. Ворона — птица. Лиса и кролик — звери.'},
+   {type:'multi', q:'Выбери все карточки, на которых изображены насекомые',
+    opts:['оса 🐝','уж 🐍','муха 🪰','филин 🦉'],
+    ans:['оса 🐝','муха 🪰'],
+    why:'Оса и муха — насекомые. Уж — не зверь и не насекомое, а филин — птица.'},
+   {type:'multi', q:'Выбери все карточки, на которых изображены звери',
+    opts:['кит 🐋','щука 🐟','скворец 🐦','панда 🐼'],
+    ans:['кит 🐋','панда 🐼'],
+    why:'Кит и панда — звери. Щука — рыба, скворец — птица.'},
+   {type:'multi', q:'Выбери все карточки, на которых изображены птицы',
+    opts:['орёл 🦅','крокодил 🐊','снегирь 🐦','дельфин 🐬'],
+    ans:['орёл 🦅','снегирь 🐦'],
+    why:'Орёл и снегирь — птицы. Крокодил — не птица, а дельфин — зверь.'},
+   {type:'multi', q:'Выбери все карточки, на которых изображены рыбы',
+    opts:['сом 🐟','паук 🕷️','тунец 🐟','пингвин 🐧'],
+    ans:['сом 🐟','тунец 🐟'],
+    why:'Сом и тунец — рыбы. Паук — не рыба и не насекомое, а пингвин — птица.'}
+  ],
+  bossBank:[
+   {type:'choice', q:'Дельфин — это…',
+    opts:['зверь','рыба','птица'],
+    ans:'зверь',
+    why:'Дельфин дышит лёгкими и кормит детёнышей молоком — это зверь, живущий в воде.'},
+   {type:'tf', q:'Киты кормят детёнышей молоком.', a:true,
+    why:'Верно! Поэтому киты — звери, а не рыбы.'},
+   {type:'choice', q:'Кто здесь — птица?',
+    opts:['страус','крокодил','тритон'],
+    ans:'страус',
+    why:'Страус — птица, хоть и не летает. Крокодил и тритон — не птицы.'},
+   {type:'multi', q:'Выбери все карточки, на которых изображены насекомые',
+    opts:['жук 🪲','форель 🐟','муравей 🐜','синица 🐦'],
+    ans:['жук 🪲','муравей 🐜'],
+    why:'Жук и муравей — насекомые. Форель — рыба, синица — птица.'},
+   {type:'choice', q:'Летучая мышь — это…',
+    opts:['зверь','птица','рыба'],
+    ans:'зверь',
+    why:'Летучая мышь летает, но тело у неё в шерсти, и детёнышей она кормит молоком. Зверь!'},
+   {type:'tf', q:'У паука восемь ножек, поэтому он не насекомое.', a:true,
+    why:'Верно! Насекомое — это ровно шесть ножек.'},
+   {type:'choice', q:'Домашнее животное из этого списка —…',
+    opts:['свинья','панда','барсук','горностай'],
+    ans:'свинья',
+    why:'Свинья живёт у человека. Панда, барсук и горностай — дикие.'},
+   {type:'multi', q:'Выбери все карточки, на которых изображены звери',
+    opts:['лев 🦁','акула 🦈','кролик 🐰','филин 🦉'],
+    ans:['лев 🦁','кролик 🐰'],
+    why:'Лев и кролик — звери. Акула — рыба, филин — птица.'},
+   {type:'tf', q:'Рыбы дышат жабрами.', a:true,
+    why:'Верно! Жабры достают кислород прямо из воды.'},
+   {type:'choice', q:'Какой признак есть только у зверей?',
+    opts:['молоко для детёнышей','крылья и клюв','чешуя и жабры','шесть ножек'],
+    ans:'молоко для детёнышей',
+    why:'Только звери кормят детёнышей молоком — это их главный признак.'},
+   {type:'sort', q:'Последний барьер: кто где живёт?', cats:['🏡 Домашние','🌲 Дикие'],
+    items:[{t:'лошадь',e:'🐎',c:0},{t:'тигр',e:'🐅',c:1},{t:'овца',e:'🐑',c:0},{t:'панда',e:'🐼',c:1}],
+    why:'Лошадь и овца живут у человека. Тигр и панда — дикие звери.'}
+  ]
+ },
+ {
+  id:'rastenie_parts', zal:'priroda', num:3,
+  title:'Части растения',
+  story:'В оранжерее музея смотритель оставил сундук с гербарием — засушенными растениями из разных стран. Сундук откроется только тому, кто знает части растения и их работу. Вперёд, ботаник!',
+  exhibit:{name:'Гербарий старого смотрителя', caption:'Сушёные растения · собраны 100 лет назад', svg:'herbarium'},
+  practiceCount:10, bossCount:5,
+  cards:[
+   {icon:'🌱', t:'Растение — живое', x:'Растение — живая природа: оно растёт, дышит и питается. У каждой части растения — своя работа, и все части важны.'},
+   {icon:'🌳', t:'Корень', x:'Корень держит растение в земле и всасывает из почвы воду и питательные вещества. Некоторые корни мы едим: морковь, свёклу и редис.'},
+   {icon:'🌿', t:'Стебель и лист', x:'Стебель держит листья и несёт по ним воду от корня. Листья ловят солнечный свет — это «кухня» растения. У ели вместо листьев — хвоинки.'},
+   {icon:'🌸', t:'Цветок', x:'Цветок нужен растению, чтобы появились плоды и семена. Из цветка яблони вырастает яблоко!'},
+   {icon:'🍎', t:'Плод и семя', x:'В плоде прячутся семена. Семя — «будущее растение»: посади его в землю — вырастет новое. Яблоко, огурец и тыква — плоды.'},
+   {icon:'🎩', t:'Хитрость старого смотрителя', x:'Не всё, что мы называем «овощем», — плод! Морковь и свёкла — корни, капуста — листья, картофель — подземный стебель. А огурец и помидор — настоящие плоды.'}
+  ],
+  practiceBank:[
+   {type:'choice', q:'Какая часть растения всасывает из почвы воду?',
+    opts:['корень','лист','цветок','стебель'],
+    ans:'корень',
+    why:'Корень работает как насос: держит растение и всасывает воду из земли.'},
+   {type:'choice', q:'Что ловит солнечный свет для растения?',
+    opts:['листья','корни','плоды','семена'],
+    ans:'листья',
+    why:'Листья — «кухня» растения: на свету они готовят ему питание.'},
+   {type:'choice', q:'Из чего вырастает новое растение?',
+    opts:['из семени','из плода','из цветка','из коры'],
+    ans:'из семени',
+    why:'В семени прячется будущее растение: посади — и вырастет.'},
+   {type:'choice', q:'Зачем растению цветок?',
+    opts:['появятся плоды и семена','чтобы было красиво','чтобы пчёлы отдыхали','чтобы держать стебель'],
+    ans:'появятся плоды и семена',
+    why:'Цветок — не украшение: из него вырастают плоды с семенами.'},
+   {type:'choice', q:'Морковь и свёкла — какие части растений?',
+    opts:['корни','плоды','листья','цветки'],
+    ans:'корни',
+    why:'Мы едим подземную часть: морковь и свёкла — корни.'},
+   {type:'choice', q:'Капуста — это…',
+    opts:['листья','плоды','корни','семена'],
+    ans:'листья',
+    why:'Кочан капусты — это огромные листья, собранные в кулак.'},
+   {type:'choice', q:'Огурец и помидор — это…',
+    opts:['плоды','корни','листья','стебли'],
+    ans:'плоды',
+    why:'Настоящие плоды: в них есть семена, как в яблоках.'},
+   {type:'choice', q:'Что несёт воду от корня к листьям?',
+    opts:['стебель','цветок','почва','солнце'],
+    ans:'стебель',
+    why:'Стебель — дорога для воды: от корня вверх, к листьям.'},
+   {type:'choice', q:'Какая часть растения нужна, чтобы появились плоды?',
+    opts:['цветок','корень','стебель','лист'],
+    ans:'цветок',
+    why:'Сначала цветок, потом плод с семенами — так растёт «семья» растений.'},
+   {type:'tf', q:'Корень держит растение в земле.', a:true,
+    why:'Верно! Корень — якорь и насос растения.'},
+   {type:'tf', q:'Семя — это «будущее растение»: посади его и вырастет новое.', a:true,
+    why:'Верно! В каждом семени спит маленькое растение.'},
+   {type:'tf', q:'Листья не нужны растению — они только для красоты.', a:false,
+    why:'Листья — самая настоящая «кухня»: на солнце они готовят питание.'},
+   {type:'tf', q:'Картофель — это плод растения.', a:false,
+    why:'Нет, картофель — подземный стебель, клубень. Плод у картофеля — маленькие зелёные ягодки.'},
+   {type:'tf', q:'Из цветка яблони вырастает яблоко.', a:true,
+    why:'Верно! Цветок превращается в плод — яблоко с семенами.'},
+   {type:'tf', q:'Растению не нужен солнечный свет.', a:false,
+    why:'Нужен! Без света «кухня» листьев не работает, и растение погибает.'},
+   {type:'tf', q:'Морковь — это плод.', a:false,
+    why:'Морковь — корень. Плод растёт над землёй и содержит семена.'},
+   {type:'tf', q:'Все части растения важны для жизни.', a:true,
+    why:'Верно! Корень, стебель, лист, цветок, плод и семя — команда.'},
+   {type:'tf', q:'Огурец — это плод растения.', a:true,
+    why:'Верно, сюрприз! В огурце есть семена — значит, это плод.'},
+   {type:'sort', q:'Разложи: что мы едим?', cats:['🌱 Корень','🍃 Лист','🍎 Плод'],
+    items:[{t:'морковь',e:'🥕',c:0},{t:'капуста',e:'🥬',c:1},{t:'яблоко',e:'🍎',c:2},{t:'свёкла',e:'🥕',c:0},{t:'салат',e:'🥗',c:1},{t:'огурец',e:'🥒',c:2}],
+    why:'Морковь и свёкла — корни. Капуста и салат — листья. Яблоко и огурец — плоды.'},
+   {type:'sort', q:'Что под землёй, а что над землёй?', cats:['🌱 Под землёй','🌿 Над землёй'],
+    items:[{t:'морковь',e:'🥕',c:0},{t:'яблоко',e:'🍎',c:1},{t:'картофель',e:'🥔',c:0},{t:'вишня',e:'🍒',c:1},{t:'свёкла',e:'🥕',c:0},{t:'слива',e:'🍑',c:1}],
+    why:'Морковь, картофель и свёкла растут под землёй. Яблоко, вишня и слива — над землёй.'},
+   {type:'sort', q:'Четыре части растения — по местам!', cats:['🌱 Корень','🍃 Лист','🌸 Цветок','🍎 Плод'],
+    items:[{t:'редька',e:'🥕',c:0},{t:'тюльпан',e:'🌷',c:2},{t:'груша',e:'🍐',c:3},{t:'подсолнух',e:'🌻',c:2},{t:'кочан',e:'🥬',c:1},{t:'редис',e:'🥕',c:0}],
+    why:'Редька и редис — корни. Кочан — листья. Тюльпан и подсолнух — цветки. Груша — плод.'},
+   {type:'sort', q:'Плод или не плод?', cats:['🍎 Плод','🚫 Не плод'],
+    items:[{t:'тыква',e:'🎃',c:0},{t:'морковь',e:'🥕',c:1},{t:'перец',e:'🫑',c:0},{t:'свёкла',e:'🥕',c:1},{t:'кабачок',e:'🥒',c:0},{t:'репа',e:'🥕',c:1}],
+    why:'Тыква, перец и кабачок — плоды с семенами. Морковь, свёкла и репа — корни.'},
+   {type:'multi', q:'Выбери все карточки с плодами',
+    opts:['яблоко 🍎','морковь 🥕','огурец 🥒','кочан 🥬'],
+    ans:['яблоко 🍎','огурец 🥒'],
+    why:'Яблоко и огурец — плоды. Морковь — корень, кочан — листья.'},
+   {type:'multi', q:'Выбери все карточки с корнями, которые мы едим',
+    opts:['свёкла','яблоко','репа','слива'],
+    ans:['свёкла','репа'],
+    why:'Свёкла и репа — корни. Яблоко и слива — плоды.'},
+   {type:'multi', q:'Выбери все карточки, где изображён лист',
+    opts:['кочан 🥬','яблоко 🍎','салат 🥗','морковь 🥕'],
+    ans:['кочан 🥬','салат 🥗'],
+    why:'Кочан и салат — листья. Яблоко — плод, морковь — корень.'}
+  ],
+  bossBank:[
+   {type:'choice', q:'Каких частей у растения НЕ бывает?',
+    opts:['корня','лапок','стебля','цветка'],
+    ans:'лапок',
+    why:'Лапки — у котов! У растения: корень, стебель, лист, цветок, плод, семя.'},
+   {type:'tf', q:'В плоде прячутся семена.', a:true,
+    why:'Верно! Плод — домик для семян.'},
+   {type:'choice', q:'Что мы едим у редиски?',
+    opts:['корень','плод','лист','цветок'],
+    ans:'корень',
+    why:'Редиска — корень: подземная часть растения.'},
+   {type:'multi', q:'Выбери все карточки с плодами',
+    opts:['тыква 🎃','репа','груша 🍐','кочан 🥬'],
+    ans:['тыква 🎃','груша 🍐'],
+    why:'Тыква и груша — плоды. Репа — корень, кочан — листья.'},
+   {type:'choice', q:'Листья для растения — это…',
+    opts:['кухня на солнце','украшение для людей','домик для жуков','зонтик от дождя'],
+    ans:'кухня на солнце',
+    why:'Листья ловят свет и готовят питание — настоящая кухня.'},
+   {type:'tf', q:'По семени можно узнать, какое растение вырастет.', a:true,
+    why:'Верно! Из семечка яблони — яблоня, из семечки подсолнуха — подсолнух.'},
+   {type:'choice', q:'Что держит растение в земле?',
+    opts:['корень','плод','лист','семя'],
+    ans:'корень',
+    why:'Корень крепко держит растение, как якорь корабля.'},
+   {type:'tf', q:'Цветок превращается в плод с семенами.', a:true,
+    why:'Верно! Яблочный цветок — будущее яблоко.'},
+   {type:'choice', q:'Часть растения, которая всасывает воду, — это…',
+    opts:['корень','цветок','лист','плод'],
+    ans:'корень',
+    why:'Корень всасывает воду и питательные вещества из почвы.'},
+   {type:'multi', q:'Выбери все карточки: еда из подземных частей',
+    opts:['морковь 🥕','вишня 🍒','картофель 🥔','слива 🍑'],
+    ans:['морковь 🥕','картофель 🥔'],
+    why:'Морковь — корень, картофель — подземный стебель. Вишня и слива — плоды над землёй.'},
+   {type:'tf', q:'Листья ловят солнечный свет.', a:true,
+    why:'Верно! Листья — солнечная кухня растения.'}
+  ]
+ },
+ {
+  id:'veshestva', zal:'priroda', num:4,
+  title:'Вещества и полезные ископаемые',
+  story:'В подсобке музея смотритель спрятал коллекцию минералов из глубин Земли! Но замок сундучка откроется лишь тому, кто различает вещества и знает, чем богата наша планета. Надевай каску, геолог!',
+  exhibit:{name:'Коллекция минералов', caption:'Сокровища из глубин Земли', svg:'minerals'},
+  practiceCount:10, bossCount:5,
+  cards:[
+   {icon:'🧂', t:'Что такое вещество', x:'Всё, из чего сделаны предметы, — вещества. Предмет — стакан, а вещество в нём — стекло. Соль, сахар, вода, железо — тоже вещества.'},
+   {icon:'🧊', t:'Три состояния', x:'Вещества бывают твёрдые (лёд, камень, металл — держат форму), жидкие (вода, молоко — текут) и газообразные (воздух, пар — разлетаются, их почти не видно).'},
+   {icon:'🪨', t:'Полезные ископаемые', x:'Это природные богатства, которые люди добывают из земли: уголь, нефть, природный газ, железная руда, соль, песок и гранит.'},
+   {icon:'⚒️', t:'Зачем они людям', x:'Уголь и газ — топливо и отопление. Из нефти делают бензин. Из железной руды — металл для машин и мостов. Соль — в еду. Ископаемые не бесконечны — берегите их!'},
+   {icon:'💧', t:'Вода — вещество', x:'Вода прозрачная, без цвета и запаха, она течёт. На холоде вода превращается в лёд, а при сильном нагреве — в пар.'},
+   {icon:'🎩', t:'Хитрость старого смотрителя', x:'Туман и облака — тоже вода, просто из мельчайших капелек! А воздух — смесь газов: его не видно, но он повсюду, без него не дышать.'}
+  ],
+  practiceBank:[
+   {type:'choice', q:'Вещество, из которого делают стаканы, — это…',
+    opts:['стекло','соль','уголь','медь'],
+    ans:'стекло',
+    why:'Стакан — предмет, а вещество в нём — прозрачное стекло.'},
+   {type:'choice', q:'Какое вещество жидкое?',
+    opts:['вода','лёд','камень','пар'],
+    ans:'вода',
+    why:'Вода течёт и не держит форму — жидкость. Лёд твёрдый, пар — газ.'},
+   {type:'choice', q:'Какое состояние у льда?',
+    opts:['твёрдое','жидкое','газообразное','невидимое'],
+    ans:'твёрдое',
+    why:'Лёд держит форму — это твёрдое состояние воды.'},
+   {type:'choice', q:'Где добывают полезные ископаемые?',
+    opts:['из земли','из океанской пены','из воздуха','из магазина'],
+    ans:'из земли',
+    why:'«Ископаемые» — значит, добытые из недр, из глубин земли.'},
+   {type:'choice', q:'Что делают из нефти?',
+    opts:['бензин','хлеб','бумагу','стекло'],
+    ans:'бензин',
+    why:'Нефть — «чёрное золото»: из неё делают бензин для машин.'},
+   {type:'choice', q:'Что добывают из земли для плиты и отопления?',
+    opts:['природный газ','поваренная соль','морской песок','белый мрамор'],
+    ans:'природный газ',
+    why:'Природный газ горит — он греет дома и готовит еду на плите.'},
+   {type:'choice', q:'Что делают из железной руды?',
+    opts:['металл','бумагу','резину','мыло'],
+    ans:'металл',
+    why:'Из железной руды выплавляют металл: машины, рельсы, мосты.'},
+   {type:'choice', q:'Воздух — это…',
+    opts:['смесь газов','один газ','жидкость','твёрдое тело'],
+    ans:'смесь газов',
+    why:'Воздух — смесь многих газов, и он повсюду вокруг нас.'},
+   {type:'choice', q:'Какое вещество течёт и не держит форму?',
+    opts:['вода','лёд','камень','гвоздь'],
+    ans:'вода',
+    why:'Жидкости текут: вода, молоко, сок. Лёд и камень держат форму.'},
+   {type:'tf', q:'Соль — полезное ископаемое.', a:true,
+    why:'Верно! Каменную соль добывают из земли, как камни.'},
+   {type:'tf', q:'Лёд — жидкое состояние воды.', a:false,
+    why:'Лёд — твёрдое состояние: он держит форму.'},
+   {type:'tf', q:'Нефть — чёрная жидкость, из неё делают бензин.', a:true,
+    why:'Верно! Нефть так и называют — «чёрное золото».'},
+   {type:'tf', q:'Уголь прозрачный и блестящий, как стекло.', a:false,
+    why:'Нет, уголь чёрный и матовый. Он горит и даёт тепло.'},
+   {type:'tf', q:'Вода не имеет цвета и запаха.', a:true,
+    why:'Верно! Прозрачная, безвкусная, без запаха — обычная вода.'},
+   {type:'tf', q:'Полезные ископаемые бесконечны, беречь их не нужно.', a:false,
+    why:'Их запасы не бесконечны! Поэтому люди учатся беречь и экономить.'},
+   {type:'tf', q:'Пар — это вода в газообразном состоянии.', a:true,
+    why:'Верно! Нагрелась вода — превратилась в невидимый пар.'},
+   {type:'tf', q:'Гранит — рукотворный материал.', a:false,
+    why:'Гранит создала сама природа — это прочный природный камень.'},
+   {type:'tf', q:'Воздух можно увидеть глазами.', a:false,
+    why:'Нет, воздух прозрачный. Но его можно поймать и почувствовать!'},
+   {type:'sort', q:'Три состояния веществ', cats:['🧊 Твёрдое','💧 Жидкое','☁️ Газ'],
+    items:[{t:'лёд',e:'🧊',c:0},{t:'молоко',e:'🥛',c:1},{t:'водяной пар',e:'♨️',c:2},{t:'камень',e:'🪨',c:0},{t:'сок',e:'🧃',c:1},{t:'воздух',e:'💨',c:2}],
+    why:'Лёд и камень — твёрдые. Молоко и сок — жидкости. Пар и воздух — газы.'},
+   {type:'sort', q:'Ископаемое или рукотворное?', cats:['🪨 Полезное ископаемое','🏠 Рукотворное'],
+    items:[{t:'гранит',e:'🪨',c:0},{t:'кирпич',e:'🧱',c:1},{t:'нефть',e:'🛢️',c:0},{t:'бутылка',e:'🍾',c:1},{t:'песок',e:'🏖️',c:0},{t:'доска',e:'🪵',c:1}],
+    why:'Гранит, нефть и песок создала природа. Кирпич, бутылку и доску сделал человек.'},
+   {type:'sort', q:'Твёрдое или жидкое?', cats:['🧊 Твёрдое','💧 Жидкое'],
+    items:[{t:'соль',e:'🧂',c:0},{t:'вода',e:'💧',c:1},{t:'сахар',e:'🍬',c:0},{t:'сок',e:'🧃',c:1},{t:'лёд',e:'🧊',c:0},{t:'лимонад',e:'🥤',c:1}],
+    why:'Соль, сахар и лёд — твёрдые. Вода, сок и лимонад — жидкости.'},
+   {type:'sort', q:'Определи состояние веществ', cats:['🧊 Твёрдое','💧 Жидкое','☁️ Газ'],
+    items:[{t:'лёд',e:'🧊',c:0},{t:'молоко',e:'🥛',c:1},{t:'пар',e:'♨️',c:2},{t:'гранит',e:'🪨',c:0},{t:'лимонад',e:'🥤',c:1},{t:'воздух',e:'💨',c:2}],
+    why:'Лёд и гранит — твёрдые. Молоко и лимонад — жидкости. Пар и воздух — газы.'},
+   {type:'multi', q:'Выбери все карточки, где вещество в твёрдом состоянии',
+    opts:['лёд 🧊','молоко 🥛','сахар 🍬','пар ♨️'],
+    ans:['лёд 🧊','сахар 🍬'],
+    why:'Лёд и сахар держат форму. Молоко — жидкость, пар — газ.'},
+   {type:'multi', q:'Выбери все карточки с полезными ископаемыми',
+    opts:['соль 🧂','майка 👕','нефть 🛢️','стул 🪑'],
+    ans:['соль 🧂','нефть 🛢️'],
+    why:'Соль и нефть добыты из земли. Майку и стул сделал человек.'},
+   {type:'multi', q:'Выбери все карточки с жидкостями',
+    opts:['молоко 🥛','лёд 🧊','сок 🧃','камень 🪨'],
+    ans:['молоко 🥛','сок 🧃'],
+    why:'Молоко и сок текут. Лёд твёрдый, камень — тоже.'}
+  ],
+  bossBank:[
+   {type:'choice', q:'Три состояния воды — это…',
+    opts:['лёд, вода и пар','вода, молоко и сок','камень, песок и глина','туман, роса и изморозь'],
+    ans:'лёд, вода и пар',
+    why:'Твёрдое — лёд, жидкое — вода, газообразное — пар.'},
+   {type:'tf', q:'Стакан сделан из стекла, и стекло — это вещество.', a:true,
+    why:'Верно! Стакан — предмет, стекло — вещество.'},
+   {type:'choice', q:'Уголь и нефть — это…',
+    opts:['полезные ископаемые','рукотворные предметы','живая природа','космические гости'],
+    ans:'полезные ископаемые',
+    why:'И уголь, и нефть люди добывают из глубин земли.'},
+   {type:'multi', q:'Выбери все карточки с полезными ископаемыми',
+    opts:['гранит 🪨','ложка 🥄','нефть 🛢️','платье 👗'],
+    ans:['гранит 🪨','нефть 🛢️'],
+    why:'Гранит и нефть — богатства из земли. Ложку и платье сделал человек.'},
+   {type:'choice', q:'Что получают из нефти?',
+    opts:['бензин','солому','кирпичи','бисер'],
+    ans:'бензин',
+    why:'Нефть перерабатывают — получается бензин для машин.'},
+   {type:'tf', q:'Железо делают из железной руды.', a:true,
+    why:'Верно! Руда — руда, а металл из неё выплавляют на заводах.'},
+   {type:'choice', q:'Какое вещество мы не видим?',
+    opts:['воздух','молоко','мёд','воду'],
+    ans:'воздух',
+    why:'Воздух — смесь газов, он прозрачный и невидимый.'},
+   {type:'tf', q:'Полезные ископаемые нужно беречь.', a:true,
+    why:'Верно! Их запасы не бесконечны.'},
+   {type:'sort', q:'Три состояния — проверка!', cats:['🧊 Твёрдое','💧 Жидкое','☁️ Газ'],
+    items:[{t:'лёд',e:'🧊',c:0},{t:'вода',e:'💧',c:1},{t:'пар',e:'♨️',c:2},{t:'сосулька',e:'🧊',c:0},{t:'сок',e:'🧃',c:1},{t:'воздух',e:'💨',c:2}],
+    why:'Лёд и сосулька — твёрдые. Вода и сок — жидкости. Пар и воздух — газы.'},
+   {type:'choice', q:'Соль, которую добывают из земли, — это…',
+    opts:['полезное ископаемое','рукотворный предмет','живое существо','жидкое топливо'],
+    ans:'полезное ископаемое',
+    why:'Каменная соль — природное богатство из недр земли.'},
+   {type:'tf', q:'Песок и гранит — полезные ископаемые.', a:true,
+    why:'Верно! И песок, и гранит создала природа в глубинах и на поверхности.'}
+  ]
+ },
+ {
+  id:'krugovorot', zal:'priroda', num:5,
+  title:'Круговорот воды',
+  story:'Последний экспонат Зала природы — хрустальная капля из фонтана смотрителя. Но фонтан включится, только если понять великое путешествие воды: откуда приходят облака и куда уходит дождь. Держи зонтик наготове!',
+  exhibit:{name:'Хрустальная капля', caption:'Символ вечного путешествия воды', svg:'drop'},
+  practiceCount:10, bossCount:5,
+  cards:[
+   {icon:'💧', t:'Три состояния воды', x:'Вода умеет быть твёрдой (лёд, сосульки), жидкой (реки, лужи, чай) и газообразной (невидимый пар). И она постоянно меняет состояния!'},
+   {icon:'☀️', t:'Испарение', x:'Солнце нагревает воду в лужах, реках и морях — и невидимый пар поднимается вверх. Это называется «испарение».'},
+   {icon:'☁️', t:'Облака и дождь', x:'Высоко в небе холодно: пар остывает и превращается в мельчайшие капельки. Из них — облака. Капельки растут, тяжелеют и падают на землю дождём.'},
+   {icon:'❄️', t:'Лёд и снег', x:'Зимой капельки замерзают: снег, лёд, сосульки. Весной приходит тепло — всё тает, и вода течёт ручьями обратно в реки.'},
+   {icon:'🔄', t:'Круговорот', x:'Вода путешествует по кругу: испарилась → поднялась паром → стала облаком → выпала дождём → потекла рекой → снова испарилась. Это круговорот воды, и он никогда не останавливается!'},
+   {icon:'🎩', t:'Хитрость старого смотрителя', x:'Вода, которую ты пил сегодня, могла быть водой, по которой плавал динозавр! На Земле она не исчезает — только меняет место и состояние.'}
+  ],
+  practiceBank:[
+   {type:'choice', q:'Что происходит с водой в луже на солнце?',
+    opts:['испаряется','замерзает','каменеет','исчезает навсегда'],
+    ans:'испаряется',
+    why:'Солнце нагревает — и невидимый пар поднимается в небо.'},
+   {type:'choice', q:'Из чего состоят облака?',
+    opts:['из капелек воды','из дыма','из пыли','из перьев'],
+    ans:'из капелек воды',
+    why:'Пар в небе остывает и превращается в мельчайшие капельки.'},
+   {type:'choice', q:'Куда текут ручьи после таяния снега?',
+    opts:['в реки','в пустыню','на солнце','в небо'],
+    ans:'в реки',
+    why:'Талая вода стекает в ручьи, реки — и дальше в путешествие.'},
+   {type:'choice', q:'Что образуется, когда пар остывает?',
+    opts:['капельки воды','снежки','песчинки','пузыри'],
+    ans:'капельки воды',
+    why:'Остывший пар превращается обратно в капельки воды.'},
+   {type:'choice', q:'Как называется путешествие воды по кругу?',
+    opts:['круговорот воды','водяной вихрь','морская волна','снежная лавина'],
+    ans:'круговорот воды',
+    why:'Испарение → облако → дождь → река → снова испарение — и так всегда.'},
+   {type:'choice', q:'В каком состоянии вода зимой на улице?',
+    opts:['в виде льда и снега','в виде пара','в виде дождя','вода зимой не встречается'],
+    ans:'в виде льда и снега',
+    why:'На морозе вода замерзает: снег, лёд, сосульки.'},
+   {type:'choice', q:'Что нагревает воду и запускает круговорот?',
+    opts:['солнце','луна','звёзды','ветер'],
+    ans:'солнце',
+    why:'Солнце — главный мотор круговорота: греет воду — она испаряется.'},
+   {type:'choice', q:'Из чего состоит туман?',
+    opts:['из мельчайших капелек','из газа из труб','из пыли дорог','из светлячков'],
+    ans:'из мельчайших капелек',
+    why:'Туман — это облако у земли: крошечные капельки воды в воздухе.'},
+   {type:'choice', q:'Куда возвращается вода после дождя?',
+    opts:['в реки и лужи','в космос','в лампы','в печку'],
+    ans:'в реки и лужи',
+    why:'Капли падают на землю и стекают в ручьи, реки, лужи.'},
+   {type:'tf', q:'Вода на Земле не исчезает — она путешествует.', a:true,
+    why:'Верно! Она лишь меняет место и состояние — навсегда в круговороте.'},
+   {type:'tf', q:'Пар — это невидимый водяной газ.', a:true,
+    why:'Верно! Нагретая вода превращается в невидимый пар.'},
+   {type:'tf', q:'Облака сделаны из ваты.', a:false,
+    why:'Облака — из мельчайших капелек воды, просто высоко в небе.'},
+   {type:'tf', q:'Зимой вода может превратиться в лёд.', a:true,
+    why:'Верно! На морозе капельки замерзают.'},
+   {type:'tf', q:'Испарение бывает только летом.', a:false,
+    why:'Нет, вода испаряется и весной, и осенью, и даже зимой — просто медленнее.'},
+   {type:'tf', q:'Круговорот воды когда-нибудь закончится.', a:false,
+    why:'Не закончится! Пока светит солнце — круговорот работает.'},
+   {type:'tf', q:'Сосулька — это вода в твёрдом состоянии.', a:true,
+    why:'Верно! Замёрзшая вода — лёд, это твёрдое состояние.'},
+   {type:'tf', q:'Вода в море не испаряется, потому что она солёная.', a:false,
+    why:'Испаряется! Соль остаётся в море, а пар поднимается пресный.'},
+   {type:'tf', q:'Вода может быть только жидкой.', a:false,
+    why:'Вода — волшебница: лёд, жидкость и пар — три её состояния.'},
+   {type:'sort', q:'Состояния воды: твёрдое и жидкое', cats:['❄️ Твёрдое','💧 Жидкое'],
+    items:[{t:'сосулька',e:'🧊',c:0},{t:'чай',e:'🍵',c:1},{t:'снежок',e:'❄️',c:0},{t:'компот',e:'🥤',c:1},{t:'лёд',e:'🧊',c:0},{t:'кисель',e:'🥤',c:1}],
+    why:'Сосулька, снежок и лёд — твёрдые. Чай, компот и кисель — жидкости.'},
+   {type:'sort', q:'Что наверху, а что внизу?', cats:['☁️ Наверху','⬇️ Внизу'],
+    items:[{t:'облако',e:'☁️',c:0},{t:'ручей',e:'🏞️',c:1},{t:'туча',e:'☁️',c:0},{t:'озеро',e:'🌊',c:1},{t:'пар',e:'♨️',c:0},{t:'море',e:'🌊',c:1}],
+    why:'Облака, туча и пар — в небе. Ручей, озеро и море — на земле.'},
+   {type:'sort', q:'Три состояния воды', cats:['🧊 Твёрдое','💧 Жидкое','☁️ Пар'],
+    items:[{t:'лёд',e:'🧊',c:0},{t:'вода',e:'💧',c:1},{t:'пар',e:'♨️',c:2},{t:'сосулька',e:'🧊',c:0},{t:'чай',e:'🍵',c:1},{t:'туман',e:'🌫️',c:1}],
+    why:'Лёд и сосулька — твёрдые. Вода, чай и туман — жидкие капельки. Пар — газ.'},
+   {type:'sort', q:'Солёная или пресная?', cats:['🌊 Солёная','💧 Пресная'],
+    items:[{t:'море',e:'🌊',c:0},{t:'река',e:'🏞️',c:1},{t:'океан',e:'🌊',c:0},{t:'озеро',e:'🏞️',c:1},{t:'лужа',e:'💧',c:1}],
+    why:'Море и океан — солёные. Река, озеро и лужа — пресные.'},
+   {type:'multi', q:'Выбери все карточки, где вода в твёрдом состоянии',
+    opts:['лёд 🧊','пар ♨️','сосулька ❄️','чай 🍵'],
+    ans:['лёд 🧊','сосулька ❄️'],
+    why:'Лёд и сосулька — замёрзшая вода. Пар — газ, чай — жидкость.'},
+   {type:'multi', q:'Выбери все карточки — этапы пути капли',
+    opts:['облако ☁️','гора ⛰️','лужа 💧','трактор 🚜'],
+    ans:['облако ☁️','лужа 💧'],
+    why:'Капля летит облаком и отдыхает в луже. Гора и трактор — не этапы её пути.'},
+   {type:'multi', q:'Выбери все карточки, где вода испаряется',
+    opts:['лужа на солнце','сосулька в тени','кастрюля на плите','лёд в морозилке'],
+    ans:['лужа на солнце','кастрюля на плите'],
+    why:'Там, где тепло, — испарение. В тени и в морозилке вода остаётся.'}
+  ],
+  bossBank:[
+   {type:'choice', q:'Правильный путь капли: …',
+    opts:['море → пар → облако → дождь','облако → море → пар → лёд','дождь → пар → камень → море','море → лёд → солнце → облако'],
+    ans:'море → пар → облако → дождь',
+    why:'Вода испаряется с моря, поднимается в облако и возвращается дождём.'},
+   {type:'tf', q:'Испарение — это превращение воды в пар.', a:true,
+    why:'Верно! Солнце греет — вода улетает вверх невидимым паром.'},
+   {type:'choice', q:'Облако состоит из…',
+    opts:['капелек воды','ваты','дыма','иголочек льда и снега'],
+    ans:'капелек воды',
+    why:'Облако — это скопление крошечных капелек воды.'},
+   {type:'multi', q:'Выбери все карточки — состояния воды',
+    opts:['лёд 🧊','сок 🧃','пар ♨️','камень 🪨'],
+    ans:['лёд 🧊','пар ♨️'],
+    why:'Состояния воды: лёд (твёрдое), вода (жидкое), пар (газ). Сок и камень — другие вещества.'},
+   {type:'choice', q:'Что заставляет воду испаряться быстрее всего?',
+    opts:['солнечное тепло','холодный снег','ночная тьма','громкий шум'],
+    ans:'солнечное тепло',
+    why:'Тепло — двигатель испарения: греет сильнее — испаряется быстрее.'},
+   {type:'tf', q:'Снег и лёд весной тают, и вода стекает в реки.', a:true,
+    why:'Верно! Весеннее тепло возвращает воду в круговорот.'},
+   {type:'choice', q:'Круговорот воды — это…',
+    opts:['путь воды по кругу в природе','круглая бочка с водой','вращение стакана','карусель с водой'],
+    ans:'путь воды по кругу в природе',
+    why:'Испарение → облако → дождь → реки → море → и снова по кругу.'},
+   {type:'tf', q:'Вода при испарении исчезает навсегда.', a:false,
+    why:'Нет! Она поднимается паром и обязательно вернётся дождём.'},
+   {type:'sort', q:'Состояния воды — финальная проверка', cats:['🧊 Твёрдое','💧 Жидкое','☁️ Пар'],
+    items:[{t:'сосулька',e:'🧊',c:0},{t:'чай',e:'🍵',c:1},{t:'пар',e:'♨️',c:2},{t:'лёд',e:'🧊',c:0},{t:'компот',e:'🥤',c:1},{t:'воздух',e:'💨',c:2}],
+    why:'Сосулька и лёд — твёрдые. Чай и компот — жидкости. Пар и воздух — газы.'},
+   {type:'choice', q:'Откуда вода попадает в облака?',
+    opts:['испаряется с морей и рек','прилетает из космоса','приносят птицы','делают на заводе'],
+    ans:'испаряется с морей и рек',
+    why:'Солнце греет воду — пар поднимается и собирается в облака.'},
+   {type:'tf', q:'Вода бывает в разных состояниях: лёд, вода, пар.', a:true,
+    why:'Верно! Это три состояния одной и той же воды.'}
+  ]
+ },
+ {
+  id:'materiki', zal:'cosmos', num:6,
+  title:'Материки и океаны',
+  story:'Открыт новый зал — Зал космоса и Земли! Его главный экспонат — глобус старого смотрителя. Но он заколдован: на нём видны только воды. Назови материки — и суша появится! Ты готов вспомнить всю карту мира?',
+  exhibit:{name:'Глобус старого смотрителя', caption:'Вся Земля в одном шаре', svg:'globe'},
+  practiceCount:10, bossCount:5,
+  cards:[
+   {icon:'🌍', t:'Планета Земля', x:'Наша планета — огромный шар. Большая часть Земли покрыта водой — Мировым океаном. А суша разделена на огромные участки — материки.'},
+   {icon:'🗺️', t:'Шесть материков', x:'Евразия — самый большой, на нём живём мы. Африка, Северная Америка, Южная Америка, Австралия — самый маленький, и Антарктида — ледяной материк на южном полюсе.'},
+   {icon:'🌊', t:'Четыре океана', x:'Тихий — самый большой, Атлантический, Индийский и Северный Ледовитый — самый холодный, вокруг северного полюса.'},
+   {icon:'🧭', t:'Зачем знать карту', x:'Карта мира — ключ к планете: материки — участки суши, океаны — водные просторы. Кто знает карту, тот не заблудится!'},
+   {icon:'🐧', t:'Кто где живёт', x:'В Африке — слоны и жирафы, в Австралии — кенгуру и коалы, в Антарктиде — пингвины. Животные подсказывают материк!'},
+   {icon:'🎩', t:'Хитрость старого смотрителя', x:'Антарктида вся в льду, но подо лёд — земля: это материк! А Арктика — не материк, а море со льдами вокруг северного полюса.'}
+  ],
+  practiceBank:[
+   {type:'choice', q:'Самый большой материк — это…',
+    opts:['Евразия','Африка','Австралия','Антарктида'],
+    ans:'Евразия',
+    why:'Евразия — огромный материк, на нём и Европа, и Азия, и наша страна.'},
+   {type:'choice', q:'Самый маленький материк — это…',
+    opts:['Австралия','Евразия','Африка','Америка'],
+    ans:'Австралия',
+    why:'Австралия — крошечный материк, зато со своими удивительными животными.'},
+   {type:'choice', q:'На каком материке живём мы?',
+    opts:['Евразия','Африка','Австралия','Америка'],
+    ans:'Евразия',
+    why:'Наша страна, Россия, находится на материке Евразия.'},
+   {type:'choice', q:'Самый большой океан — это…',
+    opts:['Тихий','Атлантический','Индийский','Северный Ледовитый'],
+    ans:'Тихий',
+    why:'Тихий океан — гигант: он больше всей суши вместе взятой!'},
+   {type:'choice', q:'Ледяной материк на южном полюсе — это…',
+    opts:['Антарктида','Австралия','Африка','Евразия'],
+    ans:'Антарктида',
+    why:'Антарктида — белая страна льда и снега на самом юге.'},
+   {type:'choice', q:'Сколько материков на Земле?',
+    opts:['шесть','два','девять','четыре'],
+    ans:'шесть',
+    why:'Шесть: Евразия, Африка, два Американских, Австралия и Антарктида.'},
+   {type:'choice', q:'Где живут кенгуру?',
+    opts:['в Австралии','в Африке','в Антарктиде','в Европе'],
+    ans:'в Австралии',
+    why:'Кенгуру и коалы — гордость материка Австралия.'},
+   {type:'choice', q:'Где живут слоны и жирафы?',
+    opts:['в Африке','в Австралии','в Антарктиде','в Америке'],
+    ans:'в Африке',
+    why:'Слоны и жирафы бродят по саваннам Африки.'},
+   {type:'choice', q:'Какого океана не существует?',
+    opts:['Океана Сахары','Тихого океана','Атлантического океана','Индийского океана'],
+    ans:'Океана Сахары',
+    why:'Сахара — огромная пустыня в Африке, а не океан.'},
+   {type:'tf', q:'Евразия — самый большой материк.', a:true,
+    why:'Верно! На нём размещается почти вся наша огромная страна.'},
+   {type:'tf', q:'Антарктида — материк, покрытый льдом.', a:true,
+    why:'Верно! Под льдом — настоящая земля, поэтому Антарктида — материк.'},
+   {type:'tf', q:'Австралия — самый большой океан.', a:false,
+    why:'Австралия — материк! Самый большой океан — Тихий.'},
+   {type:'tf', q:'Материк — это огромный участок суши.', a:true,
+    why:'Верно! Огромные куски суши среди океанов и есть материки.'},
+   {type:'tf', q:'Океаны занимают большую часть поверхности Земли.', a:true,
+    why:'Верно! Воды на планете намного больше, чем суши.'},
+   {type:'tf', q:'Арктика — это материк на северном полюсе.', a:false,
+    why:'Нет! Арктика — море со льдами. Материк на южном полюсе — Антарктида.'},
+   {type:'tf', q:'Северный Ледовитый океан — самый холодный.', a:true,
+    why:'Верно! Он весь в льдах вокруг северного полюса.'},
+   {type:'tf', q:'Африка и Евразия — один и тот же материк.', a:false,
+    why:'Это два разных материка, хотя они и соседи.'},
+   {type:'sort', q:'Материк или океан?', cats:['🗺️ Материк','🌊 Океан'],
+    items:[{t:'Африка',e:'🦒',c:0},{t:'Тихий',e:'🌊',c:1},{t:'Австралия',e:'🦘',c:0},{t:'Атлантический',e:'🌊',c:1},{t:'Антарктида',e:'🐧',c:0},{t:'Индийский',e:'🌊',c:1}],
+    why:'Африка, Австралия и Антарктида — материки. Тихий, Атлантический и Индийский — океаны.'},
+   {type:'sort', q:'Материк или океан? Сложнее!', cats:['🗺️ Материк','🌊 Океан'],
+    items:[{t:'Евразия',e:'🐯',c:0},{t:'Северный Ледовитый',e:'❄️',c:1},{t:'Северная Америка',e:'🦅',c:0},{t:'Индийский',e:'🌊',c:1},{t:'Африка',e:'🦒',c:0}],
+    why:'Евразия, Северная Америка и Африка — материки. Остальные два — океаны.'},
+   {type:'sort', q:'Кто на каком материке?', cats:['🐧 Антарктида','🦒 Африка','🦘 Австралия'],
+    items:[{t:'пингвины',e:'🐧',c:0},{t:'жирафы',e:'🦒',c:1},{t:'кенгуру',e:'🦘',c:2},{t:'слоны',e:'🐘',c:1},{t:'зебры',e:'🦓',c:1}],
+    why:'Пингвины — в Антарктиде. Жирафы, слоны и зебры — в Африке. Кенгуру — в Австралии.'},
+   {type:'sort', q:'Суша или вода?', cats:['🌍 Суша','🌊 Вода'],
+    items:[{t:'Африка',e:'🦒',c:0},{t:'Тихий океан',e:'🌊',c:1},{t:'Австралия',e:'🦘',c:0},{t:'Атлантический океан',e:'🌊',c:1},{t:'Антарктида',e:'🐧',c:0},{t:'Средиземное море',e:'🌊',c:1}],
+    why:'Материки — суша. Океаны и моря — вода.'},
+   {type:'multi', q:'Выбери все карточки с материками',
+    opts:['Африка 🦒','Тихий океан 🌊','Австралия 🦘','Индийский океан 🌊'],
+    ans:['Африка 🦒','Австралия 🦘'],
+    why:'Африка и Австралия — материки. Два других — океаны.'},
+   {type:'multi', q:'Выбери все карточки с океанами',
+    opts:['Атлантический 🌊','Антарктида 🐧','Северный Ледовитый ❄️','Евразия 🐯'],
+    ans:['Атлантический 🌊','Северный Ледовитый ❄️'],
+    why:'Это два океана. Антарктида — материк, Евразия — тоже материк.'},
+   {type:'multi', q:'Выбери все карточки с животными Австралии',
+    opts:['кенгуру 🦘','слон 🐘','коала 🐨','пингвин 🐧'],
+    ans:['кенгуру 🦘','коала 🐨'],
+    why:'Кенгуру и коала — символы Австралии. Слон — из Африки, пингвин — из Антарктиды.'}
+  ],
+  bossBank:[
+   {type:'choice', q:'Мы с тобой живём на материке…',
+    opts:['Евразия','Африка','Австралия','Антарктида'],
+    ans:'Евразия',
+    why:'Верно! Наша страна — часть самого большого материка, Евразии.'},
+   {type:'tf', q:'Всего на Земле шесть материков.', a:true,
+    why:'Верно! Евразия, Африка, две Америки, Австралия и Антарктида.'},
+   {type:'choice', q:'Какой материк самый холодный?',
+    opts:['Антарктида','Африка','Австралия','Америка'],
+    ans:'Антарктида',
+    why:'Антарктида — сплошной лёд и мороз на южном полюсе.'},
+   {type:'multi', q:'Выбери все карточки с океанами',
+    opts:['Тихий 🌊','Сахара 🏜️','Атлантический 🌊','Амазонка 🐊'],
+    ans:['Тихий 🌊','Атлантический 🌊'],
+    why:'Тихий и Атлантический — океаны. Сахара — пустыня, Амазонка — река.'},
+   {type:'choice', q:'Какой океан самый большой?',
+    opts:['Тихий','Индийский','Атлантический','Северный Ледовитый'],
+    ans:'Тихий',
+    why:'Тихий океан — великан среди океанов.'},
+   {type:'tf', q:'Под льдом Антарктиды есть земля.', a:true,
+    why:'Верно! Поэтому Антарктида — настоящий материк.'},
+   {type:'choice', q:'В основном пингвины живут…',
+    opts:['в Антарктиде','в Африке','в Азии','в Европе'],
+    ans:'в Антарктиде',
+    why:'Пингвины — хозяева ледяной Антарктиды.'},
+   {type:'tf', q:'Белые медведи живут в Антарктиде.', a:false,
+    why:'Нет! Белые медведи — в Арктике, у северного полюса.'},
+   {type:'sort', q:'Материк или океан — за всё!', cats:['🗺️ Материк','🌊 Океан'],
+    items:[{t:'Антарктида',e:'🐧',c:0},{t:'Индийский',e:'🌊',c:1},{t:'Африка',e:'🦒',c:0},{t:'Тихий',e:'🌊',c:1},{t:'Австралия',e:'🦘',c:0}],
+    why:'Антарктида, Африка и Австралия — материки. Индийский и Тихий — океаны.'},
+   {type:'choice', q:'Какой океан самый холодный?',
+    opts:['Северный Ледовитый','Тихий','Индийский','Атлантический'],
+    ans:'Северный Ледовитый',
+    why:'Он весь вокруг северного полюса и покрыт льдами.'},
+   {type:'tf', q:'Австралия — материк, где живут кенгуру.', a:true,
+    why:'Верно! Кенгуру и коалы живут только в Австралии.'}
+  ]
+ }
+];
+
+/* ================= звук ================= */
+let AC=null;
+function beep(f,d,delay,type,vol){
+  if(!S.sound) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(), g=AC.createGain();
+    o.type=type||'triangle'; o.frequency.value=f;
+    o.connect(g); g.connect(AC.destination);
+    const t=AC.currentTime+(delay||0), v=vol||0.18;
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(v,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.start(t); o.stop(t+d+0.05);
+  }catch(e){}
+}
+function sGood(){ beep(660,.12); beep(880,.2,.1); }
+function sBad(){ beep(150,.3,0,'sawtooth',0.12); }
+function sClick(){ beep(440,.06,0,'square',0.08); }
+function sFan(){ [523,659,784,659,784,1046].forEach((f,i)=>beep(f,.22,i*.13)); }
+
+/* ================= служебное ================= */
+const app=document.getElementById('app');
+const hdr=document.getElementById('hdr');
+const btnHome=document.getElementById('btnHome');
+const btnReport=document.getElementById('btnReport');
+const btnSound=document.getElementById('btnSound');
+const btnTeacher=document.getElementById('btnTeacher');
+
+function toast(msg){
+  const d=document.createElement('div'); d.className='toast'; d.textContent=msg;
+  document.getElementById('toasts').appendChild(d);
+  setTimeout(()=>d.remove(),2600);
+}
+function confetti(){
+  const colors=['#e8b830','#e05252','#3fbf6f','#5b8dd9','#f7d774','#c77bd6'];
+  for(let i=0;i<70;i++){
+    const d=document.createElement('div'); d.className='cf';
+    d.style.left=Math.random()*100+'vw';
+    d.style.background=colors[Math.floor(Math.random()*colors.length)];
+    d.style.animationDuration=(2.2+Math.random()*1.6)+'s';
+    d.style.animationDelay=(Math.random()*0.5)+'s';
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(),4600);
+  }
+}
+function updateHeader(){
+  document.getElementById('whoName').textContent='Директор: '+displayName();
+  document.getElementById('xpVal').textContent=S.xp;
+  document.getElementById('rankVal').textContent=rankName(S.xp);
+  btnSound.textContent=S.sound?'🔊':'🔇';
+  btnTeacher.classList.toggle('on',S.teacher);
+}
+function displayName(){ return (S.name||'').trim() || 'Юный директор'; }
+function showHeader(onHome){
+  hdr.hidden=false;
+  btnHome.hidden=!onHome;
+  updateHeader();
+}
+function award(n){ S.xp+=n; save(); updateHeader(); }
+function bumpStats(mid, good, firstTry){
+  if(!mid) return;
+  if(!S.stats[mid]) S.stats[mid]={asked:0, good:0, good1:0};
+  const st=S.stats[mid];
+  st.asked++;
+  if(good){ st.good++; if(firstTry) st.good1++; }
+  save();
+}
+function goHome(){ sClick(); renderHub(); }
+
+btnHome.addEventListener('click', goHome);
+btnSound.addEventListener('click', ()=>{ S.sound=!S.sound; save(); updateHeader(); sClick(); });
+btnTeacher.addEventListener('click', ()=>{
+  S.teacher=!S.teacher; save(); updateHeader(); sClick();
+  toast(S.teacher?'Режим учителя ВКЛЮЧЁН 👁':'Режим учителя выключен');
+  if(currentRender) currentRender();
+});
+btnReport.addEventListener('click', ()=>{ sClick(); renderReport(); });
+
+/* перерисовка текущего экрана (нужно для режима учителя) */
+let currentRender=null;
+
+/* ================= режим учителя ================= */
+function teacherNav(buttons){
+  if(!S.teacher) return '';
+  return `<div class="tnav">${buttons.map(b=>`<button class="hbtn" id="tn_${b.id}">${b.label}</button>`).join('')}</div>`;
+}
+function wireTeacher(buttons){
+  if(!S.teacher) return;
+  buttons.forEach(b=>{
+    const el=document.getElementById('tn_'+b.id);
+    if(el) el.addEventListener('click', ()=>{ sClick(); b.fn(); });
+  });
+}
+
+/* ================= титул ================= */
+function renderTitle(){
+  hdr.hidden=true;
+  const returning=S.done.length>0;
+  app.innerHTML=`
+    <div class="titleScreen">
+      <div class="facade">🏛️</div>
+      <h1>ТВОЙ МУЗЕЙ</h1>
+      <div class="subtitle">Большая игра-экспедиция по окружающему миру</div>
+      <div class="card glow" style="max-width:760px;margin:30px auto;text-align:left;font-size:1.25rem;">
+        ${returning
+          ? 'С возвращением, директор! Музей ждёт твоих новых экспедиций. 🔦'
+          : 'Поздравляем! Тебе по наследству достался старый музей. В нём пусто — всего один зал, и то без экспонатов. Твоя задача: провести экспедиции, добыть экспонаты и подготовить музей к <b>Гранд-открытию</b> в конце учебного года!'}
+      </div>
+      <div class="nameRow">
+        <div class="muted" style="margin-bottom:10px;">Как зовут нового директора музея?</div>
+        <input id="inpName" value="${S.name}" placeholder="введи своё имя" maxlength="20">
+      </div>
+      <button class="btn big" id="btnEnter">🚪 ${returning?'Войти в музей':'Принять музей'}</button>
+    </div>`;
+  document.getElementById('btnEnter').addEventListener('click', ()=>{
+    const v=document.getElementById('inpName').value.trim();
+    if(v) S.name=v;
+    save(); sFan(); renderHub();
+  });
+}
+
+/* ================= хаб ================= */
+function exhibitsInZal(zid){
+  return MISSIONS.filter(m=>m.zal===zid && S.done.includes(m.id)).length;
+}
+function renderHub(){
+  currentRender=renderHub;
+  showHeader(false);
+  const totalDone=S.done.length;
+  const totalAll=MISSIONS.length;
+  const cards=ZALS.map(z=>{
+    if(z.open){
+      const cnt=exhibitsInZal(z.id);
+      const cntMission=MISSIONS.filter(m=>m.zal===z.id).length;
+      return `<div class="zal glow pulse" data-zal="${z.id}">
+        <div class="ic">${z.icon}</div>
+        <div class="nm">${z.name}</div>
+        <div class="st">Экспонатов: ${cnt} из ${cntMission} · Экспедиции открыты!</div>
+      </div>`;
+    }
+    return `<div class="zal locked" data-zal="${z.id}">
+      <span class="lock">🔒</span>
+      <div class="ic">${z.icon}</div>
+      <div class="nm">${z.name}</div>
+      <div class="st">Закрыт на реставрацию</div>
+    </div>`;
+  }).join('');
+  app.innerHTML=`
+    <h1>Карта музея</h1>
+    <div class="center muted">Директор ${displayName()} · экспонатов добыто: <b style="color:var(--gold2)">${totalDone}</b> из ${totalAll}</div>
+    <div class="zalGrid">${cards}</div>
+    <div class="card center" style="margin-top:26px;">
+      🎖 Твоё звание: <b style="color:var(--gold2)">${rankName(S.xp)}</b> · ⭐ ${S.xp} XP
+    </div>`;
+  app.querySelectorAll('.zal').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const zid=el.dataset.zal;
+      const z=ZALS.find(x=>x.id===zid);
+      if(z.open){ sClick(); renderZal(zid); }
+      else { sBad(); toast('Зал пока закрыт на реставрацию 🔒'); }
+    });
+  });
+}
+
+/* ================= залы ================= */
+function renderZal(zid){
+  currentRender=()=>renderZal(zid);
+  showHeader(true);
+  const ms=MISSIONS.filter(m=>m.zal===zid);
+  const done=ms.filter(m=>S.done.includes(m.id));
+  const pending=ms.filter(m=>!S.done.includes(m.id));
+  const zalName=ZALS.find(z=>z.id===zid).name;
+  const minis=done.map(m=>`
+    <div class="miniBox">
+      <div style="width:170px;margin:0 auto;">${EXHIBIT_SVGS[m.exhibit.svg]}</div>
+      <div class="mn">${m.exhibit.name}</div>
+    </div>`).join('');
+  let pedestalHtml='';
+  if(pending.length){
+    const m=pending[0];
+    pedestalHtml=`
+      <div class="pedestal">
+        <div class="plaqueEmpty">?<div style="font-size:1.05rem;margin-top:14px;color:var(--muted)">Здесь появится экспонат<br>«${m.exhibit.name}»</div></div>
+      </div>
+      <div class="card center glow">
+        <h2>Экспедиция готова!</h2>
+        <div style="font-size:1.2rem;max-width:820px;margin:8px auto;">Миссия ${m.num}: ${m.title}</div>
+        <button class="btn big" id="btnGo">🎒 Отправиться в экспедицию</button>
+      </div>
+      ${teacherNav([{id:'go',label:'⏭ К экспедиции',fn:()=>renderBrief(m)}])}`;
+  } else {
+    pedestalHtml=`
+      <div class="card center glow">
+        <h2>Все экспонаты зала собраны! 🎉</h2>
+        ${done.map(m=>`<button class="btn ghost small" data-replay="${m.id}">🔁 ${m.num}. ${m.title}</button>`).join('')}
+      </div>`;
+  }
+  app.innerHTML=`
+    <h1>${ZALS.find(z=>z.id===zid).icon} ${zalName}</h1>
+    <div class="miniGrid">${minis}</div>
+    ${pedestalHtml}`;
+  const btnGo=document.getElementById('btnGo');
+  if(btnGo){ const m=pending[0]; btnGo.addEventListener('click', ()=>{ sClick(); renderBrief(m); }); wireTeacher([{id:'go',fn:()=>renderBrief(m)}]); }
+  app.querySelectorAll('[data-replay]').forEach(el=>{
+    el.addEventListener('click', ()=>{ const m=MISSIONS.find(x=>x.id===el.dataset.replay); sClick(); renderBrief(m); });
+  });
+}
+
+/* ================= брифинг ================= */
+function renderBrief(m){
+  currentRender=()=>renderBrief(m);
+  showHeader(true);
+  const hasPast=S.done.length>0;
+  const goNext=()=>{ if(hasPast) startExcursion(m); else renderExpo(m,0); };
+  app.innerHTML=`
+    <div class="card glow" style="max-width:860px;margin:30px auto;">
+      <div class="center" style="font-size:4rem;">🗺️</div>
+      <h2 class="center">Миссия ${m.num}: ${m.title}</h2>
+      <p style="font-size:1.35rem;line-height:1.6;">${m.story}</p>
+      ${hasPast?'<p class="center muted" style="font-size:1.1rem;">Перед экспедицией — короткая экскурсия по залам: освежим прошлые экспонаты!</p>':''}
+      <div class="center" style="margin-top:16px;">
+        <button class="btn big" id="btnExpo">▶ Начать экспедицию</button>
+      </div>
+    </div>
+    ${teacherNav([{id:'skip',label:'⏭ Дальше',fn:goNext}])}`;
+  document.getElementById('btnExpo').addEventListener('click', ()=>{ sClick(); goNext(); });
+  wireTeacher([{id:'skip',fn:goNext}]);
+}
+
+/* ================= экскурсия по залам (повторение) ================= */
+function startExcursion(m){
+  const past=MISSIONS.filter(x=>S.done.includes(x.id));
+  const bank=[];
+  past.forEach(p=>p.practiceBank.forEach(t=>bank.push({...t, src:p.id})));
+  run={m, stage:'excursion', tasks:sample(bank,5), idx:0, good:0, good1:0};
+  renderTask();
+}
+
+/* ================= экспозиция ================= */
+function renderExpo(m,i){
+  currentRender=()=>renderExpo(m,i);
+  showHeader(true);
+  const c=m.cards[i];
+  const last=i===m.cards.length-1;
+  app.innerHTML=`
+    <div class="taskHead">
+      <span class="stageTag">📚 Экспозиция</span>
+      <div class="progressWrap"><div class="progressBar" style="width:${Math.round((i+1)/m.cards.length*100)}%"></div></div>
+      <span class="muted">${i+1} / ${m.cards.length}</span>
+    </div>
+    <div class="expoCard">
+      <div class="ic">${c.icon}</div>
+      <div class="t">${c.t}</div>
+      <div class="x">${c.x}</div>
+    </div>
+    <div class="center">
+      <button class="btn" id="btnNext">${last?'🎒 В путь!':'Дальше →'}</button>
+    </div>
+    ${teacherNav([{id:'skip',label:'⏭ Дальше',fn:()=>{ if(last) startStage(m,'practice'); else renderExpo(m,i+1); }},{id:'topr',label:'🔨 К практике',fn:()=>startStage(m,'practice')}])}`;
+  document.getElementById('btnNext').addEventListener('click', ()=>{
+    sClick();
+    if(last){ startStage(m,'practice'); }
+    else renderExpo(m,i+1);
+  });
+  wireTeacher([{id:'skip',fn:()=>{ if(last) startStage(m,'practice'); else renderExpo(m,i+1); }},{id:'topr',fn:()=>startStage(m,'practice')}]);
+}
+
+/* ================= подсказка ================= */
+function showHintModal(m){
+  const bg=document.createElement('div'); bg.className='modalBg';
+  const rows=m.cards.map(c=>`<div class="mrow"><div class="mi">${c.icon}</div><div><div class="mt">${c.t}</div><div>${c.x}</div></div></div>`).join('');
+  bg.innerHTML=`<div class="modalBox"><h2>📖 Справочник куратора</h2>${rows}
+    <div class="center" style="margin-top:10px;"><button class="btn ghost" id="hintClose">Закрыть</button></div></div>`;
+  document.body.appendChild(bg);
+  bg.querySelector('#hintClose').addEventListener('click', ()=>bg.remove());
+  bg.addEventListener('click', e=>{ if(e.target===bg) bg.remove(); });
+}
+
+/* ================= движок заданий ================= */
+let run=null;
+function startStage(m,stage){
+  const bank = stage==='boss' ? m.bossBank : m.practiceBank;
+  const count = stage==='boss' ? m.bossCount : m.practiceCount;
+  run={m, stage, tasks:sample(bank,count), idx:0, good:0, good1:0};
+  renderTask();
+}
+function taskDone(ok, firstTry){
+  const statId = run.stage==='excursion' ? run.tasks[run.idx].src : run.m.id;
+  bumpStats(statId, ok, firstTry);
+  if(ok){ run.good++; if(firstTry) run.good1++; const pts=run.stage==='boss'?20:(firstTry?10:5); award(pts); }
+  run.idx++;
+  if(run.idx>=run.tasks.length){ stageEnd(); }
+  else renderTask();
+}
+function stageEnd(){
+  if(run.stage==='excursion'){ renderExpo(run.m,0); }
+  else if(run.stage==='practice'){ renderBossIntro(); }
+  else renderBossResult();
+}
+function skipTask(){
+  run.idx++;
+  if(run.idx>=run.tasks.length){ stageEnd(); }
+  else renderTask();
+}
+function renderTask(){
+  currentRender=renderTask;
+  showHeader(true);
+  const raw=run.tasks[run.idx];
+  /* перемешиваем варианты при каждом показе */
+  let t=raw;
+  if(raw.type==='choice'||raw.type==='multi') t={...raw, opts:shuffle(raw.opts)};
+  if(raw.type==='sort') t={...raw, items:shuffle(raw.items)};
+  const stageLabels={practice:'🔨 Практика', boss:'⚔️ БОСС: Хранитель Знаний', excursion:'🏛 Экскурсия по залам'};
+  const isBoss=run.stage==='boss';
+  const head=`
+    <div class="taskHead">
+      <span class="stageTag ${isBoss?'boss':''} ${run.stage==='excursion'?'exc':''}">${stageLabels[run.stage]}</span>
+      <div class="progressWrap"><div class="progressBar" style="width:${Math.round(run.idx/run.tasks.length*100)}%"></div></div>
+      <span class="muted">Задание ${run.idx+1} / ${run.tasks.length}</span>
+      ${run.stage==='practice'?'<button class="hbtn" id="btnHint">📖 Подсказка</button>':''}
+    </div>`;
+  let body='';
+  if(t.type==='choice') body=optsHtml(t);
+  else if(t.type==='tf') body=tfHtml(t);
+  else if(t.type==='multi') body=multiHtml(t);
+  else if(t.type==='sort') body=sortHtml(t);
+  const tn = teacherNav([
+    {id:'skip',label:'⏭ Дальше',fn:skipTask},
+    ...(run.stage==='excursion' ? [{id:'expo',label:'📚 К экспозиции',fn:()=>renderExpo(run.m,0)}] : [{id:'cer',label:'🏁 К церемонии',fn:()=>renderCeremony(run.m)}])
+  ]);
+  app.innerHTML=head+`<div class="question">${t.q}</div><div id="taskBody">${body}</div><div id="fbArea"></div>`+tn;
+  const hintBtn=document.getElementById('btnHint');
+  if(hintBtn) hintBtn.addEventListener('click', ()=>showHintModal(run.m));
+  if(t.type==='choice') wireChoice(t);
+  else if(t.type==='tf') wireTf(t);
+  else if(t.type==='multi') wireMulti(t);
+  else wireSort(t);
+  wireTeacher(run.stage==='excursion'
+    ? [{id:'skip',fn:skipTask},{id:'expo',fn:()=>renderExpo(run.m,0)}]
+    : [{id:'skip',fn:skipTask},{id:'cer',fn:()=>renderCeremony(run.m)}]);
+}
+function fb(ok, why, onNext, nextLabel){
+  const area=document.getElementById('fbArea');
+  area.innerHTML=`<div class="feedback ${ok?'ok':'no'}">
+      <div class="ft">${ok?'✅ Верно!':'❌ Не совсем!'}</div>
+      <div>${why||''}</div>
+      <div style="margin-top:14px;"><button class="btn" id="fbNext">${nextLabel||'Дальше →'}</button></div>
+    </div>`;
+  document.getElementById('fbNext').addEventListener('click', onNext);
+}
+function optsHtml(t){
+  return `<div class="opts" id="optsBox">${t.opts.map((o,i)=>
+    `<button class="opt" data-i="${i}"><span class="num">${i+1}</span><span>${o}</span></button>`).join('')}</div>`;
+}
+function wireChoice(t){
+  const box=document.getElementById('optsBox');
+  box.querySelectorAll('.opt').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const i=+el.dataset.i;
+      const ok=t.opts[i]===t.ans;
+      box.classList.add('locked');
+      box.querySelectorAll('.opt').forEach(o2=>{
+        const txt=o2.querySelector('span:last-child').textContent;
+        if(txt===t.ans) o2.classList.add('correct');
+        else if(+o2.dataset.i===i && !ok) o2.classList.add('wrong');
+      });
+      if(ok) sGood(); else sBad();
+      fb(ok, t.why, ()=>taskDone(ok, ok));
+    });
+  });
+}
+function tfHtml(t){
+  return `<div class="tfRow" id="optsBox">
+    <button class="opt" data-v="1">👍 Верно</button>
+    <button class="opt" data-v="0">👎 Неверно</button>
+  </div>`;
+}
+function wireTf(t){
+  const box=document.getElementById('optsBox');
+  box.querySelectorAll('.opt').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const v=el.dataset.v==='1';
+      const ok=v===t.a;
+      box.classList.add('locked');
+      box.querySelectorAll('.opt').forEach(o2=>{
+        const vv=o2.dataset.v==='1';
+        if(vv===t.a) o2.classList.add('correct');
+        else o2.classList.add('wrong');
+      });
+      if(ok) sGood(); else sBad();
+      fb(ok, t.why, ()=>taskDone(ok, ok));
+    });
+  });
+}
+function multiHtml(t){
+  return `<div class="opts" id="optsBox">${t.opts.map((o,i)=>
+    `<button class="opt" data-i="${i}"><span class="num">${i+1}</span><span>${o}</span></button>`).join('')}</div>
+    <div class="center" style="margin-top:18px;"><button class="btn" id="btnCheck" disabled>Проверить</button></div>`;
+}
+function wireMulti(t){
+  const box=document.getElementById('optsBox');
+  const btn=document.getElementById('btnCheck');
+  box.querySelectorAll('.opt').forEach(el=>{
+    el.addEventListener('click', ()=>{ sClick(); el.classList.toggle('sel');
+      btn.disabled=!box.querySelector('.opt.sel'); });
+  });
+  btn.addEventListener('click', ()=>{
+    const sel=[...box.querySelectorAll('.opt.sel')].map(e=>t.opts[+e.dataset.i]).sort();
+    const ans=[...t.ans].sort();
+    const ok=sel.length===ans.length && sel.every((v,k)=>v===ans[k]);
+    box.classList.add('locked'); btn.style.display='none';
+    box.querySelectorAll('.opt').forEach(o2=>{
+      const txt=t.opts[+o2.dataset.i];
+      if(t.ans.includes(txt)) o2.classList.add('correct');
+      else if(o2.classList.contains('sel')) o2.classList.add('wrong');
+    });
+    if(ok) sGood(); else sBad();
+    fb(ok, t.why, ()=>taskDone(ok, ok));
+  });
+}
+function sortHtml(t){
+  const tray=t.items.map((it,i)=>`<div class="sortItem" draggable="true" data-i="${i}"><span style="font-size:1.7rem">${it.e}</span> ${it.t}</div>`).join('');
+  const zones=t.cats.map((c,zi)=>`<div class="zone" data-z="${zi}"><div class="zt">${c}</div><div class="chips"></div></div>`).join('');
+  return `<div class="tray" id="tray">${tray}</div>
+    <div class="sortZones" id="zones">${zones}</div>
+    <div class="center" style="margin-top:18px;"><button class="btn" id="btnCheck" disabled>Проверить</button></div>`;
+}
+function wireSort(t){
+  let selItem=null, errors=0, checkedOnce=false;
+  const tray=document.getElementById('tray');
+  const zones=document.getElementById('zones');
+  const btn=document.getElementById('btnCheck');
+  function refreshBtn(){ btn.disabled=tray.querySelectorAll('.sortItem').length>0; }
+  function select(it){
+    if(it.classList.contains('sel')){ it.classList.remove('sel'); selItem=null; return; }
+    tray.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));
+    zones.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));
+    it.classList.add('sel'); selItem=it;
+  }
+  function place(it, zone){
+    if(!it) return;
+    zone.querySelector('.chips').appendChild(it);
+    it.classList.remove('sel'); selItem=null; sClick(); refreshBtn();
+  }
+  tray.addEventListener('click', e=>{
+    const it=e.target.closest('.sortItem'); if(it) select(it);
+  });
+  zones.addEventListener('click', e=>{
+    const z=e.target.closest('.zone');
+    if(!z) return;
+    const chip=e.target.closest('.sortItem');
+    if(chip){
+      tray.appendChild(chip); chip.classList.remove('sel'); selItem=null; sClick(); refreshBtn(); return;
+    }
+    const picked=selItem||tray.querySelector('.sel');
+    place(picked, z);
+  });
+  app.querySelectorAll('.sortItem').forEach(it=>{
+    it.addEventListener('dragstart', ev=>{ ev.dataTransfer.setData('text/plain','drag'); window.__drag=it; });
+  });
+  zones.querySelectorAll('.zone').forEach(z=>{
+    z.addEventListener('dragover', ev=>{ ev.preventDefault(); z.classList.add('over'); });
+    z.addEventListener('dragleave', ()=>z.classList.remove('over'));
+    z.addEventListener('drop', ev=>{
+      ev.preventDefault(); z.classList.remove('over');
+      const it=window.__drag; window.__drag=null;
+      if(it) place(it,z);
+    });
+  });
+  btn.addEventListener('click', ()=>{
+    const chips=[...zones.querySelectorAll('.sortItem')];
+    let bad=0;
+    chips.forEach(ch=>{
+      const i=+ch.dataset.i;
+      const z=ch.closest('.zone');
+      if(t.items[i].c===+z.dataset.z){ ch.style.borderColor='var(--good)'; }
+      else { bad++; ch.style.borderColor=''; tray.appendChild(ch); ch.classList.add('wrongFlash'); setTimeout(()=>ch.classList.remove('wrongFlash'),450); }
+    });
+    refreshBtn();
+    if(bad>0){ errors+=bad; sBad(); toast('Ошибка! Карточки с ошибками вернулись в лоток'); checkedOnce=true; return; }
+    chips.forEach(ch=>ch.setAttribute('draggable','false'));
+    sGood();
+    const okFirst=(errors===0 && !checkedOnce);
+    fb(true, t.why, ()=>taskDone(true, okFirst), 'Дальше →');
+  });
+}
+
+/* ================= босс ================= */
+function renderBossIntro(){
+  currentRender=renderBossIntro;
+  showHeader(true);
+  const m=run.m;
+  app.innerHTML=`
+    <div class="card glow" style="max-width:820px;margin:30px auto;text-align:center;border-color:var(--bad);">
+      <div style="font-size:4.5rem;">🐲</div>
+      <h2 style="color:var(--bad);">Хранитель Знаний преграждает путь!</h2>
+      <p style="font-size:1.3rem;line-height:1.6;">«Хо-хо! Экспонат получит только тот, кто ответит на <b>${m.bossCount} вопросов без подсказок</b>. Победишь — забирай ${m.exhibit.name.toLowerCase()}!»</p>
+      <button class="btn big" id="btnBoss" style="margin-top:18px;">⚔️ Вызвать Хранителя!</button>
+    </div>
+    ${teacherNav([{id:'skip',label:'⏭ К боссу',fn:()=>startStage(m,'boss')},{id:'cer',label:'🏁 К церемонии',fn:()=>renderCeremony(m)}])}`;
+  document.getElementById('btnBoss').addEventListener('click', ()=>{ sClick(); startStage(m,'boss'); });
+  wireTeacher([{id:'skip',fn:()=>startStage(m,'boss')},{id:'cer',fn:()=>renderCeremony(m)}]);
+}
+function renderBossResult(){
+  currentRender=renderBossResult;
+  showHeader(true);
+  const m=run.m;
+  const pass=run.good>=Math.ceil(run.tasks.length*0.8);
+  if(pass){
+    app.innerHTML=`
+      <div class="card glow center" style="max-width:760px;margin:40px auto;">
+        <div style="font-size:4.5rem;">🐲💨</div>
+        <h2 style="color:var(--good);">Хранитель Знаний побеждён!</h2>
+        <p style="font-size:1.35rem;">«Уфф! Забирай свой экспонат, директор…»</p>
+        <p class="muted">Босс: ${run.good} из ${run.tasks.length}</p>
+        <button class="btn big" id="btnTake">🏆 Забрать экспонат!</button>
+      </div>
+      ${teacherNav([{id:'cer',label:'🏁 К церемонии',fn:()=>renderCeremony(m)}])}`;
+    document.getElementById('btnTake').addEventListener('click', ()=>{ sClick(); renderCeremony(m); });
+    wireTeacher([{id:'cer',fn:()=>renderCeremony(m)}]);
+  } else {
+    app.innerHTML=`
+      <div class="card center danger" style="max-width:760px;margin:40px auto;border:3px solid var(--bad);">
+        <div style="font-size:4.5rem;">🐲</div>
+        <h2 style="color:var(--bad);">Хранитель пока сильнее!</h2>
+        <p style="font-size:1.3rem;">Босс: ${run.good} из ${run.tasks.length}. Нужно минимум ${Math.ceil(run.tasks.length*0.8)} верных.</p>
+        <p class="muted">Ничего страшного — в следующий раз будут другие вопросы. Ещё попытка!</p>
+        <button class="btn big" id="btnRetry">🔁 Ещё раз!</button>
+      </div>
+      ${teacherNav([{id:'cer',label:'🏁 К церемонии',fn:()=>renderCeremony(m)}])}`;
+    sBad();
+    document.getElementById('btnRetry').addEventListener('click', ()=>{ sClick(); startStage(m,'boss'); });
+    wireTeacher([{id:'cer',fn:()=>renderCeremony(m)}]);
+  }
+}
+
+/* ================= церемония ================= */
+function renderCeremony(m){
+  currentRender=()=>renderCeremony(m);
+  showHeader(true);
+  const wasDone=S.done.includes(m.id);
+  const oldRank=rankIdx(S.xp);
+  if(!wasDone){ S.done.push(m.id); award(50); save(); }
+  const newRank=rankIdx(S.xp);
+  const rankedUp=newRank>oldRank;
+  const zalName=ZALS.find(z=>z.id===m.zal).name;
+  sFan(); confetti();
+  app.innerHTML=`
+    <div class="ceremony">
+      <h1>🏆 Экспонат добыт!</h1>
+      <div class="frame">
+        <div style="width:min(380px,76vw)">${EXHIBIT_SVGS[m.exhibit.svg]}</div>
+      </div>
+      <div class="diploma">
+        <b>ГРАМОТА ЭКСПЕДИЦИИ</b><br>
+        Экспонат №${m.num}: «${m.exhibit.name}»<br>
+        Зал: ${zalName}<br>
+        Добыл: директор <b>${displayName()}</b>
+      </div>
+      ${wasDone?'<div class="muted">(повторное прохождение — экспонат уже стоял в зале)</div>':'<div class="xpGain">+50 ⭐ XP</div>'}
+      ${rankedUp?`<div class="rankup">🎖 Новое звание: ${rankName(S.xp)}!</div>`:''}
+      <div><button class="btn big" id="btnHome2">🏛 В музей</button></div>
+    </div>`;
+  document.getElementById('btnHome2').addEventListener('click', goHome);
+}
+
+/* ================= отчёт куратора ================= */
+function renderReport(){
+  currentRender=renderReport;
+  showHeader(false);
+  let rows='';
+  let tAsk=0,tGood=0,tGood1=0;
+  MISSIONS.forEach(m=>{
+    const st=S.stats[m.id];
+    if(!st||!st.asked) return;
+    tAsk+=st.asked; tGood+=st.good; tGood1+=st.good1;
+    const acc=Math.round(st.good/st.asked*100);
+    rows+=`<tr><td>${m.num}. ${m.title}</td><td>${st.asked}</td><td>${st.good}</td><td>${st.good1}</td><td>${acc}%</td><td>${S.done.includes(m.id)?'✅ пройдена':'⏳'}</td></tr>`;
+  });
+  if(!rows) rows=`<tr><td colspan="6">Пока пусто — экспедиции ещё не начались.</td></tr>`;
+  const overall=tAsk?Math.round(tGood/tAsk*100)+'%':'—';
+  app.innerHTML=`
+    <h1>📊 Отчёт куратора</h1>
+    <div class="muted center">Директор: ${displayName()} · ⭐ ${S.xp} XP · звание: ${rankName(S.xp)}</div>
+    <table class="rep">
+      <tr><th>Миссия</th><th>Заданий</th><th>Верно</th><th>С 1-й попытки</th><th>Точность</th><th>Статус</th></tr>
+      ${rows}
+    </table>
+    <div class="card" style="margin-top:18px;">Общая точность ответов: <b style="color:var(--gold2)">${overall}</b>. Подсказка для планирования: темы с точностью ниже 70% стоит повторить на следующем уроке.</div>
+    <div class="center" style="margin-top:10px;">
+      <button class="btn ghost" id="btnCopy">📋 Скопировать отчёт в буфер</button>
+      <button class="btn ghost" id="btnReset">🧹 Сбросить прогресс</button>
+      <button class="btn" id="btnBack">← В музей</button>
+    </div>`;
+  document.getElementById('btnBack').addEventListener('click', goHome);
+  document.getElementById('btnCopy').addEventListener('click', ()=>{
+    let txt=`Отчёт куратора — «Твой музей» (окружающий мир)\nДиректор: ${displayName()} | ⭐ ${S.xp} XP | ${rankName(S.xp)} | Точность: ${overall}\n`;
+    MISSIONS.forEach(m=>{ const st=S.stats[m.id]; if(st&&st.asked){ txt+=`- ${m.num}. ${m.title}: ${st.good}/${st.asked} верно (с 1-й попытки: ${st.good1}) ${S.done.includes(m.id)?'— пройдена':''}\n`; } });
+    const done=()=>toast('Отчёт скопирован ✔');
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done)); }
+    else fallbackCopy(txt,done);
+  });
+  const rst=document.getElementById('btnReset');
+  rst.addEventListener('click', ()=>{
+    if(rst.dataset.arm){ localStorage.removeItem(KEY); S={ name:'', xp:0, done:[], stats:{}, sound:true, teacher:S.teacher }; save(); updateHeader(); toast('Прогресс сброшен'); renderTitle(); }
+    else { rst.dataset.arm='1'; rst.textContent='⚠️ Точно сбросить всё? Нажми ещё раз'; rst.classList.add('danger'); }
+  });
+}
+function fallbackCopy(txt,done){
+  const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta);
+  ta.select(); try{ document.execCommand('copy'); done(); }catch(e){ toast('Не получилось скопировать'); } ta.remove();
+}
+
+/* ================= старт ================= */
+updateHeader();
+renderTitle();
+</script>
+</body>
+</html>
