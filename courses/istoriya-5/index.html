@@ -31,6 +31,24 @@ button:disabled{background:#b79aec;cursor:wait}
 .shake{animation:shake .4s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 </style>
+<script>
+if (114071811) {
+/* Yandex.Metrika counter */
+   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+   m[i].l=1*new Date();
+   for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+   k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+   (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+   ym(114071811, "init", {
+        clickmap:false,
+        trackLinks:true,
+        accurateTrackBounce:false,
+        webvisor:false
+   });
+/* /Yandex.Metrika counter */
+}
+</script>
 </head>
 <body>
 <div class="card" id="card">
@@ -53,6 +71,7 @@ window.__errs = [];
 window.addEventListener("error", e => window.__errs.push(String(e.error || e.message)));
 window.addEventListener("unhandledrejection", e => window.__errs.push("REJ: " + String(e.reason)));
 const COURSE = { id: "istoriya-5", title: "История Древнего мира · 5 класс", entry: "start.html", telegram: "@madame_Pleisner" };
+const MUID = 114071811 || 0; // ID счётчика Яндекс.Метрики (0 — отметки о входах выключены)
 const CACHE = "course-" + COURSE.id;
 const $ = s => document.querySelector(s);
 const enc = new TextEncoder();
@@ -72,6 +91,35 @@ function mimeOf(path) { const m = path.match(/\.([a-z0-9]+)$/i); return (m && MI
 function setStatus(msg, isErr) { const el = $("#status"); el.textContent = msg || ""; el.className = isErr ? "err" : ""; }
 function setProgress(frac) { $("#bar").classList.add("on"); $("#fill").style.width = Math.round(frac * 100) + "%"; }
 
+/* ---------- отметки о входах (Яндекс.Метрика) ---------- */
+function evOnce(name) { try { if (sessionStorage.getItem(name)) return false; sessionStorage.setItem(name, "1"); return true; } catch (e) { return true; } }
+function track(e, extra) {
+  if (!MUID) return;
+  try {
+    const params = Object.assign({ course: COURSE.id }, extra || {});
+    ym(MUID, "reachGoal", "course_" + (e === "revoked_attempt" ? "revoked" : e), params);
+  } catch (err) {}
+}
+async function codeHash(code) {
+  const h = await crypto.subtle.digest("SHA-256", enc.encode(code));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+}
+async function saveTrack(licId, code) {
+  try { ls.set("track", JSON.stringify({ course: COURSE.id, lic: licId, h: await codeHash(code) })); } catch (e) {}
+}
+/* неверный код: если отпечаток есть в revoked.json — это попытка входа отозванным кодом */
+async function reportBadCode(code) {
+  const h = await codeHash(code);
+  let rev = null;
+  if (MUID) {
+    try {
+      const rv = await (await fetch("revoked.json", noStore)).json();
+      rev = (rv.revoked || []).find(r => r.h === h) || null;
+    } catch (e) {}
+  }
+  track(rev ? "revoked_attempt" : "fail", rev ? { lic: rev.lic, h: h } : { h: h });
+}
+
 /* ---------- сеть ---------- */
 const noStore = { cache: "no-store" };
 async function fetchJSON(f) { const r = await fetch(f, noStore); if (!r.ok) throw new Error("файл " + f + " недоступен"); return r.json(); }
@@ -88,7 +136,7 @@ async function tryLicenses(code) {
         km, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
       const raw = b64Bytes(lic.wrap);
       const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12) }, key, raw.slice(12));
-      return new Uint8Array(pt);
+      return { key: new Uint8Array(pt), licId: lic.id || null };
     } catch (e) { /* не та лицензия — пробуем следующую */ }
   }
   return null;
@@ -141,21 +189,27 @@ async function boot() {
     const manifest = await fetchJSON("manifest.json");
     const target = resolveTarget(manifest);
     const code = normalizeCode(ls.get("code"));
-    if (!code) { showForm(); return; }
+    if (!code) {
+      if (evOnce("pw-ev-visit")) track("visit");
+      showForm(); return;
+    }
     setStatus("Проверяем код доступа…");
-    const key = await tryLicenses(code);
-    if (!key) {
+    const lic = await tryLicenses(code);
+    if (!lic) {
       ls.del("code"); ls.del("ver");
+      await reportBadCode(code);
       showForm("Код недействителен. Введите код заново.");
       return;
     }
     await ensureSW(code);
+    if (evOnce("pw-ev-auto")) track("unlock", { lic: lic.licId, h: await codeHash(code), mode: "auto" });
+    await saveTrack(lic.licId, code);
     if (ls.get("ver") === manifest.ver && await cacheHasFiles(manifest)) {
       location.replace(target);
       return;
     }
     setStatus("Загружаем курс…");
-    await unlock(key, manifest);
+    await unlock(lic.key, manifest);
     location.replace(target);
   } catch (e) {
     window.__errs.push("boot: " + (e && e.message));
@@ -177,8 +231,8 @@ function showForm(presetErr) {
   const input = $("#code"), btn = $("#go");
   btn.disabled = false;
   input.addEventListener("input", () => setStatus(""));
-  btn.addEventListener("click", submit);
   input.addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+  btn.addEventListener("click", submit);
   if (presetErr) setStatus(presetErr, true);
 }
 
@@ -189,17 +243,20 @@ async function submit() {
   btn.disabled = true;
   setStatus("Проверяем код…");
   try {
-    const key = await tryLicenses(code);
-    if (!key) {
+    const res = await tryLicenses(code);
+    if (!res) {
       $("#card").classList.remove("shake"); void $("#card").offsetWidth; $("#card").classList.add("shake");
+      await reportBadCode(code);
       setStatus("Код не найден. Проверьте код (регистр не важен) или напишите преподавателю.", true);
       btn.disabled = false;
       return;
     }
+    track("unlock", { lic: res.licId, h: await codeHash(code), mode: "code" });
+    await saveTrack(res.licId, code);
     ls.set("code", code);
     const manifest = await fetchJSON("manifest.json");
     setStatus("Загружаем курс…");
-    await unlock(key, manifest);
+    await unlock(res.key, manifest);
     await ensureSW(code);
     location.replace(resolveTarget(manifest));
   } catch (e) {

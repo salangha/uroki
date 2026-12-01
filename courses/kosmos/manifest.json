@@ -1,50 +1,50 @@
 {
  "course": "kosmos",
  "title": "Космический курс · Олимпиадная математика, 4 класс",
- "ver": "3cbc9ce2dfe4",
+ "ver": "ba71eea4c657",
  "entry": "start.html",
  "files": [
   {
    "path": "m01.html",
    "bin": "m01.html.bin",
-   "size": 21448,
-   "sha": "8ac037bbc9c0790fd674c84870ba63c889090d50c3fdf4184cd38529f127e7a5"
+   "size": 22951,
+   "sha": "92ad850b3656bb1359b1ca7401ce70dc458855a8dd4901a1c6393ded7b5d315e"
   },
   {
    "path": "m02.html",
    "bin": "m02.html.bin",
-   "size": 24489,
-   "sha": "199315e3f8a538b8a308a8fc1af58a2371e2df54722325749a98859f58f036f1"
+   "size": 25992,
+   "sha": "fba7ad3489bdb9db7222eb486cb59dd046e1e21594770df32d2bcecc6261540c"
   },
   {
    "path": "m03.html",
    "bin": "m03.html.bin",
-   "size": 25064,
-   "sha": "0d8dfa838f617ce709856ced39a308d085676250fc4e2ce4874558312af43f10"
+   "size": 26567,
+   "sha": "546a1258f158687683e022c769e5ea12f283c761ce572c1558e30ebc33d14549"
   },
   {
    "path": "m04.html",
    "bin": "m04.html.bin",
-   "size": 22417,
-   "sha": "616429bc47376a119766b3a1289687b58b794af9ca2f595778c3db91d30da59c"
+   "size": 23920,
+   "sha": "33a12738be627d2ab579a5e3932a29506f8af48d84d07ff158622111c8b119d6"
   },
   {
    "path": "m05.html",
    "bin": "m05.html.bin",
-   "size": 32030,
-   "sha": "f2c113b22a30d8024c0fc16a78f729acebf6ae11ba765b1791f0fb37c8aeb506"
+   "size": 33533,
+   "sha": "d235f4f9c087edad7ad849ec1b399f567d2a05b5b1fabc0a58daf2a0b6a04613"
   },
   {
    "path": "m06.html",
    "bin": "m06.html.bin",
-   "size": 24382,
-   "sha": "09fd73db5367b27c321cca1a37796112934198c3a200f9ede1fddd509661b331"
+   "size": 25885,
+   "sha": "23de084970a165479858dae27670c3581628deef119ad537f79d8ec2dd140723"
   },
   {
    "path": "start.html",
    "bin": "start.html.bin",
-   "size": 3446,
-   "sha": "324984a371127d55358a1a9ee531763d043318c3d57b22e0b462ac4e0d0d7a23"
+   "size": 4949,
+   "sha": "984d142b62a863fd2564fd29a1df4d7fc3594ec8b631eaf6426139e8ceb124e4"
   }
  ]
 }

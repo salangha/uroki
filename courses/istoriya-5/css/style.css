@@ -180,3 +180,11 @@ h1{font-size:24px;margin:6px 0 2px}
 .gloss-item b{color:var(--terracotta)}
 .gloss-item div{color:var(--ink2);font-size:13.5px;margin-top:2px}
 .gloss-item.hi{background:var(--goldsoft)}
+
+/* ============ ДЕМО ============ */
+.node.pay{border-color:var(--gold);background:#fffbe8}
+.node.pay .dot{background:var(--gold);border-color:var(--gold);color:#3a2503}
+.node.pay .golink{font-weight:700;color:var(--terracotta)}
+.node.pay:hover{transform:translateY(-1px);border-color:var(--terracotta)}
+.demobanner{background:var(--goldsoft);border:2px dashed var(--gold);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:14.5px}
+.demobanner a{color:var(--terracotta);font-weight:700}
