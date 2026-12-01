@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Дело № 002 — Дело о пропавшем детективе (курс «Бюро», урок 2)</title>
 <!-- Для Татьяны: база заданий — ВПР-4 + элементы МЦКО-4 (диаграмма, таблица-чек, сравнение величин).
-     Каждая генерация дела даёт НОВЫЕ числа; кнопка ↺ в шапке пересоздаёт дело.
-     Прогресс хранится в localStorage браузера (ключ buro_case002_v1).
+     Структура: холл с 12 дверями — ребёнок сам выбирает отдел; решит все 12 — откроется 13-я секретная дверь (тайная комната с Фёдором, грамотой и протоколом).
+     Значки за отдел: 🥇 золотой (все с первой попытки), 🥈 серебряный (не более одного промаха), 🥉 медный (отдел решён).
+     Пройденный отдел можно пройти заново (↺ внутри двери) — числа генерируются новые.
+     Кнопка ↺ в шапке пересоздаёт всё дело. Прогресс в localStorage (ключ buro_case002_v1).
      Подсказки трёхуровневые: 1) «с чего начнём?» 2) «какой следующий шаг?» 3) «досчитаем вместе».
-     Неверный ответ сам приносит следующий уровень подсказки; ответ не показывается — ребёнок дощёлкивает сам.
      Ребёнку про ВПР не говорим — это просто очередное дело бюро. -->
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -108,6 +109,21 @@
     background: #fff; color: #8a6100; cursor: pointer;
   }
   .hintbtn:hover { background: #fff8e1; }
+  .doors { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; margin-top: 14px; }
+  .door {
+    text-align: center; border: 3px solid #4338ca; border-radius: 16px;
+    background: #fff; padding: 16px 10px 14px; cursor: pointer;
+    transition: background .15s, box-shadow .15s;
+    font-family: inherit;
+  }
+  .door:hover { background: #ecebff; }
+  .door .dem { font-size: 44px; line-height: 1.1; margin-bottom: 8px; }
+  .door h3 { font-size: 19px; line-height: 1.3; margin-bottom: 6px; }
+  .door .dst { font-size: 16px; color: #666; }
+  .door.done { border-color: #b45309; background: #fffdf5; }
+  .door.done:hover { background: #fdf3e3; }
+  .door.secret { border-style: dashed; border-color: #999; }
+  .door.secret.unlocked { border-style: solid; border-color: #d4a017; background: #fff9e6; box-shadow: 0 0 16px rgba(255,183,3,.5); }
   table.cheque {
     border-collapse: collapse; margin: 14px 0; width: 100%;
     font-size: 26px; background: #fffdf5;
@@ -121,8 +137,7 @@
   .barval { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
   .bar { width: 68%; background: #4338ca; border-radius: 8px 8px 0 0; }
   .barlbl { font-size: 18px; margin-top: 6px; color: #333; }
-  .lockline { font-size: 26px; text-align: center; margin: 8px 0 16px; }
-  table.stats { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: 22px; }
+  table.stats { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: 20px; }
   table.stats th, table.stats td { border: 1px solid #bbb; padding: 8px 14px; text-align: left; }
   table.stats th { background: #f4f4ff; }
   table.stats td.c { text-align: center; }
@@ -135,6 +150,16 @@
   details summary { cursor: pointer; font-weight: bold; }
   details ul { margin: 6px 0 10px 22px; }
   details li { margin-bottom: 5px; }
+  .gramota {
+    border: 6px double #b45309; border-radius: 12px;
+    background: #fffdf5; text-align: center;
+    padding: 26px 20px; margin-top: 18px;
+  }
+  .gramota .g1 { font-size: 26px; font-weight: bold; letter-spacing: 2px; color: #78420a; }
+  .gramota .g2 { font-size: 34px; font-weight: bold; margin: 10px 0; }
+  .gramota .g3 { font-size: 22px; margin: 6px 0; }
+  .gramota .gmed { font-size: 30px; margin: 10px 0; }
+  .gramota .gdate { font-size: 18px; color: #666; margin-top: 12px; }
   @media print {
     #topbar, .casebar, .actions, .hintbtn, #resetModal { display: none !important; }
     body { background: #fff; padding: 0; font-size: 16px; }
@@ -147,7 +172,7 @@
 <body>
 
 <div id="topbar">
-  <button id="btnBack" title="Назад (просмотр)">‹</button>
+  <button id="btnBack" title="Назад">‹</button>
   <div id="progressWrap"><div id="progressBar"></div></div>
   <div id="stepLabel" class="bar-item">— / —</div>
   <div id="lockBox" class="bar-item">🚪 0 / 12</div>
@@ -161,7 +186,7 @@
 <div id="resetModal" style="display:none; position:fixed; left:0; top:0; right:0; bottom:0; background:rgba(20,20,40,.55); z-index:100; align-items:center; justify-content:center;">
   <div style="background:#fff; border-radius:16px; padding:26px 34px; max-width:560px; text-align:center; font-size:24px; box-shadow:0 10px 40px rgba(0,0,0,.4);">
     <p><b>Начать дело заново?</b><br>
-    <span style="font-size:20px; color:#666;">Прогресс сбросится, а все числа в заданиях станут новыми.</span></p>
+    <span style="font-size:20px; color:#666;">Весь прогресс и все значки сбросятся, а числа в заданиях станут новыми.</span></p>
     <div style="display:flex; gap:14px; justify-content:center; margin-top:18px;">
       <button id="resetYes" class="big-btn" style="background:#c62828;">Да, новое дело</button>
       <button id="resetNo" class="big-btn" style="background:#607d8b;">Нет, продолжить</button>
@@ -911,16 +936,17 @@ const SECTION_DEFS = [
     after: "Экспертиза: отпечатки свежие — он был здесь час назад!",
     gen: genStatements },
   { title: "Кабинет детектива", count: 2,
-    lead: "Последняя дверь — кабинет самого Фёдора. Открывает её только чистая логика!",
+    lead: "Последняя из двенадцати дверей — кабинет самого Фёдора. Открывает её только чистая логика!",
     know: null,
-    after: "Замок последней двери щёлкнул…",
+    after: "Замок последней двери щёлкнул… Кажется, тайная дверь в холле ожила!",
     pool: [s12t1, s12t2, s12t3] }
 ];
 
 const FINALE = {
-  title: "🔓 ДЕЛО ЗАКРЫТО: ДЕТЕКТИВ НАЙДЕН!",
-  text: `Последняя дверь распахнулась. Фёдор Тапочкин сидел в кресле, укрывшись плащом,
-и разгадывал детектив о самом себе. «Кто мой спаситель? — воскликнул он. —
+  title: "✨ Дверь 13 — Тайная комната!",
+  text: `Дверь открылась бесшумно. В кресле, укрывшись плащом, сидел… Фёдор Тапочкин!
+Он спал, обняв лупу, а на столе лежала записка: «Кто найдёт меня —
+тот настоящий детектив». «Ты нашёл! — воскликнул он, проснувшись. —
 Отныне в бюро ты — <b>Настоящий детектив</b>!»`,
   next: `Дело № 003 уже на столе: <b>«Дело о подозрительном нуле»</b> (умножение и деление на 10, 100, 1000).`,
   map: [
@@ -939,52 +965,113 @@ const FINALE = {
   ]
 };
 
-/* ============ СБОРКА ЭКРАНОВ ============ */
+const MEDAL = {
+  gold:   { em: "🥇", name: "Золотой значок" },
+  silver: { em: "🥈", name: "Серебряный значок" },
+  bronze: { em: "🥉", name: "Медный значок" }
+};
+
+/* ============ ХОЛЛ И ЭКРАНЫ ============ */
 
 const CASE_KEY = "buro_case002_v1";
-const SCREENS = [];
+const SCREENS = [];      // статичные экраны: intro, hall, [secIntro, tasks…, secDone] × 12, finale
+const ZONE_START = [];   // индекс отдела -> индекс его secIntro
 let SECTIONS = [];
 let TOTAL_TASKS = 0;
-let answeredCount = 0;
-let view = 0;
-let live = 0;
-const results = {};
-const secStats = [];
-let lastTaskNo = 0;
+let view = 0;            // текущий экран
+const results = {};      // индекс экрана задания -> { attempts, wrongPicks, hints }
+let resetNotice = -1;    // отдел, начатый заново (показать заметку на заставке отдела)
+
+function fillSecTasks(sec, def) {
+  if (def.kind === "table") { sec.table = genTable(); sec.tasks = genTableTasks(sec.table); }
+  else if (def.kind === "chart") { sec.chart = genChart(); sec.tasks = genChartTasks(sec.chart); }
+  else sec.tasks = def.gen ? def.gen() : genRot(def.pool, def.count);
+}
 
 function generateCase() {
-  let no = 0;
-  return SECTION_DEFS.map(function (def, i) {
-    const sec = { title: def.title, lead: def.lead, know: def.know, after: def.after, lock: i + 1 };
-    if (def.kind === "table") { sec.table = genTable(); sec.tasks = genTableTasks(sec.table); }
-    else if (def.kind === "chart") { sec.chart = genChart(); sec.tasks = genChartTasks(sec.chart); }
-    else sec.tasks = def.gen ? def.gen() : genRot(def.pool, def.count);
-    sec.tasks.forEach(function (t) { t.no = ++no; });
+  SECTIONS = SECTION_DEFS.map(function (def) {
+    const sec = { title: def.title, lead: def.lead, know: def.know, after: def.after, lock: def.lock };
+    fillSecTasks(sec, def);
     return sec;
   });
+  renumber();
+}
+
+function renumber() {
+  let no = 1;
+  SECTIONS.forEach(function (s) { s.tasks.forEach(function (t) { t.no = no++; }); });
 }
 
 function buildScreens() {
   SCREENS.length = 0;
-  SCREENS.push({ kind: "intro" });
-  SECTIONS.forEach(function (sec, i) {
-    SCREENS.push({ kind: "secIntro", sec: sec, idx: i });
-    sec.tasks.forEach(function (t) { SCREENS.push({ kind: "task", sec: sec, t: t }); });
-    SCREENS.push({ kind: "secDone", sec: sec, idx: i });
+  SCREENS.push({ kind: "intro" });   // 0
+  SCREENS.push({ kind: "hall" });    // 1 — холл
+  let base = 2;
+  SECTION_DEFS.forEach(function (def, i) {
+    ZONE_START[i] = base;
+    SCREENS.push({ kind: "secIntro", idx: i });
+    const n = SECTIONS[i].tasks.length;
+    for (let ti = 0; ti < n; ti++) SCREENS.push({ kind: "task", idx: i, ti: ti });
+    SCREENS.push({ kind: "secDone", idx: i });
+    base += n + 2;
   });
-  SCREENS.push({ kind: "finale" });
-  TOTAL_TASKS = SECTIONS.reduce(function (s, sec) { return s + sec.tasks.length; }, 0);
+  SCREENS.push({ kind: "finale" });  // тайная комната (дверь 13)
+  TOTAL_TASKS = SCREENS.filter(function (s) { return s.kind === "task"; }).length;
 }
 
-function isTask(scr) { return scr.kind === "task"; }
+function zoneIdxOf(i) {
+  if (i < 2 || i >= SCREENS.length - 1) return -1;
+  for (let k = SECTION_DEFS.length - 1; k >= 0; k--) {
+    if (i >= ZONE_START[k]) return k;
+  }
+  return -1;
+}
+
+function taskScreenIdx(idx, ti) { return ZONE_START[idx] + 1 + ti; }
 function screenAnswered(i) { return results.hasOwnProperty(i); }
+
+/* --- статистика: считается из results, поэтому «перезачёт» отдела = просто очистка его результатов --- */
+function doorStats(idx) {
+  const st = { star: 0, thumb: 0, deep: 0, answered: 0, total: SECTIONS[idx].tasks.length };
+  for (let ti = 0; ti < st.total; ti++) {
+    const r = results[taskScreenIdx(idx, ti)];
+    if (!r) continue;
+    st.answered++;
+    if (r.attempts === 0) st.star++;
+    else if (r.attempts === 1) st.thumb++;
+    else st.deep++;
+  }
+  return st;
+}
+function doorDone(idx) { return doorStats(idx).answered === SECTIONS[idx].tasks.length; }
+function medalOf(idx) {
+  if (!doorDone(idx)) return null;
+  const st = doorStats(idx);
+  return st.star === st.total ? "gold" : st.star >= st.total - 1 ? "silver" : "bronze";
+}
+function totalStars() {
+  let n = 0;
+  for (let i = 0; i < SECTION_DEFS.length; i++) n += doorStats(i).star;
+  return n;
+}
+function answeredTotal() {
+  let n = 0;
+  for (let i = 0; i < SECTION_DEFS.length; i++) n += doorStats(i).answered;
+  return n;
+}
+function doorsDone() {
+  let n = 0;
+  for (let i = 0; i < SECTION_DEFS.length; i++) if (doorDone(i)) n++;
+  return n;
+}
+function secretUnlocked() { return doorsDone() === SECTION_DEFS.length; }
+
+/* ---------- сохранение ---------- */
 
 function saveState() {
   try {
     localStorage.setItem(CASE_KEY, JSON.stringify({
-      v: 3, sections: SECTIONS, view: view, live: live,
-      answeredCount: answeredCount, lastTaskNo: lastTaskNo,
-      results: results, secStats: secStats
+      v: 4, sections: SECTIONS, view: view, results: results
     }));
   } catch (e) { /* нет localStorage — играем без сохранения */ }
 }
@@ -992,53 +1079,23 @@ function saveState() {
 function tryLoad() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(CASE_KEY) || "null"); } catch (e) { d = null; }
-  const ok = d && d.v === 3 && Array.isArray(d.sections) &&
+  const ok = d && d.v === 4 && Array.isArray(d.sections) &&
     d.sections.length === SECTION_DEFS.length &&
     d.sections.every(function (s) { return s && Array.isArray(s.tasks) && s.tasks.length > 0; });
   if (ok) {
     SECTIONS = d.sections;
     buildScreens();
     view = Math.min(Math.max(d.view || 0, 0), SCREENS.length - 1);
-    live = Math.min(Math.max(d.live || 0, 0), SCREENS.length - 1);
-    answeredCount = d.answeredCount || 0;
-    lastTaskNo = d.lastTaskNo || 0;
     Object.keys(d.results || {}).forEach(function (k) { results[k] = d.results[k]; });
-    for (let i = 0; i < SECTIONS.length; i++) {
-      const st = (d.secStats && d.secStats[i]) || {};
-      secStats[i] = { star: st.star || 0, thumb: st.thumb || 0, deep: st.deep || 0, miss: 0 };
-    }
     return true;
   }
-  SECTIONS = generateCase();
-  for (let i = 0; i < SECTIONS.length; i++) secStats[i] = { star: 0, thumb: 0, deep: 0, miss: 0 };
+  generateCase();
   buildScreens();
   saveState();
   return false;
 }
 
-function openLocks() {
-  let n = 0;
-  SCREENS.forEach(function (scr, i) {
-    if (scr.kind === "secDone" && screenAnswered(i - 1)) n = Math.max(n, scr.sec.lock);
-  });
-  if (SCREENS[SCREENS.length - 1].kind === "finale" && screenAnswered(SCREENS.length - 2)) n = SECTIONS.length;
-  return n;
-}
-
-function refreshBar() {
-  progressBar.style.width = Math.round(answeredCount / TOTAL_TASKS * 100) + "%";
-  stepLabel.textContent = answeredCount + " / " + TOTAL_TASKS;
-  const locks = openLocks();
-  lockBox.textContent = (locks >= SECTIONS.length ? "🔓 " : "🚪 ") + locks + " / " + SECTIONS.length;
-  let stars = 0;
-  secStats.forEach(function (s) { stars += s.star; });
-  starBox.textContent = "⭐ " + stars;
-  btnBack.disabled = view === 0;
-  btnFwd.disabled = view >= live;
-  saveState();
-}
-
-/* ---------- отрисовка ---------- */
+/* ---------- верхняя панель ---------- */
 
 const stage = document.getElementById("stage");
 const progressBar = document.getElementById("progressBar");
@@ -1047,6 +1104,27 @@ const lockBox = document.getElementById("lockBox");
 const starBox = document.getElementById("starBox");
 const btnBack = document.getElementById("btnBack");
 const btnFwd = document.getElementById("btnFwd");
+
+function refreshBar() {
+  const answered = answeredTotal();
+  progressBar.style.width = Math.round(answered / TOTAL_TASKS * 100) + "%";
+  stepLabel.textContent = answered + " / " + TOTAL_TASKS;
+  const done = doorsDone();
+  lockBox.textContent = "🚪 " + done + " / 12" + (secretUnlocked() ? " ✨13" : "");
+  starBox.textContent = "⭐ " + totalStars();
+
+  const k = zoneIdxOf(view);
+  if (view === 0) { btnBack.disabled = true; btnFwd.disabled = true; }
+  else if (k < 0) { btnBack.disabled = false; btnFwd.disabled = true; }
+  else {
+    btnBack.disabled = false;
+    const scr = SCREENS[view];
+    btnFwd.disabled = !(scr.kind === "secIntro" || scr.kind === "secDone" || (scr.kind === "task" && screenAnswered(view)));
+  }
+  saveState();
+}
+
+/* ---------- общие куски разметки ---------- */
 
 function extrasHTML(sec) {
   let h = "";
@@ -1076,10 +1154,37 @@ function chartHTML(ch) {
   return `<div class="chart"><div class="ctitle">📊 ${ch.title}</div><div class="bars">${bars}</div></div>`;
 }
 
+function showFeedback(fb, good, msg) {
+  fb.className = "feedback " + (good ? "good" : "info");
+  fb.style.display = "block";
+  fb.innerHTML = (good ? "✔ " : "→ ") + msg;
+}
+
+function addNext(actRow, label, fn) {
+  const b = document.createElement("button");
+  b.className = "big-btn";
+  b.textContent = label;
+  b.onclick = fn;
+  actRow.appendChild(b);
+}
+
+function goto(i) { view = i; render(); window.scrollTo(0, 0); }
+
+function nextInZone() {
+  const k = zoneIdxOf(view);
+  if (k < 0) return;
+  const n = SECTIONS[k].tasks.length;
+  if (view < ZONE_START[k] + n + 1) goto(view + 1);
+  else goto(1);
+}
+
+/* ---------- отрисовка ---------- */
+
 function render() {
   const scr = SCREENS[view];
   stage.innerHTML = "";
   if (scr.kind === "intro") renderIntro();
+  else if (scr.kind === "hall") renderHall();
   else if (scr.kind === "secIntro") renderSecIntro(scr);
   else if (scr.kind === "task") renderTask(scr);
   else if (scr.kind === "secDone") renderSecDone(scr);
@@ -1089,45 +1194,99 @@ function render() {
 
 function renderIntro() {
   const text = `Тревога в бюро! Старший детектив Фёдор Тапочкин не вышел на связь.
-В его кабинете ${SECTIONS.length} запертых дверей, а на столе записка:
-«Каждую дверь откроют только верные ответы».
-Берись за дело, напарник: говори ответ вслух — а я буду нажимать кнопки!`;
-  const rules = `Правила дела: с первой попытки — ⭐, со второй — 👍, после разбора с подсказками — 🧭.
-Ошибёшься — подсказка прилетит сама и поведёт за руку: «с чего начнём?» → «какой следующий шаг?» → «досчитаем вместе».
-Подсказки бесплатные, за них ничего не снимается. Ответ никогда не показываем — ты сам дощёлкиваешь до верного!
-Впереди ${TOTAL_TASKS} заданий и ${SECTIONS.length} дверей. И главное: дело каждый раз новое — цифры меняются, зубрить ответы бесполезно!`;
+Его кабинет превратился в огромный холл с 12 запертых дверями,
+а в глубине холла мерцает тринадцатая — тайная дверь…`
+;
+  const rules = `Как играть: в холле выбирай ЛЮБУЮ дверь и решай её задания — порядок не важен!
+Решишь все 12 дверей — откроется тайная 13-я. За отдел без ошибок — 🥇 ЗОЛОТОЙ значок,
+с одной ошибкой — 🥈 серебряный, за решённый отдел — 🥉 медный. Значок можно переиграть: пройди отдел заново — числа будут новыми!
+Подсказки бесплатные и ведут за руку: «с чего начнём?» → «какой следующий шаг?» → «досчитаем вместе».
+Готовый ответ не показываем — ты сам дощёлкиваешь до верного! И помни: числа каждый раз новые — зубрить бесполезно!`;
   const html = `<div class="card" style="text-align:center;">
     <span class="badge">Математическое бюро расследований • Курс • Дело № 002</span>
     <h1>🕵️ Дело о пропавшем детективе</h1>
     <p style="white-space:pre-line;">${text}</p>
     <div class="card know" style="text-align:left; margin-top:14px;"><p>📜 ${rules.replace(/\n/g, " ")}</p></div>
     <div class="actions" style="justify-content:center;">
-      <button class="big-btn orange" id="goBtn">Начать поиски</button>
+      <button class="big-btn orange" id="goBtn">Войти в холл</button>
     </div>
   </div>`;
   stage.innerHTML = html;
-  document.getElementById("goBtn").onclick = function () { forward(); };
+  document.getElementById("goBtn").onclick = function () { goto(1); };
+}
+
+function renderHall() {
+  const done = doorsDone();
+  const unlocked = secretUnlocked();
+  let tiles = "";
+  SECTIONS.forEach(function (sec, i) {
+    const st = doorStats(i);
+    const md = medalOf(i);
+    const isDone = doorDone(i);
+    const dem = md ? MEDAL[md].em : "🚪";
+    const status = isDone ? `⭐ ${st.star} из ${st.total} • 🔁 можно заново`
+      : st.answered > 0 ? `Решено ${st.answered} из ${st.total} — продолжишь!`
+      : `${st.total} задания`;
+    tiles += `<button class="door${md ? " done" : ""}" id="door${i}">` +
+      `<div class="dem">${dem}</div><h3>Дверь ${i + 1}. ${sec.title}</h3>` +
+      `<div class="dst">${status}</div></button>`;
+  });
+  const secret = unlocked
+    ? `<button class="door secret unlocked" id="doorSecret"><div class="dem">✨</div><h3>Дверь 13. Тайная комната</h3><div class="dst">Все 12 дверей открыты — входи!</div></button>`
+    : `<button class="door secret" id="doorSecret"><div class="dem">🔒</div><h3>Дверь 13. ???</h3><div class="dst">Секретная дверь: откроется, когда откроют все 12 дверей</div></button>`;
+  const html = `<div class="card">
+    <span class="badge">Математическое бюро • Холл</span>
+    <h2>🚪 Холл с двенадцатью дверями</h2>
+    <p>Открыто дверей: <b>${done} из 12</b> • Звёзды: <b>⭐ ${totalStars()}</b> из ${TOTAL_TASKS}.
+    Начни с любой двери — порядок не важен. Решённый отдел можно переиграть: числа станут новыми!</p>
+    <div class="doors">${tiles}${secret}</div>
+  </div>`;
+  stage.innerHTML = html;
+  SECTIONS.forEach(function (sec, i) {
+    document.getElementById("door" + i).onclick = function () { enterDoor(i); };
+  });
+  document.getElementById("doorSecret").onclick = function () {
+    if (secretUnlocked()) goto(SCREENS.length - 1);
+  };
+}
+
+function enterDoor(i) {
+  if (doorDone(i)) {
+    fillSecTasks(SECTIONS[i], SECTION_DEFS[i]);
+    renumber();
+    for (let ti = 0; ti < SECTIONS[i].tasks.length; ti++) delete results[taskScreenIdx(i, ti)];
+    resetNotice = i;
+  }
+  goto(ZONE_START[i]);
 }
 
 function renderSecIntro(scr) {
-  const sec = scr.sec;
-  const answered = screenAnswered(view);
+  const sec = scr.sec || SECTIONS[scr.idx];
+  const st = doorStats(scr.idx);
+  const started = st.answered > 0 && !doorDone(scr.idx);
+  const notice = resetNotice === scr.idx
+    ? `<div class="hint" style="display:block;">🔁 Отдел начат заново — числа стали новыми, прошлый значок сброшен. Докажи ещё раз!</div>`
+    : "";
+  resetNotice = -1;
   const html = `<div class="card">
-    <span class="badge">Математическое бюро • ${sec.title}</span>
+    <span class="badge">Математическое бюро • Дверь ${scr.idx + 1} из 13</span>
     <div class="lockline">🚪 🚪 🚪 🚪 🚪 🚪</div>
     <h2>${sec.title}</h2>
     <p style="white-space:pre-line;">${sec.lead}</p>
+    ${notice}
     ${extrasHTML(sec)}
     <div class="actions">
-      <button class="big-btn" id="goBtn">${answered ? "Продолжить дело" : "К заданиям!"}</button>
+      <button class="big-btn" id="goBtn">${started ? "Продолжить отдел" : "К заданиям!"}</button>
+      <button class="hintbtn" id="hallBtn">← В холл</button>
     </div>
   </div>`;
   stage.innerHTML = html;
-  document.getElementById("goBtn").onclick = function () { forward(); };
+  document.getElementById("goBtn").onclick = function () { nextInZone(); };
+  document.getElementById("hallBtn").onclick = function () { goto(1); };
 }
 
 function renderTask(scr) {
-  const t = scr.t;
+  const t = SECTIONS[scr.idx].tasks[scr.ti];
   const res = results[view];
   const steps = t.steps;
 
@@ -1142,8 +1301,8 @@ function renderTask(scr) {
   });
 
   const html = `<div class="card">
-    <span class="tasknum">${scr.sec.title} • задание ${t.no} из ${TOTAL_TASKS}</span>
-    ${extrasHTML(scr.sec)}
+    <span class="tasknum">Дверь ${scr.idx + 1} • ${SECTIONS[scr.idx].title} • задание ${t.no} из ${TOTAL_TASKS}</span>
+    ${extrasHTML(SECTIONS[scr.idx])}
     <div class="qtext">${t.q}</div>
     <div class="opts">${opts}</div>
     <div class="hint" id="hintBox"></div>
@@ -1165,7 +1324,7 @@ function renderTask(scr) {
     if (res.hints > 0) showHint(Math.min(res.hints, steps.length));
     const mark = res.attempts === 0 ? "⭐" : res.attempts === 1 ? "👍" : "🧭";
     showFeedback(fb, true, mark + " " + t.yes);
-    addNext(actRow, "К делу →");
+    addNext(actRow, "К делу →", nextInZone);
     return;
   }
 
@@ -1190,19 +1349,14 @@ function renderTask(scr) {
         btn.classList.add("ok");
         stage.querySelectorAll(".opt").forEach(function (b) { b.disabled = true; });
         results[view] = { attempts: attempts, done: true, wrongPicks: wrongPicks.slice(), hints: hintsShown };
-        const secIdx = SECTIONS.indexOf(scr.sec);
-        if (attempts === 0) secStats[secIdx].star++;
-        else if (attempts === 1) secStats[secIdx].thumb++;
-        else secStats[secIdx].deep++;
-        answeredCount++;
-        lastTaskNo = t.no;
         fb.className = "feedback good";
         fb.style.display = "block";
         fb.innerHTML = (attempts === 0 ? "⭐ <b>Верно с первой попытки!</b> "
           : attempts === 1 ? "👍 <b>Верно!</b> "
           : "🧭 <b>Верно — разобрались вместе!</b> ") + t.yes;
         hb.style.display = "none";
-        addNext(actRow, "Дальше →");
+        const last = scr.ti === SECTIONS[scr.idx].tasks.length - 1;
+        addNext(actRow, last ? "Закрыть дверь →" : "Дальше →", nextInZone);
         refreshBar();
       } else {
         attempts++;
@@ -1225,44 +1379,40 @@ function renderTask(scr) {
   });
 }
 
-function showFeedback(fb, good, msg) {
-  fb.className = "feedback " + (good ? "good" : "info");
-  fb.style.display = "block";
-  fb.innerHTML = (good ? "✔ " : "→ ") + msg;
-}
-
-function addNext(actRow, label) {
-  const b = document.createElement("button");
-  b.className = "big-btn";
-  b.textContent = label;
-  b.onclick = function () { forward(); };
-  actRow.appendChild(b);
-}
-
 function renderSecDone(scr) {
-  const sec = scr.sec;
-  const st = secStats[scr.idx];
+  const idx = scr.idx;
+  const sec = SECTIONS[idx];
+  const st = doorStats(idx);
+  const md = medalOf(idx);
+  const medalLine = md
+    ? `<p style="font-size:30px; margin:10px 0;">${MEDAL[md].em} <b>${MEDAL[md].name}</b> за отдел — ⭐ ${st.star} из ${st.total}!</p>`
+    : "";
+  const allLine = secretUnlocked()
+    ? `<div class="hint" style="display:block; font-size:22px;">🎉 Открыты ВСЕ 12 дверей! В холле зажглась тайная 13-я дверь — она ждёт тебя!</div>`
+    : (md === "bronze" || (!md && st.deep > 0) ? `<p style="font-size:19px; color:#666;">Хочешь значок выше — в холле можно пройти отдел заново, числа будут новыми.</p>` : "");
   const html = `<div class="card" style="text-align:center;">
-    <h1>🔓 Дверь ${sec.lock} открыта!</h1>
+    <h1>🔓 Дверь ${idx + 1} открыта!</h1>
+    ${medalLine}
     <p>Результаты отдела: ⭐ ${st.star} • 👍 ${st.thumb} • 🧭 ${st.deep}</p>
     ${sec.after ? `<div class="card know" style="text-align:left; margin-top:12px;"><p>🕵️ ${sec.after}</p></div>` : ""}
+    ${allLine}
     <div class="actions" style="justify-content:center;">
-      <button class="big-btn orange" id="goBtn">Дальше →</button>
+      <button class="big-btn orange" id="goBtn">← В холл</button>
     </div>
   </div>`;
   stage.innerHTML = html;
-  document.getElementById("goBtn").onclick = function () { forward(); };
+  document.getElementById("goBtn").onclick = function () { goto(1); };
 }
 
 function teacherReport() {
   const lines = [];
   SECTIONS.forEach(function (sec, i) {
-    const st = secStats[i];
-    const total = sec.tasks.length;
+    const st = doorStats(i);
+    if (st.answered < st.total) return; // не пройденные отделы не ругаем
     if (st.deep > 0) {
-      lines.push(`<li><b>${sec.title}</b> — решено только с подробной подсказкой: ${st.deep} из ${total}. Тему разобрать заново с нуля.</li>`);
+      lines.push(`<li><b>${sec.title}</b> — решено только с подробной подсказкой: ${st.deep} из ${st.total}. Тему разобрать заново с нуля.</li>`);
     } else if (st.thumb > 0) {
-      lines.push(`<li><b>${sec.title}</b> — со второй попытки: ${st.thumb} из ${total}. Добавить в ежедневную разминку.</li>`);
+      lines.push(`<li><b>${sec.title}</b> — со второй попытки: ${st.thumb} из ${st.total}. Добавить в ежедневную разминку.</li>`);
     }
   });
   if (!lines.length) return "<p>Все отделы пройдены чисто — в следующий раз можно ужесточать числа.</p>";
@@ -1271,42 +1421,59 @@ function teacherReport() {
 
 function renderFinale() {
   let rows = "";
-  let stars = 0, thumbs = 0, deep = 0;
+  let goldN = 0, silverN = 0, bronzeN = 0;
   SECTIONS.forEach(function (sec, i) {
-    const st = secStats[i];
-    rows += `<tr><td>${sec.title}</td><td class="c">⭐ ${st.star}</td><td class="c">👍 ${st.thumb}</td><td class="c">🧭 ${st.deep}</td></tr>`;
-    stars += st.star; thumbs += st.thumb; deep += st.deep;
+    const st = doorStats(i);
+    const md = medalOf(i);
+    if (md === "gold") goldN++;
+    else if (md === "silver") silverN++;
+    else if (md === "bronze") bronzeN++;
+    rows += `<tr><td>Дверь ${i + 1}. ${sec.title}</td><td class="c">${md ? MEDAL[md].em : "—"}</td>` +
+      `<td class="c">⭐ ${st.star}/${st.total}</td><td class="c">👍 ${st.thumb}</td><td class="c">🧭 ${st.deep}</td></tr>`;
   });
-  const grade = stars >= 26 ? "Золото Бюро" : stars >= 18 ? "Твёрдая хватка" : "Дело раскрыто — тренируемся!";
+  const stars = totalStars();
+  const rank = stars >= 26 ? "Золото Бюро" : stars >= 18 ? "Твёрдая хватка" : "Дело раскрыто — тренируемся!";
+  const bigMedal = stars >= 26 ? MEDAL.gold.em + " <b>Золотой значок бюро</b>" : stars >= 18 ? MEDAL.silver.em + " <b>Серебряный значок бюро</b>" : MEDAL.bronze.em + " <b>Медный значок бюро</b>";
   const mapItems = FINALE.map.map(function (s) { return `<li>${s}</li>`; }).join("");
+  const dateStr = new Date().toLocaleDateString("ru-RU");
   const html = `<div class="card" style="text-align:center;">
     <h1>${FINALE.title}</h1>
     <p>${FINALE.text}</p>
-    <div class="card know" style="text-align:left;">
-      <h3>🗂 Протокол дела № 002</h3>
-      <p>${grade}: ⭐ ${stars} из ${TOTAL_TASKS} • 👍 ${thumbs} • 🧭 ${deep}</p>
-      <table class="stats">
-        <tr><th>Отдел</th><th>⭐</th><th>👍</th><th>🧭</th></tr>
-        ${rows}
-      </table>
-      <p style="font-size:18px; color:#666; margin-top:8px;">⭐ — сам, с первой попытки • 👍 — со второй • 🧭 — добрался до ответа вместе с подсказками</p>
+    <div class="gramota" id="gramota">
+      <div class="g1">МАТЕМАТИЧЕСКОЕ БЮРО РАССЛЕДОВАНИЙ</div>
+      <div class="g2">📚 ГРАМОТА</div>
+      <div class="g3">вручается настоящему детективу</div>
+      <div class="g3">за спасение детектива Фёдора Тапочкина:<br>
+      открыты 12 дверей и тайная комната, все ${TOTAL_TASKS} задания решены верно!</div>
+      <div class="gmed">⭐ ${stars} из ${TOTAL_TASKS} • 🥇 ${goldN} • 🥈 ${silverN} • 🥉 ${bronzeN}</div>
+      <div class="g3">Звание: <b>${rank}</b></div>
+      <div class="gdate">Дело № 002 • ${dateStr}</div>
     </div>
     <p style="margin-top:14px;">${FINALE.next}</p>
+    <div class="card know" style="text-align:left;">
+      <h3>🗂 Протокол дела № 002</h3>
+      <p>${rank}: ⭐ ${stars} из ${TOTAL_TASKS} • 👍 ${SECTIONS.reduce(function (a, s, i) { return a + doorStats(i).thumb; }, 0)} • 🧭 ${SECTIONS.reduce(function (a, s, i) { return a + doorStats(i).deep; }, 0)} • значки: 🥇 ${goldN} • 🥈 ${silverN} • 🥉 ${bronzeN}</p>
+      <table class="stats">
+        <tr><th>Дверь</th><th>Значок</th><th>⭐</th><th>👍</th><th>🧭</th></tr>
+        ${rows}
+      </table>
+      <p style="font-size:18px; color:#666; margin-top:8px;">⭐ — сам, с первой попытки • 👍 — со второй • 🧭 — разобрали вместе • значки за отдел: 🥇 все с первой • 🥈 не больше одного промаха • 🥉 отдел решён</p>
+    </div>
     <div class="teacher">
       <details>
         <summary>📎 Для наставника (Татьяны) — показать</summary>
-        <p><b>Что проверяет каждый отдел</b> (база: ВПР-4 + элементы МЦКО-4):</p>
+        <p><b>Что проверяет каждая дверь</b> (база: ВПР-4 + элементы МЦКО-4):</p>
         <ul>${mapItems}</ul>
         <p><b>Слабые места этого прохождения:</b></p>
         ${teacherReport()}
-        <p style="margin-top:8px;">Подсказки трёхуровневые и ведут от вопроса «с чего начнём?» до совместного досчитывания —
-        неверный ответ сам вызывает следующий уровень, готовый ответ не показывается никогда.
-        Кнопка ↺ вверху — новое дело: все числа в заданиях станут другими.
-        Прогресс сохраняется сам, поэтому дело можно проходить два урока подряд.</p>
+        <p style="margin-top:8px;">Двери можно проходить в любом порядке и переигрывать — числа каждый раз генерируются новые.
+        Значки: 🥇 все задания отдела с первой попытки, 🥈 максимум один промах, 🥉 отдел решён.
+        13-я дверь открывается после всех 12. Кнопка ↺ вверху — новое дело целиком.
+        Прогресс сохраняется сам, дело можно вести два урока подряд.</p>
       </details>
     </div>
     <div class="actions" style="justify-content:center;">
-      <button class="big-btn orange" id="printBtn">🖨 Печать протокола</button>
+      <button class="big-btn orange" id="printBtn">🖨 Печать грамоты и протокола</button>
     </div>
   </div>`;
   stage.innerHTML = html;
@@ -1318,21 +1485,19 @@ function renderFinale() {
 
 /* ---------- навигация ---------- */
 
-function forward() {
-  if (view < live) { view++; }
-  else {
-    const scr = SCREENS[view];
-    if (scr.kind !== "task" || screenAnswered(view)) {
-      view++;
-      live = view;
-    }
+btnBack.onclick = function () {
+  const k = zoneIdxOf(view);
+  if (k >= 0) { goto(view > ZONE_START[k] ? view - 1 : 1); }
+  else if (SCREENS[view].kind === "hall") { goto(0); }
+};
+btnFwd.onclick = function () {
+  const k = zoneIdxOf(view);
+  if (k < 0) return;
+  const scr = SCREENS[view];
+  if (scr.kind === "secIntro" || scr.kind === "secDone" || (scr.kind === "task" && screenAnswered(view))) {
+    nextInZone();
   }
-  render();
-  window.scrollTo(0, 0);
-}
-
-btnBack.onclick = function () { if (view > 0) { view--; render(); window.scrollTo(0, 0); } };
-btnFwd.onclick = function () { if (view < live) { view++; render(); window.scrollTo(0, 0); } };
+};
 
 const resetModal = document.getElementById("resetModal");
 document.getElementById("btnReset").onclick = function () {
@@ -1351,7 +1516,7 @@ render();
 if (restored) {
   const note = document.createElement("div");
   note.style.cssText = "max-width:1000px;margin:0 auto;padding:0 18px;";
-  note.innerHTML = '<div style="background:#fff8e1;border-left:8px solid #ffb703;border-radius:10px;padding:10px 16px;font-size:20px;">📂 Дело восстановлено после перезагрузки. Продолжаем с того же места! (Хочешь новые числа — нажми ↺ вверху)</div>';
+  note.innerHTML = '<div style="background:#fff8e1;border-left:8px solid #ffb703;border-radius:10px;padding:10px 16px;font-size:20px;">📂 Дело восстановлено после перезагрузки. Продолжаем с того же места! (Хочешь новые числа во всём деле — нажми ↺ вверху)</div>';
   document.querySelector(".casebar").after(note);
 }
 </script>
