@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Дело № 002 — Дело о пропавшем детективе (курс «Бюро», урок 2)</title>
+<!-- Для Татьяны: база заданий — ВПР-4 + элементы МЦКО-4 (диаграмма, таблица-чек, сравнение величин).
+     Каждая генерация дела даёт НОВЫЕ числа; кнопка ↺ в шапке пересоздаёт дело.
+     Прогресс хранится в localStorage браузера (ключ buro_case002_v1).
+     Подсказки трёхуровневые: 1) «с чего начнём?» 2) «какой следующий шаг?» 3) «досчитаем вместе».
+     Неверный ответ сам приносит следующий уровень подсказки; ответ не показывается — ребёнок дощёлкивает сам.
+     Ребёнку про ВПР не говорим — это просто очередное дело бюро. -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", "Arial", sans-serif;
+    background: #eef4f7;
+    color: #2b2b2b;
+    font-size: 24px;
+    line-height: 1.45;
+    padding: 0 0 80px 0;
+  }
+  #topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: #4338ca; color: #fff;
+    padding: 10px 18px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  }
+  #progressWrap { flex: 1; background: rgba(255,255,255,.25); border-radius: 99px; height: 16px; overflow: hidden; }
+  #progressBar { height: 100%; width: 0%; background: #ffb703; border-radius: 99px; transition: width .3s; }
+  .bar-item { white-space: nowrap; font-size: 18px; }
+  #lockBox { font-size: 18px; background: rgba(255,255,255,.15); padding: 3px 10px; border-radius: 99px; }
+  #starBox { white-space: nowrap; font-size: 22px; font-weight: bold; color: #ffd60a; }
+  #topbar button {
+    background: transparent; border: 2px solid rgba(255,255,255,.6); color: #fff;
+    border-radius: 10px; font-size: 18px; padding: 4px 10px; cursor: pointer;
+    min-width: 38px;
+  }
+  #topbar button:hover { background: rgba(255,255,255,.15); }
+  #topbar button:disabled { opacity: .3; cursor: default; }
+  .casebar {
+    background: #b45309; color: #fff;
+    padding: 10px 18px; font-size: 20px; font-weight: bold;
+    text-align: center; letter-spacing: .3px;
+    border-bottom: 4px solid #78420a;
+  }
+  #stage { max-width: 1000px; margin: 18px auto; padding: 0 18px; }
+  .card {
+    background: #fff; border-radius: 16px;
+    padding: 22px 28px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.08);
+    margin-bottom: 16px;
+  }
+  .card h1 { font-size: 34px; margin-bottom: 12px; }
+  .card h2 { font-size: 28px; margin-bottom: 10px; }
+  .badge {
+    display: inline-block; background: #4338ca; color: #fff;
+    font-size: 16px; padding: 4px 14px; border-radius: 99px;
+    letter-spacing: .5px; margin-bottom: 10px;
+  }
+  .know { border-left: 8px solid #4338ca; background: #f4f4ff; }
+  .know h3 { font-size: 22px; color: #4338ca; margin-bottom: 8px; }
+  .know ul { margin: 0 0 8px 24px; }
+  .know li { margin-bottom: 6px; }
+  .sample {
+    background: #e4e4e4; border-radius: 10px;
+    padding: 12px 18px; margin-top: 10px;
+    font-size: 24px;
+  }
+  .tasknum {
+    display: inline-block; background: #b45309; color: #fff;
+    border-radius: 8px; font-size: 18px; padding: 2px 12px; margin-bottom: 8px;
+  }
+  .qtext { font-size: 30px; font-weight: 600; margin: 8px 0 20px; }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .opt {
+    font-size: 28px; font-weight: 600;
+    padding: 18px 12px; min-height: 70px;
+    border: 3px solid #4338ca; border-radius: 14px;
+    background: #fff; cursor: pointer;
+    transition: background .15s;
+  }
+  .opt:hover { background: #ecebff; }
+  .opt.ok { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+  .opt.bad { background: #c62828; border-color: #c62828; color: #fff; opacity: .45; cursor: default; }
+  .opt:disabled { cursor: default; }
+  .feedback { border-radius: 12px; padding: 14px 18px; margin-top: 16px; display: none; }
+  .feedback.good { background: #e8f5e9; border-left: 8px solid #2e7d32; }
+  .feedback.info { background: #fff3e0; border-left: 8px solid #ef6c00; }
+  .hint {
+    background: #fff8e1; border-left: 8px solid #ffb703;
+    padding: 12px 16px; border-radius: 10px; margin-top: 14px; display: none;
+  }
+  .actions { margin-top: 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .big-btn {
+    font-size: 24px; font-weight: 600;
+    padding: 14px 36px; border: none; border-radius: 14px;
+    background: #4338ca; color: #fff; cursor: pointer;
+  }
+  .big-btn:hover { background: #5b4fd6; }
+  .big-btn.orange { background: #b45309; }
+  .big-btn.orange:hover { background: #d1690e; }
+  .hintbtn {
+    font-size: 20px; padding: 10px 22px;
+    border: 2px solid #ffb703; border-radius: 12px;
+    background: #fff; color: #8a6100; cursor: pointer;
+  }
+  .hintbtn:hover { background: #fff8e1; }
+  table.cheque {
+    border-collapse: collapse; margin: 14px 0; width: 100%;
+    font-size: 26px; background: #fffdf5;
+  }
+  table.cheque td { border: 1px dashed #999; padding: 10px 16px; }
+  table.cheque td.r { text-align: right; }
+  .chart { background: #fffdf5; border: 1px dashed #999; border-radius: 10px; padding: 14px 18px; margin: 14px 0; }
+  .chart .ctitle { font-size: 20px; color: #555; margin-bottom: 10px; }
+  .bars { display: flex; align-items: flex-end; gap: 18px; height: 200px; }
+  .barcol { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .barval { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+  .bar { width: 68%; background: #4338ca; border-radius: 8px 8px 0 0; }
+  .barlbl { font-size: 18px; margin-top: 6px; color: #333; }
+  .lockline { font-size: 26px; text-align: center; margin: 8px 0 16px; }
+  table.stats { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: 22px; }
+  table.stats th, table.stats td { border: 1px solid #bbb; padding: 8px 14px; text-align: left; }
+  table.stats th { background: #f4f4ff; }
+  table.stats td.c { text-align: center; }
+  .teacher {
+    font-size: 18px; color: #555;
+    border: 1px dashed #999; background: #fafafa;
+    padding: 12px 16px; border-radius: 10px; margin-top: 20px;
+  }
+  details { margin-top: 10px; font-size: 20px; }
+  details summary { cursor: pointer; font-weight: bold; }
+  details ul { margin: 6px 0 10px 22px; }
+  details li { margin-bottom: 5px; }
+  @media print {
+    #topbar, .casebar, .actions, .hintbtn, #resetModal { display: none !important; }
+    body { background: #fff; padding: 0; font-size: 16px; }
+    .card { box-shadow: none; border: 1px solid #ccc; margin-bottom: 10px; }
+    #stage { max-width: none; margin: 0; padding: 0; }
+    .qtext { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <button id="btnBack" title="Назад (просмотр)">‹</button>
+  <div id="progressWrap"><div id="progressBar"></div></div>
+  <div id="stepLabel" class="bar-item">— / —</div>
+  <div id="lockBox" class="bar-item">🚪 0 / 12</div>
+  <div id="starBox">⭐ 0</div>
+  <button id="btnFwd" title="Вперёд">›</button>
+  <button id="btnReset" title="Начать дело заново (числа станут новыми!)">↺</button>
+</div>
+<div class="casebar">ДЕЛО № 002 • «ДЕЛО О ПРОПАВШЕМ ДЕТЕКТИВЕ» • Математическое бюро расследований</div>
+<div id="stage"></div>
+
+<div id="resetModal" style="display:none; position:fixed; left:0; top:0; right:0; bottom:0; background:rgba(20,20,40,.55); z-index:100; align-items:center; justify-content:center;">
+  <div style="background:#fff; border-radius:16px; padding:26px 34px; max-width:560px; text-align:center; font-size:24px; box-shadow:0 10px 40px rgba(0,0,0,.4);">
+    <p><b>Начать дело заново?</b><br>
+    <span style="font-size:20px; color:#666;">Прогресс сбросится, а все числа в заданиях станут новыми.</span></p>
+    <div style="display:flex; gap:14px; justify-content:center; margin-top:18px;">
+      <button id="resetYes" class="big-btn" style="background:#c62828;">Да, новое дело</button>
+      <button id="resetNo" class="big-btn" style="background:#607d8b;">Нет, продолжить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ============ ПОМОЩНИКИ ГЕНЕРАТОРА ============ */
+
+function ri(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+function pick(arr) { return arr[ri(0, arr.length - 1)]; }
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = ri(0, i);
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+function fnum(n) { return (typeof n === "number" && n >= 1000) ? n.toLocaleString("ru-RU") : String(n); }
+function plu(n, one, few, many) {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 > 20)) return few;
+  return many;
+}
+function genRot(pool, n) {
+  const out = [];
+  let bag = [];
+  while (out.length < n) {
+    if (!bag.length) bag = shuffle(pool.slice());
+    out.push(bag.pop()());
+  }
+  return out;
+}
+
+const NAMES = [
+  ["Роберт", "Роберта"], ["Маша", "Маши"], ["Федя", "Феди"], ["Лика", "Лики"],
+  ["Тим", "Тима"], ["Гоша", "Гоши"], ["Ника", "Ники"], ["Слава", "Славы"]
+];
+function namePair() {
+  const a = pick(NAMES);
+  let b = pick(NAMES);
+  while (b === a) b = pick(NAMES);
+  return [a[1], b[1]];
+}
+
+/* Собирает задание: перемешивает варианты, запоминает позицию верного.
+   steps — три уровня подсказок: «с чего начнём?» → «какой следующий шаг?» → «досчитаем вместе». */
+function mkTask(q, correct, cands, steps, yes) {
+  if (!Array.isArray(steps)) steps = [String(steps)];
+  const cs = (typeof correct === "number") ? fnum(correct) : String(correct);
+  const seen = {};
+  seen[cs] = true;
+  const ds = [];
+  for (let i = 0; i < cands.length; i++) {
+    const c = cands[i];
+    if (typeof c === "number" && c < 0) continue;
+    const s = (typeof c === "number") ? fnum(c) : String(c);
+    if (!seen[s]) { seen[s] = true; ds.push(s); }
+    if (ds.length === 2) break;
+  }
+  if (typeof correct === "number") {
+    let k = 1;
+    while (ds.length < 2 && k < 60) {
+      const s = fnum(correct + k);
+      if (!seen[s]) { seen[s] = true; ds.push(s); }
+      k++;
+    }
+  }
+  const opts = shuffle([cs].concat(ds));
+  return { q: q, opts: opts, a: opts.indexOf(cs), steps: steps, yes: yes };
+}
+
+/* ============ ГЕНЕРАТОРЫ ЗАДАНИЙ ============ */
+
+/* --- Отдел 1: устный счёт, порядок действий --- */
+function s1t1() {
+  let a, b, c, d, s;
+  const minus = Math.random() < 0.5;
+  do {
+    a = ri(2, 9); b = ri(2, 9); c = ri(2, 9); d = ri(2, 9);
+    s = minus ? a * b - c * d : a * b + c * d;
+  } while (s < 3 || s > 110);
+  const sw = minus ? a * d - c * b : a * d + c * b;
+  return mkTask(`Вычисли: ${a} × ${b} ${minus ? "−" : "+"} ${c} × ${d}`, s,
+    [sw, a * b + c + d, s + 10],
+    [
+      `🔎 С чего начнём? Здесь спрятаны ДВА умножения: ${a} × ${b} и ${c} × ${d}. Найди оба значения по таблице умножения.`,
+      `🧭 Какой следующий шаг? Сначала первое: ${a} × ${b} = ${a * b}. Теперь так же посчитай ${c} × ${d}.`,
+      `🎯 Досчитаем вместе: ${a} × ${b} = ${a * b}, ${c} × ${d} = ${c * d}. Последний шаг: ${a * b} ${minus ? "−" : "+"} ${c * d} = ?`
+    ],
+    `${a} × ${b} = ${a * b}; ${c} × ${d} = ${c * d}; ${a * b} ${minus ? "−" : "+"} ${c * d} = ${s}.`);
+}
+function s1t2() {
+  let n, a, b;
+  do {
+    n = ri(2, 9);
+    a = ri(3, 15) * n;
+    b = ri(2, 12) * n;
+  } while (a > 100 || b > 100 || a + b > 120);
+  const s = (a + b) / n;
+  return mkTask(`Вычисли: (${a} + ${b}) : ${n}`, s,
+    [s + 1, s - 1, s + 3],
+    [
+      `🔎 С чего начнём? Здесь сумма, которую делят: (${a} + ${b}) : ${n}. Есть удобное правило — делить каждое слагаемое отдельно. Почему так можно? Потому что «раздают поровну»: сначала одно, потом другое.`,
+      `🧭 Какой следующий шаг? Дели первое слагаемое: ${a} : ${n} = ?`,
+      `🎯 Досчитаем вместе: ${a} : ${n} = ${a / n} и ${b} : ${n} = ${b / n}. Теперь сложи эти два числа — и готово.`
+    ],
+    `${a} : ${n} = ${a / n}; ${b} : ${n} = ${b / n}; ${a / n} + ${b / n} = ${s}.`);
+}
+function s1t3() {
+  const a = ri(4, 40), b = ri(2, 9), c = ri(2, 9);
+  const s = a + b * c;
+  return mkTask(`Вычисли: ${a} + ${b} × ${c}`, s,
+    [(a + b) * c, a * b + c, s + 1],
+    [
+      `🔎 С чего начнём? Вспомни порядок действий: что делается раньше — сложение или умножение? Почему? Умножение — «сильное» действие, оно всегда идёт первым, даже без скобок.`,
+      `🧭 Какой следующий шаг? Посчитай только умножение: ${b} × ${c} = ?`,
+      `🎯 Досчитаем вместе: ${b} × ${c} = ${b * c}. Осталось ${a} + ${b * c} = ? Ловушка «(${a} + ${b}) × ${c} = ${(a + b) * c}» — это нарушение порядка!`
+    ],
+    `Сначала ${b} × ${c} = ${b * c}, затем ${a} + ${b * c} = ${s}.`);
+}
+
+/* --- Отдел 2: многозначные числа --- */
+function s2t1() {
+  const a = ri(2000, 8000), b = ri(1000, 9000);
+  const s = a + b;
+  const aT = Math.floor(a / 1000) * 1000, aR = a - aT;
+  const bT = Math.floor(b / 1000) * 1000, bR = b - bT;
+  return mkTask(`Вычисли (в голове, по разрядам): ${fnum(a)} + ${fnum(b)}`, s,
+    [s - 100, s + 1000, s + 10],
+    [
+      `🔎 С чего начнём? Числа большие, но правило простое: складываем по разрядам — тысячи с тысячами, сотни с сотнями. Почему это работает? Разряды нельзя смешивать.`,
+      `🧭 Какой следующий шаг? Сначала тысячи: ${fnum(aT)} + ${fnum(bT)} = ? Посчитай.`,
+      `🎯 Досчитаем вместе: тысячи дают ${fnum(aT + bT)}; остатки: ${aR} + ${bR} = ${aR + bR}. Сложи эти два результата — какой ответ?`
+    ],
+    `${fnum(a)} + ${fnum(b)} = ${fnum(s)}.`);
+}
+function s2t2() {
+  const a = ri(3000, 9000), b = ri(500, 2900);
+  const d = a - b;
+  const extra = b % 100 === 0 ? 0 : 100 - (b % 100);
+  const bH = b + extra;
+  const steps = extra === 0 ? [
+    `🔎 С чего начнём? Вычитай по разрядам справа налево: единицы, десятки, сотни, тысячи. Где верхнее меньше нижнего — займи у соседа слева. Почему можно занять? Один десяток — это 10 единиц.`,
+    `🧭 Какой следующий шаг? Число удобное — вычитай ${fnum(b)} прямо по разрядам и держи займы в голове.`,
+    `🎯 Досчитай и проверь себя: разность + ${fnum(b)} должна снова дать ${fnum(a)}. Кликай ответ.`
+  ] : [
+    `🔎 С чего начнём? ${fnum(b)} — неудобное число. Хитрость вычитания: округли его вверх до ${fnum(bH)}, вычти круглое — а лишнее потом верни. Почему так можно? Мы вычли чуть больше, чем надо.`,
+    `🧭 Какой следующий шаг? Сначала круглое: ${fnum(a)} − ${fnum(bH)} = ?`,
+    `🎯 Досчитаем вместе: ${fnum(a)} − ${fnum(bH)} = ${fnum(a - bH)}. Мы вычли на ${extra} больше, чем нужно, — верни их: + ${extra}. Сколько выйдет?`
+  ];
+  return mkTask(`Вычисли: ${fnum(a)} − ${fnum(b)}`, d,
+    [d + 100, d - 100, d + 10],
+    steps,
+    `${fnum(a)} − ${fnum(b)} = ${fnum(d)}. Проверка: ${fnum(d)} + ${fnum(b)} = ${fnum(a)}.`);
+}
+function s2t3() {
+  const a = ri(100, 499), m = ri(2, 5);
+  const s = a * m;
+  const h = Math.floor(a / 100) * 100, tail = a % 100;
+  return mkTask(`Вычисли: ${a} × ${m}`, s,
+    [s + m * 10, s - m, s + 100],
+    [
+      `🔎 С чего начнём? Разложи ${a} на удобные части: круглые сотни и хвост. Каждую часть умножаем на ${m} отдельно. Почему так? Разряды умножаются независимо.`,
+      `🧭 Какой следующий шаг? Сначала сотни: ${h} × ${m} = ?`,
+      `🎯 Досчитаем вместе: ${h} × ${m} = ${h * m}; хвостик: ${tail} × ${m} = ${tail * m}. Сложи два результата — какой ответ?`
+    ],
+    `${Math.floor(a / 100) * 100} × ${m} = ${Math.floor(a / 100) * 100 * m}; ${a % 100} × ${m} = ${(a % 100) * m}; вместе ${fnum(s)}.`);
+}
+function s2t4() {
+  const n = ri(3, 7), q = ri(23, 79);
+  const a = n * q;
+  const qT = Math.floor(q / 10) * 10;
+  return mkTask(`Вычисли: ${a} : ${n}`, q,
+    [q + 1, q - 1, q + 10],
+    [
+      `🔎 С чего начнём? Подбираем частное: сколько раз ${n} помещается в ${a}? Удобно идти частями — сначала «десятки» ответа.`,
+      `🧭 Какой следующий шаг? Примерь ${qT}: ${n} × ${qT} = ${n * qT}. Это уже близко к ${a}. Сколько осталось до ${a}?`,
+      `🎯 Досчитаем вместе: остаток ${a - n * qT} делим на ${n} — это ${q - qT}. Частное: ${qT} + ${q - qT} = ? Проверка: ${q} × ${n} = ${a}.`
+    ],
+    `${a} : ${n} = ${q}. Проверка: ${q} × ${n} = ${a}.`);
+}
+
+/* --- Отдел 3: числа до миллиона --- */
+function s3t1() {
+  const n = ri(100, 9999) * 100 + ri(0, 99);
+  const ans = Math.floor(n / 100);
+  return mkTask(`Сколько ВСЕГО сотен в числе ${fnum(n)}?`, ans,
+    [Math.floor(n / 1000), Math.floor(n / 100) % 10, n % 100],
+    [
+      `🔎 С чего начнём? «Всего сотен» — это не про одну цифру. Сколько раз по 100 помещается в числе? Это всё число без двух последних цифр. Почему? ${fnum(n)} : 100.`,
+      `🧭 Какой следующий шаг? Закрой пальцем две последние цифры (${n % 100}) — какие цифры остались?`,
+      `🎯 Оставшееся число ${fnum(ans)} — это и есть сотни. А ${fnum(Math.floor(n / 1000))} — это сколько ТЫСЯЧ, не перепутай!`
+    ],
+    `${fnum(n)} : 100 = ${fnum(ans)}. Отбрасываем две последние цифры.`);
+}
+function s3t2() {
+  const digits = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 4);
+  const desc = digits.slice().sort(function (x, y) { return y - x; });
+  const asc = digits.slice().sort(function (x, y) { return x - y; });
+  if (asc[0] === 0) { asc[0] = asc[1]; asc[1] = 0; }
+  const num = function (a) { return ((a[0] * 10 + a[1]) * 10 + a[2]) * 10 + a[3]; };
+  const mx = num(desc), mn = num(asc);
+  const wantMax = Math.random() < 0.5;
+  const ans = wantMax ? mx : mn;
+  const swapped = wantMax ? num([desc[0], desc[1], desc[3], desc[2]]) : num([asc[0], asc[1], asc[3], asc[2]]);
+  const steps = wantMax ? [
+    `🔎 С чего начнём? В наибольшем числе на старших местах стоят самые большие цифры. Расставь все четыре цифры от большей к меньшей.`,
+    `🧭 Какой следующий шаг? Какая цифра самая большая из ${digits.join(", ")}? Ставь её первой — и продолжай по убыванию.`,
+    `🎯 Проверь себя: получилось ${fnum(mx)}? Каждая цифра использована ровно один раз? Тогда кликай этот вариант.`
+  ] : [
+    `🔎 С чего начнём? В наименьшем числе первые места — у самых маленьких цифр. Но ноль первым стоять не может — число просто «не начнётся»!`,
+    `🧭 Какой следующий шаг? Расставь цифры по возрастанию. Если ноль оказался первым — поменяй его со второй цифрой.`,
+    `🎯 Проверь себя: получилось ${fnum(mn)}? Ноль — не первый? Тогда кликай этот вариант.`
+  ];
+  return mkTask(`Из цифр ${digits.join(", ")} составь ${wantMax ? "наибольшее" : "наименьшее"} четырёхзначное число (каждую цифру — один раз).`, ans,
+    [wantMax ? mn : mx, swapped, wantMax ? ans - 1 : ans + 1],
+    steps,
+    wantMax ? `Наибольшее: цифры по убыванию — ${fnum(mx)}.` : `Наименьшее: по возрастанию, но ноль сдвигаем на второе место — ${fnum(mn)}.`);
+}
+function s3t3() {
+  const b = ri(2, 9);
+  const n = b * 100000 - 1;
+  const ans = b * 100000;
+  return mkTask(`Какое число идёт сразу после числа ${fnum(n)}?`, ans,
+    [n, ans + 1, ans / 10],
+    [
+      `🔎 С чего начнём? «Сразу после» — это плюс один. Что случается с хвостом из девяток, когда прибавляют один?`,
+      `🧭 Какой следующий шаг? Складывай справа налево: 9 + 1 = 10 → пишем 0, один «перекидывается» влево. И так по всей цепочке девяток.`,
+      `🎯 Досчитаем вместе: хвост 999 станет 000, а цифра слева вырастет на 1. Какое число вышло? Вариант «${fnum(ans / 10)}» — ловушка: потерян разряд!`
+    ],
+    `${fnum(n)} + 1 = ${fnum(ans)}.`);
+}
+
+/* --- Отдел 4: величины --- */
+const CONV_LEN = [
+  { u1: "км", u2: "м", u2p: "метрах", m: 1000, derr: 100, max1: 5, maxY: 999 },
+  { u1: "м", u2: "см", u2p: "сантиметрах", m: 100, derr: 10, max1: 9, maxY: 99 }
+];
+const CONV_MASS = [
+  { u1: "кг", u2: "г", u2p: "граммах", m: 1000, derr: 100, max1: 5, maxY: 999 },
+  { u1: "т", u2: "кг", u2p: "килограммах", m: 1000, derr: 100, max1: 5, maxY: 999 },
+  { u1: "ц", u2: "кг", u2p: "килограммах", m: 100, derr: 10, max1: 9, maxY: 99 }
+];
+const CONV_TIME = [
+  { u1: "ч", u2: "мин", u2p: "минутах", m: 60, derr: 100, max1: 5, maxY: 59 },
+  { u1: "мин", u2: "с", u2p: "секундах", m: 60, derr: 100, max1: 5, maxY: 59 },
+  { u1: "сут", u2: "ч", u2p: "часах", m: 24, derr: 10, max1: 3, maxY: 23 },
+  { u1: "год", u2: "мес", u2p: "месяцах", m: 12, derr: 10, max1: 4, maxY: 11 }
+];
+function s4conv(set) {
+  const x = ri(1, set.max1);
+  const y = ri(1, set.maxY);
+  const c = set.m * x + y;
+  return mkTask(`Вырази в ${set.u2p}: ${x} ${set.u1} ${y} ${set.u2}`, c,
+    [set.derr * x + y, set.m * (x + 1), c + 10],
+    [
+      `🔎 С чего начнём? Разные единицы складывать нельзя! Два шага: сначала перевести ${set.u1} в ${set.u2}, потом добавить хвостик ${y}. Почему переводы — первый шаг? Считать можно только одинаковые единицы.`,
+      `🧭 Какой следующий шаг? Вспомни: 1 ${set.u1} = ${fnum(set.m)} ${set.u2}. Тогда ${x} ${set.u1} = ?`,
+      `🎯 Досчитаем вместе: ${x} ${set.u1} = ${fnum(set.m * x)} ${set.u2}. Осталось прибавить ${y}: ${fnum(set.m * x)} + ${y} = ? Вариант «${fnum(set.derr * x + y)}» — ловушка «потерялся нолик»!`
+    ],
+    `${x} ${set.u1} = ${fnum(set.m * x)} ${set.u2}; ${fnum(set.m * x)} + ${y} = ${fnum(c)} ${set.u2}.`);
+}
+function s4len() { return s4conv(pick(CONV_LEN)); }
+function s4mass() { return s4conv(pick(CONV_MASS)); }
+function s4time() { return s4conv(pick(CONV_TIME)); }
+function s4cmp() {
+  const sets = [
+    { u1: "кг", u2: "г", k: 1000, max1: 5, dmax: 500 },
+    { u1: "м", u2: "см", k: 100, max1: 9, dmax: 60 },
+    { u1: "ч", u2: "мин", k: 60, max1: 3, dmax: 40 },
+    { u1: "м", u2: "дм", k: 10, max1: 9, dmax: 5 }
+  ];
+  const v = pick(sets);
+  const x = ri(1, v.max1);
+  const r = Math.random();
+  let y, cs;
+  if (r < 0.34) { y = v.k * x; cs = "равны"; }
+  else if (r < 0.67) { y = v.k * x + ri(1, v.dmax); cs = `${x} ${v.u1}`; }
+  else { y = v.k * x - ri(1, Math.min(v.k * x - 1, v.dmax)); cs = `${fnum(y)} ${v.u2}`; }
+  return mkTask(`Что больше: ${x} ${v.u1} или ${fnum(y)} ${v.u2}?`, cs,
+    [`${x} ${v.u1}`, `${fnum(y)} ${v.u2}`, "равны"],
+    [
+      `🔎 С чего начнём? Сравнивать можно только одинаковые единицы. Первый шаг — перевести ${x} ${v.u1} во вторые единицы.`,
+      `🧭 Какой следующий шаг? 1 ${v.u1} = ${fnum(v.k)} ${v.u2}. Значит ${x} ${v.u1} = ?`,
+      `🎯 ${x} ${v.u1} = ${fnum(v.k * x)} ${v.u2}. Теперь сравни ${fnum(v.k * x)} и ${fnum(y)}: какое больше? Или поровну? Кликай ответ.`
+    ],
+    `${x} ${v.u1} = ${fnum(v.k * x)} ${v.u2}. Сравниваем ${fnum(v.k * x)} и ${fnum(y)}: ` +
+      (cs === "равны" ? "поровну!" : (cs === `${x} ${v.u1}` ? `${x} ${v.u1} больше.` : `${fnum(y)} ${v.u2} больше.`)));
+}
+
+/* --- Отдел 5: простые задачи --- */
+const OBJ5 = [
+  { one: "открытку", few: "открытки", many: "открыток" },
+  { one: "наклейку", few: "наклейки", many: "наклеек" },
+  { one: "марку", few: "марки", many: "марок" }
+];
+function s5t1() {
+  const k = ri(2, 9), q = ri(3, 12);
+  const n = k * q;
+  const o = pick(OBJ5);
+  return mkTask(`Разложили ${n} ${plu(n, o.one, o.few, o.many)} поровну в коробки, по ${k} штук в каждую. Сколько получилось коробок?`, q,
+    [q + 1, q - 1, k],
+    [
+      `🔎 С чего начнём? Читай условие как детектив: дано ${n} штук, в каждой коробке по ${k}. Ищем — число коробок. «Раскладываем поровну» — какое это действие: умножение или деление? Почему?`,
+      `🧭 Какой следующий шаг? «Поровну» — это деление: ${n} : ${k} = ? Начни подбирать ответ.`,
+      `🎯 Досчитаем вместе: сколько раз по ${k} помещается в ${n}? Проверь себя умножением: коробки × ${k} должно дать ${n}. Кликай ответ.`
+    ],
+    `${n} : ${k} = ${q}. Коробок — ${q}.`);
+}
+function s5t2() {
+  const p = namePair();
+  const k = ri(2, 5);
+  const raz = plu(k, "раз", "раза", "раз");
+  if (Math.random() < 0.5) {
+    const n = ri(6, 30);
+    return mkTask(`У ${p[0]} ${n} наклеек, а у ${p[1]} — в ${k} ${raz} больше. Сколько наклеек у ${p[1]}?`, n * k,
+      [n + k, n * k - 1, n],
+      [
+        `🔎 С чего начнём? Ловушка в предлогах! «В ${k} ${raz} больше» и «НА ${k} больше» — разные вещи. «В раз» — умножение, «на» — сложение. Почему? «В ${k} ${raz}» — это ${k} одинаковых групп по ${n}.`,
+        `🧭 Какой следующий шаг? Здесь «в ${k} ${raz}» — умножаем: ${n} × ${k} = ?`,
+        `🎯 ${n} × ${k} = ? Это и есть наклейки у ${p[1]}. Вариант «${n + k}» — та самая ловушка «на» вместо «в»!`
+      ],
+      `${n} × ${k} = ${n * k}. У ${p[1]} — ${n * k} наклеек.`);
+  }
+  const base = ri(3, 12), n2 = k * base;
+  return mkTask(`У ${p[0]} ${n2} наклеек, а у ${p[1]} — в ${k} ${raz} меньше. Сколько наклеек у ${p[1]}?`, base,
+    [n2 - k, base + 1, base - 1],
+    [
+      `🔎 С чего начнём? Снова предлоги: «в ${k} ${raz} меньше» — это деление (а «на меньше» — вычитание). Почему? Наклейки ${p[1]} — это ${n2}, разрезанное на ${k} равных частей.`,
+      `🧭 Какой следующий шаг? Делим: ${n2} : ${k} = ?`,
+      `🎯 ${n2} : ${k} = ? Вариант «${n2 - k}» — ловушка «на» вместо «в»!`
+    ],
+    `${n2} : ${k} = ${base}. У ${p[1]} — ${base} наклеек.`);
+}
+function s5t3() {
+  const pr = ri(12, 60), q = ri(2, 9);
+  const s = pr * q;
+  return mkTask(`Один блокнот стоит ${pr} р. Сколько рублей заплатили за ${q} ${plu(q, "блокнот", "блокнота", "блокнотов")}?`, s,
+    [pr + q, s - pr, s + 10],
+    [
+      `🔎 С чего начнём? Есть цена (сколько стоит ОДИН блокнот — ${pr} р.) и количество (${q} шт.). Как из них получить всю стоимость? Какое действие и почему?`,
+      `🧭 Какой следующий шаг? Стоимость = цена × количество: ${pr} × ${q} = ?`,
+      `🎯 ${pr} × ${q} = ? Вариант «${pr + q}» — ловушка: цену и количество складывают, а их надо перемножать!`
+    ],
+    `${pr} × ${q} = ${s} р.`);
+}
+
+/* --- Отдел 6: составные задачи --- */
+function s6t1() {
+  const v1 = ri(9, 18), v2 = ri(4, 8), t = ri(2, 5);
+  const s = (v1 + v2) * t;
+  return mkTask(`Из двух посёлков навстречу друг другу выехали два велосипедиста. Скорость одного ${v1} км/ч, другого — ${v2} км/ч. Они встретились через ${t} ${plu(t, "час", "часа", "часов")}. Какое расстояние между посёлками?`, s,
+    [v1 * t, (v1 - v2) * t, v1 + v2],
+    [
+      `🔎 С чего начнём? Два велосипедиста едут НАВСТРЕЧУ — значит, сближаются. Что логично узнать первым делом: их общую скорость или сразу весь путь?`,
+      `🧭 Какой следующий шаг? Скорость сближения = ${v1} + ${v2}. Почему складываем? За каждый ЧАС вместе они проезжают столько километров.`,
+      `🎯 Досчитаем вместе: 1) ${v1} + ${v2} = ${v1 + v2} (км/ч). 2) за ${t} ч: ${v1 + v2} × ${t} = ? Это и есть расстояние между посёлками.`
+    ],
+    `1) ${v1} + ${v2} = ${v1 + v2} (км/ч) — скорость сближения. 2) ${v1 + v2} × ${t} = ${s} (км).`);
+}
+function s6t2() {
+  const a = ri(2, 5), p = ri(2, 9) * 5, b = ri(2, 6), q = ri(3, 12);
+  const total = a * p + b * q;
+  const paid = total + ri(2, 10) * 10;
+  const ch = paid - total;
+  return mkTask(`Купили ${a} ${plu(a, "тетрадь", "тетради", "тетрадей")} по ${p} р. и ${b} ${plu(b, "карандаш", "карандаша", "карандашей")} по ${q} р. Покупатель отдал ${fnum(paid)} р. Сколько рублей сдачи он получит?`, ch,
+    [total, paid - a * p, ch + 5],
+    [
+      `🔎 С чего начнём? Разбей дело на шаги: 1) стоят ли тетради, 2) стоят ли карандаши, 3) вся покупка, 4) сдача. С какого шага начинаем?`,
+      `🧭 Какой следующий шаг? Шаг 1: тетради — ${a} × ${p} р. Почему умножение? Каждая по ${p} р., а штук ${a}.`,
+      `🎯 Досчитаем вместе: 1) ${a} × ${p} = ${a * p}; 2) ${b} × ${q} = ${b * q}; 3) вся покупка: ${a * p} + ${b * q} = ? 4) сдача: ${fnum(paid)} − покупка = ?`
+    ],
+    `1) ${a} × ${p} = ${a * p} (р.) за тетради. 2) ${b} × ${q} = ${b * q} (р.) за карандаши. 3) ${a * p} + ${b * q} = ${total} (р.) вся покупка. 4) ${fnum(paid)} − ${total} = ${ch} (р.) сдачи.`);
+}
+function s6t3() {
+  const d = ri(4, 12), h = ri(4, 8), sm = ri(2, 3);
+  const s = d * h * sm;
+  return mkTask(`Мастер делает ${d} деталей в час. Смена длится ${h} ч. Сколько деталей изготовит мастер за ${sm} ${plu(sm, "смену", "смены", "смен")}?`, s,
+    [d * h, d * h + d, s - d],
+    [
+      `🔎 С чего начнём? Ищем детали за НЕСКОЛЬКО смен. Что проще посчитать сначала: за одну смену или сразу за все? Почему?`,
+      `🧭 Какой следующий шаг? Одна смена = ${h} часов по ${d} деталей в час: ${d} × ${h} = ?`,
+      `🎯 Досчитаем вместе: за смену ${d} × ${h} = ${d * h} (дет.). Смен ${sm}: ${d * h} × ${sm} = ? Это ответ.`
+    ],
+    `1) ${d} × ${h} = ${d * h} (дет.) за смену. 2) ${d * h} × ${sm} = ${s} (дет.).`);
+}
+
+/* --- Отдел 7: чек (таблица) --- */
+function genTable() {
+  const items = shuffle(["Булочка", "Сок", "Пирожок", "Йогурт", "Шоколад", "Кекс", "Банан", "Чай", "Салат", "Ватрушка"]).slice(0, 4);
+  const prices = shuffle([20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95]).slice(0, 4);
+  return items.map(function (it, i) { return [it, prices[i]]; });
+}
+function genTableTasks(T) {
+  const types = shuffle(["change", "set", "diff", "enough"]).slice(0, 2);
+  return types.map(function (tp) { return genTableQ(tp, T); });
+}
+function genTableQ(tp, T) {
+  const i1 = ri(0, 3);
+  let i2 = ri(0, 3);
+  while (i2 === i1) i2 = ri(0, 3);
+  if (tp === "change") {
+    const n1 = ri(2, 3);
+    const total = n1 * T[i1][1] + T[i2][1];
+    const paid = total + ri(2, 10) * 5;
+    const ch = paid - total;
+    return mkTask(`По чеку: купили ${n1} шт. «${T[i1][0]}» и 1 шт. «${T[i2][0]}», заплатили ${fnum(paid)} р. Сколько рублей сдачи?`, ch,
+      [total, paid - n1 * T[i1][1], ch + 5],
+      [
+        `🔎 С чего начнём? Сдача = уплачено − вся покупка. Значит, первым делом нужна цена ВСЕЙ покупки. Что куплено по чеку?`,
+        `🧭 Какой следующий шаг? ${n1} штуки «${T[i1][0]}» по ${T[i1][1]} р. — это ${n1} × ${T[i1][1]}; плюс «${T[i2][0]}» за ${T[i2][1]} р. Посчитай покупку.`,
+        `🎯 Досчитаем вместе: покупка = ${n1} × ${T[i1][1]} + ${T[i2][1]} = ${n1 * T[i1][1]} + ${T[i2][1]} = ${total} (р.). Сдача: ${fnum(paid)} − ${total} = ?`
+      ],
+      `Покупка: ${n1} × ${T[i1][1]} + ${T[i2][1]} = ${total} (р.). Сдача: ${fnum(paid)} − ${total} = ${ch} (р.).`);
+  }
+  if (tp === "set") {
+    const k = ri(2, 3);
+    const total = k * T[i1][1] + T[i2][1];
+    return mkTask(`По чеку: сколько рублей стоят ${k} шт. «${T[i1][0]}» и 1 шт. «${T[i2][0]}»?`, total,
+      [T[i1][1] + T[i2][1], k * T[i1][1], total + 5],
+      [
+        `🔎 С чего начнём? «${k} штуки» — это цена, взятая ${k} раз. Какое действие? Умножение, а потом прибавить вторую позицию.`,
+        `🧭 Какой следующий шаг? Сначала ${k} × ${T[i1][1]} (р.) за «${T[i1][0]}». Посчитай.`,
+        `🎯 Досчитаем вместе: ${k} × ${T[i1][1]} = ${k * T[i1][1]} (р.); + ${T[i2][1]} р. за «${T[i2][0]}» = ? Сколько всего рублей?`
+      ],
+      `${k} × ${T[i1][1]} + ${T[i2][1]} = ${total} (р.).`);
+  }
+  if (tp === "diff") {
+    let imax = 0, imin = 0;
+    for (let i = 1; i < 4; i++) {
+      if (T[i][1] > T[imax][1]) imax = i;
+      if (T[i][1] < T[imin][1]) imin = i;
+    }
+    const diff = T[imax][1] - T[imin][1];
+    return mkTask(`На сколько рублей «${T[imax][0]}» дороже «${T[imin][0]}»?`, diff,
+      [T[imax][1] + T[imin][1], diff + 10, diff + 5],
+      [
+        `🔎 С чего начнём? «На сколько дороже» — это сравнение двух цен, и действие — вычитание: из большей вычитаем меньшую. Найди обе цены в чеке.`,
+        `🧭 Какой следующий шаг? «${T[imax][0]}» стоит ${T[imax][1]} р., «${T[imin][0]}» — ${T[imin][1]} р. Какое число больше — из него и вычитаем.`,
+        `🎯 ${T[imax][1]} − ${T[imin][1]} = ? Это и есть разница в рублях.`
+      ],
+      `${T[imax][1]} − ${T[imin][1]} = ${diff} (р.).`);
+  }
+  const total = T[i1][1] + T[i2][1];
+  const paid = total + (Math.random() < 0.5 ? 1 : -1) * ri(1, 6) * 5;
+  const ok = paid > total;
+  return mkTask(`По чеку: купили «${T[i1][0]}» и «${T[i2][0]}» и отдали ${fnum(paid)} р. Хватит ли денег на всю покупку?`,
+    ok ? "хватит" : "не хватит",
+    [ok ? "не хватит" : "хватит", "ровно хватает"],
+    [
+      `🔎 С чего начнём? «Хватит ли?» — это сравнение. Сначала узнаём цену всей покупки, потом сравниваем с деньгами. Как сравнивают два числа?`,
+      `🧭 Какой следующий шаг? Сложи цены двух покупок: ${T[i1][1]} + ${T[i2][1]} = ?`,
+      `🎯 Покупка стоит ${total} р., в руках ${fnum(paid)} р. Какое число больше — или они равны? Кликай ответ.`
+    ],
+    `Покупка: ${T[i1][1]} + ${T[i2][1]} = ${total} (р.). ` +
+      (ok ? `${fnum(paid)} > ${total} — денег хватит!` : `${fnum(paid)} < ${total} — денег не хватит.`));
+}
+
+/* --- Отдел 8: диаграмма --- */
+function genChart() {
+  const vals = shuffle([10, 20, 30, 40, 50, 60, 70, 80]).slice(0, 4);
+  return { title: "Сколько дел раскрыло бюро на этой неделе", labels: ["Пн", "Вт", "Ср", "Чт"], values: vals };
+}
+function genChartTasks(ch) {
+  let im = 0;
+  for (let i = 1; i < 4; i++) if (ch.values[i] > ch.values[im]) im = i;
+  const t1 = mkTask(`По диаграмме: в какой день раскрыли больше всего дел?`, ch.labels[im],
+    ch.labels.filter(function (l, i) { return i !== im; }),
+    [
+      `🔎 С чего начнём? Диаграмма — это рисунок чисел: чем выше столбик, тем больше число. Ищем самый высокий.`,
+      `🧭 Какой следующий шаг? Сравни высоту столбиков (или числа над ними): какой выше всех?`,
+      `🎯 Самое большое число на диаграмме — ${ch.values[im]}. Над каким днём оно стоит? Это и есть ответ.`
+    ],
+    `Больше всего дел — ${ch.labels[im]}: ${ch.values[im]}.`);
+  let imax = 0, imin = 0;
+  for (let i = 1; i < 4; i++) {
+    if (ch.values[i] > ch.values[imax]) imax = i;
+    if (ch.values[i] < ch.values[imin]) imin = i;
+  }
+  const diff = ch.values[imax] - ch.values[imin];
+  const t2 = mkTask(`По диаграмме: на сколько больше дел раскрыли в ${ch.labels[imax]}, чем в ${ch.labels[imin]}?`, diff,
+    [diff + 10, diff - 10, ch.values[imax] + ch.values[imin]],
+    [
+      `🔎 С чего начнём? «На сколько больше» — это вычитание двух чисел с диаграммы. Каких именно?`,
+      `🧭 Какой следующий шаг? Над «${ch.labels[imax]}» стоит ${ch.values[imax]}, над «${ch.labels[imin]}» — ${ch.values[imin]}. Какое из них большее?`,
+      `🎯 Из большего вычитаем меньшее: ${ch.values[imax]} − ${ch.values[imin]} = ? Посчитай и кликай.`
+    ],
+    `${ch.values[imax]} − ${ch.values[imin]} = ${diff}.`);
+  return [t1, t2];
+}
+
+/* --- Отдел 9: геометрия --- */
+function s9t1() {
+  const a = ri(3, 12), b = ri(2, 9);
+  return mkTask(`Комната — прямоугольник со сторонами ${a} м и ${b} м. Найди её площадь.`, `${a * b} кв. м`,
+    [`${a + b} кв. м`, `${2 * (a + b)} кв. м`, `${a * b + b} кв. м`],
+    [
+      `🔎 С чего начнём? Спрашивают ПЛОЩАДЬ — это «внутренность» комнаты, считаем квадратики. Какая формула площади прямоугольника?`,
+      `🧭 Какой следующий шаг? S = a × b = ${a} × ${b}. Почему умножение? ${b} рядов по ${a} квадратиков в каждом.`,
+      `🎯 ${a} × ${b} = ? Осторожно: ${2 * (a + b)} — это периметр, ловушка!`
+    ],
+    `S = ${a} × ${b} = ${a * b} кв. м. (А ${2 * (a + b)} м — это периметр.)`);
+}
+function s9t2() {
+  const a = ri(3, 12), b = ri(2, 9);
+  return mkTask(`Участок — прямоугольник со сторонами ${a} м и ${b} м. Найди его периметр.`, `${2 * (a + b)} м`,
+    [`${a + b} м`, `${a * b} кв. м`, `${2 * (a + b) + 2} м`],
+    [
+      `🔎 С чего начнём? Периметр — это «ограда вокруг»: сумма всех ЧЕТЫРЁХ сторон. Какая формула удобна? P = 2 × (a + b). Почему × 2? У прямоугольника две пары одинаковых сторон.`,
+      `🧭 Какой следующий шаг? Сначала сложи соседние стороны: ${a} + ${b} = ?`,
+      `🎯 Досчитаем вместе: ${a} + ${b} = ${a + b}; теперь × 2: ${a + b} × 2 = ? Вариант «${a + b}» — ловушка: это лишь полпериметра!`
+    ],
+    `P = (${a} + ${b}) × 2 = ${2 * (a + b)} м. (А ${a * b} кв. м — это площадь.)`);
+}
+function s9t3() {
+  const a = ri(4, 15);
+  return mkTask(`Периметр квадратного стола — ${4 * a} см. Чему равна сторона стола?`, `${a} см`,
+    [`${a + 1} см`, `${a - 1} см`, `${4 * a - 4} см`],
+    [
+      `🔎 С чего начнём? Дан периметр квадрата. У квадрата 4 ОДИНАКОВЫЕ стороны — как из «все стороны вместе» получить «одну сторону»?`,
+      `🧭 Какой следующий шаг? Делим поровну на 4 стороны: ${4 * a} : 4 = ? Почему деление? Это обратное действие к «сторона × 4 = периметр».`,
+      `🎯 ${4 * a} : 4 = ? Это сторона в см. Проверь себя: сторона × 4 должна снова дать ${4 * a}.`
+    ],
+    `${4 * a} : 4 = ${a} (см).`);
+}
+function s9t4() {
+  const a = ri(3, 9);
+  return mkTask(`Квадратная плитка имеет сторону ${a} см. Найди её площадь.`, `${a * a} кв. см`,
+    [`${4 * a} кв. см`, `${2 * a} кв. см`, `${a * a + a} кв. см`],
+    [
+      `🔎 С чего начнём? Площадь КВАДРАТА: сторона умножается сама на себя, S = a × a. Почему? Квадратиков ${a} рядов по ${a} в каждом.`,
+      `🧭 Какой следующий шаг? S = ${a} × ${a} = ?`,
+      `🎯 ${a} × ${a} = ? Вариант «${4 * a}» — ловушка: это периметр, а не площадь!`
+    ],
+    `S = ${a} × ${a} = ${a * a} кв. см. (${4 * a} см — это периметр.)`);
+}
+
+/* --- Отдел 10: доли --- */
+function s10t1() {
+  const k = pick([2, 3, 4, 5, 6, 8]);
+  const q0 = ri(4, 25);
+  const n = k * q0;
+  return mkTask(`Найди 1/${k} от числа ${n}.`, q0,
+    [q0 + 1, q0 - 1, n - k],
+    [
+      `🔎 С чего начнём? Доля — это равная часть целого. Найти 1/${k} от ${n} — значит разделить ${n} на ${k} равных частей. Какое действие?`,
+      `🧭 Какой следующий шаг? ${n} : ${k} = ? Подбирай по таблице умножения.`,
+      `🎯 Досчитаем вместе: цепочка-подсказка: ${k} × ${q0} = ${n}. Значит ${n} : ${k} = ? Кликай ответ.`
+    ],
+    `${n} : ${k} = ${q0}.`);
+}
+function s10t2() {
+  const k = pick([2, 3, 4]);
+  const words = { 2: "Половина", 3: "Третья часть", 4: "Четверть" };
+  const q0 = ri(6, 12);
+  const n = k * q0;
+  const ans = n - q0;
+  return mkTask(`В классе ${n} ${plu(n, "ученик", "ученика", "учеников")}. ${words[k]} из них — дежурные. Сколько учеников НЕ дежурные?`, ans,
+    [q0, ans + 1, n - k],
+    [
+      `🔎 С чего начнём? Здесь два шага: сколько дежурных (это доля) и сколько НЕ дежурных (вычитание из всех). С какого шага начинаем?`,
+      `🧭 Какой следующий шаг? ${words[k]} — это 1/${k}: ${n} : ${k} = ?`,
+      `🎯 Досчитаем вместе: дежурных ${n} : ${k} = ${q0}. Теперь НЕ дежурные: ${n} − ${q0} = ? Это ответ.`
+    ],
+    `1) ${n} : ${k} = ${q0} (уч.) — дежурные. 2) ${n} − ${q0} = ${ans} (уч.).`);
+}
+function s10t3() {
+  const k = pick([2, 3, 4, 5]);
+  const d = ri(6, 30);
+  const ans = k * d;
+  return mkTask(`Найди число, если 1/${k} этого числа равна ${d}.`, ans,
+    [d, ans + 10, k + d],
+    [
+      `🔎 С чего начнём? Здесь дана ДОЛЯ (${d}), а ищем ЦЕЛОЕ число. Целое больше своей доли! Что делаем: делим или умножаем? Почему?`,
+      `🧭 Какой следующий шаг? Целое = доля × ${k}: ${d} × ${k} = ?`,
+      `🎯 ${d} × ${k} = ? Вариант «${d}» — ловушка: это лишь одна доля, а целое собрано из ${k} таких частей!`
+    ],
+    `${d} × ${k} = ${ans}.`);
+}
+
+/* --- Отдел 11: верно / неверно --- */
+const STATEMENTS = [
+  { text: "В 1 кг — 100 г.", ok: false, fact: "1 кг = 1000 г", proof: "Неверно: в 1 кг — 1 000 г. Контрпример найден!" },
+  { text: "В 1 т — 1 000 кг.", ok: true, fact: "1 т = 1000 кг", proof: "Верно: 1 т = 1 000 кг." },
+  { text: "2 дм 5 см — это 25 см.", ok: true, fact: "1 дм = 10 см", proof: "Верно: 2 дм = 20 см, 20 + 5 = 25 см." },
+  { text: "В 1 ч — 100 мин.", ok: false, fact: "1 ч = 60 мин", proof: "Неверно: в 1 ч — 60 мин. (А 100 мин — это 1 ч 40 мин.)" },
+  { text: "3 сут — это 72 ч.", ok: true, fact: "1 сут = 24 ч", proof: "Верно: 3 × 24 = 72 ч." },
+  { text: "В 1 мин — 100 с.", ok: false, fact: "1 мин = 60 с", proof: "Неверно: в 1 мин — 60 с." },
+  { text: "5 000 г — это 5 кг.", ok: true, fact: "1000 г = 1 кг", proof: "Верно: 5 000 : 1 000 = 5 кг." },
+  { text: "10 дм — это 1 м.", ok: true, fact: "1 м = 10 дм", proof: "Верно: 1 м = 10 дм." },
+  { text: "Наибольшее пятизначное число — 99 999.", ok: true, fact: "в пятизначном числе пять знаков, все девятки — максимум", proof: "Верно: дальше уже шесть знаков — 100 000." },
+  { text: "Наименьшее трёхзначное число — 111.", ok: false, fact: "наименьшее трёхзначное — 100 (первая цифра не ноль, остальные — наименьшие)", proof: "Неверно: наименьшее трёхзначное — 100. Контрпример найден!" },
+  { text: "60 × 0 = 60.", ok: false, fact: "при умножении на 0 всегда получается 0", proof: "Неверно: при умножении на ноль получается 0." },
+  { text: "В числе 5 070 всего 507 десятков.", ok: true, fact: "«всего десятков» — число без последней цифры", proof: "Верно: 5 070 : 10 = 507." },
+  { text: "999 + 1 = 1 000.", ok: true, fact: "999 + 1 — переход через разряд", proof: "Верно: 999 + 1 = 1 000." },
+  { text: "1 неделя — это 8 суток.", ok: false, fact: "в неделе 7 суток", proof: "Неверно: в неделе 7 суток." },
+  { text: "2 ч 30 мин — это 230 мин.", ok: false, fact: "2 ч = 120 мин", proof: "Неверно: 2 ч = 120 мин, всего 150 мин." },
+  { text: "1 км — это 1 000 м.", ok: true, fact: "«кило» — это тысяча: 1 км = 1000 м", proof: "Верно: «кило» — это тысяча." },
+  { text: "1 км — это 10 000 см.", ok: false, fact: "1 км = 1000 м, а 1 м = 100 см", proof: "Неверно: 1 км = 1 000 м, а в каждом метре 100 см — всего 100 000 см." }
+];
+function genStatements() {
+  const trues = STATEMENTS.filter(function (s) { return s.ok; });
+  const falses = STATEMENTS.filter(function (s) { return !s.ok; });
+  const chosen = [pick(trues), pick(falses)];
+  const rest = STATEMENTS.filter(function (s) { return chosen.indexOf(s) === -1; });
+  chosen.push(pick(rest));
+  return shuffle(chosen).map(function (st) {
+    const correct = st.ok ? "Верно" : "Неверно";
+    const other = st.ok ? "Неверно" : "Верно";
+    return mkTask("Верно ли утверждение: «" + st.text + "»", correct, [other],
+      [
+        `🔎 С чего начнём? Эксперт проверяет утверждение ОДНИМ числом. Какое ключевое правило (и число) здесь участвует?`,
+        `🧭 Какой следующий шаг? Точное правило: ${st.fact}. Примени его к утверждению «${st.text}»`,
+        `🎯 Итак: правило говорит «${st.fact}», а утверждение — «${st.text}» Совпало — «Верно», разошлось — «Неверно». Кликай!`
+      ],
+      st.proof);
+  });
+}
+
+/* --- Отдел 12: логика --- */
+function s12t1() {
+  const k = ri(2, 5), x = ri(5, 20);
+  const c = ri(2, x * k - 1);
+  const r = x * k - c;
+  return mkTask(`Задумали число, умножили его на ${k}, вычли ${c} — и получили ${r}. Какое число задумали?`, x,
+    [x + 1, x - 1, x + k],
+    [
+      `🔎 С чего начнём? Загаданное число провели вперёд: × ${k}, потом − ${c}. Разматываем НАЗАД, действия меняются на противоположные. Какое действие обратно умножению?`,
+      `🧭 Какой следующий шаг? Шаг 1 (назад): вернуть вычтенное — ${r} + ${c} = ?`,
+      `🎯 Досчитаем вместе: ${r} + ${c} = ${x * k}. Шаг 2 (назад): обратное умножению — деление: ${x * k} : ${k} = ? Это и есть задуманное число.`
+    ],
+    `1) ${r} + ${c} = ${x * k}. 2) ${x * k} : ${k} = ${x}. Задумали ${x}.`);
+}
+function s12t2() {
+  const p = namePair();
+  const b = ri(4, 15), d = ri(2, 9);
+  const s = 2 * b + d;
+  return mkTask(`У ${p[0]} и ${p[1]} вместе ${s} наклеек, причём у ${p[0]} на ${d} ${plu(d, "наклейку", "наклейки", "наклеек")} больше, чем у ${p[1]}. Сколько наклеек у ${p[1]}?`, b,
+    [s - d, b + d, b + 1],
+    [
+      `🔎 С чего начнём? У двоих вместе ${s}, но НЕ поровну: у ${p[0]} на ${d} больше. Хитрость: если убрать «лишние» наклейки, останется поровну. С чего начинаем?`,
+      `🧭 Какой следующий шаг? Шаг 1: убираем разницу: ${s} − ${d} = ?`,
+      `🎯 Досчитаем вместе: ${s} − ${d} = ${s - d}. Теперь это ДВЕ одинаковые части: ${s - d} : 2 = ? Столько у ${p[1]}. Вариант «${b + d}» — это наклейки ${p[0]}, а не ${p[1]}!`
+    ],
+    `1) ${s} − ${d} = ${s - d} (накл.) — столько делят поровну. 2) ${s - d} : 2 = ${b}. У ${p[1]} — ${b}.`);
+}
+function s12t3() {
+  const h = ri(2, 5), cl = ri(2, 5);
+  const s = h * cl;
+  return mkTask(`У детектива ${h} плащей и ${cl} шляп. Сколько разных комбинаций «плащ + шляпа» он может составить?`, s,
+    [h + cl, s + 1, s - 1],
+    [
+      `🔎 С чего начнём? Каждому плащу подходит ЛЮБАЯ шляпа. «И то, и другое» — умножение или сложение? Проверь на маленьком примере: 2 плаща и 2 шляпы — сколько пар: 2 + 2 или 2 × 2?`,
+      `🧭 Какой следующий шаг? Один плащ даёт ${cl} комбинаций (по числу шляп). А плащей ${h} — что делаем с этими числами?`,
+      `🎯 Комбинации = ${h} × ${cl} = ? Сложение «${h} + ${cl} = ${h + cl}» — ловушка: это не пары, а просто сумма!`
+    ],
+    `${h} × ${cl} = ${s} комбинаций.`);
+}
+
+/* ============ ОПИСАНИЕ ДЕЛА ============ */
+
+const SECTION_DEFS = [
+  { title: "Отдел молниеносного счёта", count: 3,
+    lead: "Первый рубеж бюро — молния. Три примера строго в голове: порядок действий — закон!",
+    know: null,
+    after: "Дверь поддалась! На ручке записка: «Ищи в архиве».",
+    pool: [s1t1, s1t2, s1t3] },
+  { title: "Сейфовый отдел: числа-великаны", count: 4,
+    lead: "Здесь числа-великаны. Писать нельзя — считаем разрядами в голове: тысячи с тысячами, сотни с сотнями!",
+    know: `<h3>📝 Как считать без бумаги</h3>
+      <ul>
+        <li>Разложи по разрядам: <b>2 457 = 2000 + 400 + 50 + 7</b> — и считай части по очереди.</li>
+        <li>Деление проверяй умножением: если a : b = c, то c × b = a.</li>
+      </ul>`,
+    after: "На полу — след ботинка и забытая лупа. Он где-то рядом!",
+    pool: [s2t1, s2t2, s2t3, s2t4] },
+  { title: "Архив больших чисел", count: 3,
+    lead: "В архиве хранятся числа до миллиона. Откроет дверь только тот, кто видит разряды насквозь.",
+    know: `<h3>📝 Важно знать</h3>
+      <ul>
+        <li>В числе <b>87 435</b>: 8 десятков тысяч, 7 тысяч, 4 сотни, 3 десятка, 5 единиц.</li>
+        <li>Сколько <b>всего</b> сотен? Отбрось две последние цифры: 874.</li>
+        <li>Сколько всего тысяч? Отбрось три: 87.</li>
+      </ul>`,
+    after: "В архиве найден список: «молоко, корм для совы, новая лупа».",
+    pool: [s3t1, s3t2, s3t3] },
+  { title: "Мерная комната", count: 4,
+    lead: "Здесь всё измеряют: метры, граммы, минуты. Ошибёшься в единицах — дверь закроется снова.",
+    know: `<h3>📝 Важно знать</h3>
+      <ul>
+        <li><b>1 км = 1000 м</b>, 1 м = 10 дм = 100 см</li>
+        <li><b>1 кг = 1000 г</b>, 1 т = 1000 кг, 1 ц = 100 кг</li>
+        <li><b>1 ч = 60 мин</b>, 1 мин = 60 с, 1 сут = 24 ч, 1 год = 12 мес</li>
+      </ul>
+      <div class="sample">✏️ Пример: 2 м 30 см = 200 см + 30 см = 230 см</div>`,
+    after: "Рядом с дверью — фотография бюро с крестиком у столовой.",
+    pool: [s4len, s4mass, s4time, s4cmp] },
+  { title: "Отдел простых дел", count: 3,
+    lead: "Простые дела — не значит лёгкие. Читай условие как детектив: что дано, что ищем, какое действие спрятано?",
+    know: null,
+    after: "Из-под двери торчит уголок блокнота: «простые дела — важные дела».",
+    pool: [s5t1, s5t2, s5t3] },
+  { title: "Отдел хитрых дел", count: 2,
+    lead: "Дела в несколько шагов: движение, покупки, работа. Планируй решение, как настоящий следователь.",
+    know: null,
+    after: "Из-за двери слышно тихое храпение… или это кот бюро?",
+    pool: [s6t1, s6t2, s6t3] },
+  { title: "Комната улик: чек из бюрокофейни", count: 2,
+    lead: "Улика — чек. Никаких длинных текстов: только таблица и вопрос. Читай не задачу, а чек!",
+    know: null,
+    after: "Чек на 12 бутербродов с сыром! Он точно был в столовой.",
+    kind: "table" },
+  { title: "Комната улик: неделя в диаграммах", count: 2,
+    lead: "На стене — диаграмма недели. Столбики расскажут всё, если уметь их читать.",
+    know: null,
+    after: "На диаграмме кто-то обвёл самый высокий столбик. Проверяем!",
+    kind: "chart" },
+  { title: "Чертёжный отдел", count: 3,
+    lead: "Экспертиза чертежей! Площадь и периметр — разные вещи, эксперт следит за тобой.",
+    know: `<h3>📝 Важно знать</h3>
+      <ul>
+        <li>Площадь прямоугольника: <b>S = a × b</b>.</li>
+        <li>Периметр прямоугольника: <b>P = 2 × (a + b)</b>.</li>
+        <li>Квадрат: P = 4 × a, сторона = P : 4, S = a × a.</li>
+      </ul>
+      <div class="sample">✏️ Пример: стороны 3 см и 4 см → S = 12 кв. см, P = 14 см</div>`,
+    after: "На чертеже пометка: «периметр зала = 100 шагов». Так вот где сейф!",
+    pool: [s9t1, s9t2, s9t3, s9t4] },
+  { title: "Отдел частей и долей", count: 3,
+    lead: "Здесь делят целое на части. Доля — это деление в маскировке.",
+    know: `<h3>📝 Важно знать</h3>
+      <ul>
+        <li>Доля — равная часть целого: <b>1/2 — половина, 1/3 — треть, 1/4 — четверть</b>.</li>
+        <li>Найти долю числа: <b>N : k</b>. Найти число по его доле: <b>d × k</b>.</li>
+      </ul>
+      <div class="sample">✏️ Пример: 1/3 от 24 → 24 : 3 = 8</div>`,
+    after: "Записка: «половина тайны — в пальто, половина — под подушкой».",
+    pool: [s10t1, s10t2, s10t3] },
+  { title: "Лаборатория экспертизы", count: 3,
+    lead: "Эксперт говорит «верно» или «неверно» — и доказывает это одним числом. Контрпример — оружие эксперта!",
+    know: null,
+    after: "Экспертиза: отпечатки свежие — он был здесь час назад!",
+    gen: genStatements },
+  { title: "Кабинет детектива", count: 2,
+    lead: "Последняя дверь — кабинет самого Фёдора. Открывает её только чистая логика!",
+    know: null,
+    after: "Замок последней двери щёлкнул…",
+    pool: [s12t1, s12t2, s12t3] }
+];
+
+const FINALE = {
+  title: "🔓 ДЕЛО ЗАКРЫТО: ДЕТЕКТИВ НАЙДЕН!",
+  text: `Последняя дверь распахнулась. Фёдор Тапочкин сидел в кресле, укрывшись плащом,
+и разгадывал детектив о самом себе. «Кто мой спаситель? — воскликнул он. —
+Отныне в бюро ты — <b>Настоящий детектив</b>!»`,
+  next: `Дело № 003 уже на столе: <b>«Дело о подозрительном нуле»</b> (умножение и деление на 10, 100, 1000).`,
+  map: [
+    "Отдел молниеносного счёта — устный счёт, порядок действий (ВПР: вычисления)",
+    "Сейфовый отдел — многозначные числа: +, −, ×, : (ВПР: письменные приёмы, здесь — устно)",
+    "Архив больших чисел — числа до миллиона, разряды, составление чисел (ВПР/МЦКО: числа и свойства)",
+    "Мерная комната — перевод и сравнение величин (ВПР: величины; МЦКО: соответствия)",
+    "Отдел простых дел — задача в 1–2 действия (ВПР: простая задача)",
+    "Отдел хитрых дел — составная задача: движение, покупки, работа (ВПР: составная задача)",
+    "Комната улик: чек — практическая задача с таблицей (ВПР: практическое содержание)",
+    "Комната улик: диаграммы — чтение столбчатой диаграммы (МЦКО: работа с информацией)",
+    "Чертёжный отдел — периметр и площадь, обратные задачи (ВПР: геометрия)",
+    "Отдел частей и долей — доли числа (варианты ВПР/МЦКО)",
+    "Лаборатория экспертизы — «верно/неверно» с контрпримером (ВПР: утверждения)",
+    "Кабинет детектива — логика, обратные операции, комбинаторика (ВПР: повышенная сложность)"
+  ]
+};
+
+/* ============ СБОРКА ЭКРАНОВ ============ */
+
+const CASE_KEY = "buro_case002_v1";
+const SCREENS = [];
+let SECTIONS = [];
+let TOTAL_TASKS = 0;
+let answeredCount = 0;
+let view = 0;
+let live = 0;
+const results = {};
+const secStats = [];
+let lastTaskNo = 0;
+
+function generateCase() {
+  let no = 0;
+  return SECTION_DEFS.map(function (def, i) {
+    const sec = { title: def.title, lead: def.lead, know: def.know, after: def.after, lock: i + 1 };
+    if (def.kind === "table") { sec.table = genTable(); sec.tasks = genTableTasks(sec.table); }
+    else if (def.kind === "chart") { sec.chart = genChart(); sec.tasks = genChartTasks(sec.chart); }
+    else sec.tasks = def.gen ? def.gen() : genRot(def.pool, def.count);
+    sec.tasks.forEach(function (t) { t.no = ++no; });
+    return sec;
+  });
+}
+
+function buildScreens() {
+  SCREENS.length = 0;
+  SCREENS.push({ kind: "intro" });
+  SECTIONS.forEach(function (sec, i) {
+    SCREENS.push({ kind: "secIntro", sec: sec, idx: i });
+    sec.tasks.forEach(function (t) { SCREENS.push({ kind: "task", sec: sec, t: t }); });
+    SCREENS.push({ kind: "secDone", sec: sec, idx: i });
+  });
+  SCREENS.push({ kind: "finale" });
+  TOTAL_TASKS = SECTIONS.reduce(function (s, sec) { return s + sec.tasks.length; }, 0);
+}
+
+function isTask(scr) { return scr.kind === "task"; }
+function screenAnswered(i) { return results.hasOwnProperty(i); }
+
+function saveState() {
+  try {
+    localStorage.setItem(CASE_KEY, JSON.stringify({
+      v: 3, sections: SECTIONS, view: view, live: live,
+      answeredCount: answeredCount, lastTaskNo: lastTaskNo,
+      results: results, secStats: secStats
+    }));
+  } catch (e) { /* нет localStorage — играем без сохранения */ }
+}
+
+function tryLoad() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(CASE_KEY) || "null"); } catch (e) { d = null; }
+  const ok = d && d.v === 3 && Array.isArray(d.sections) &&
+    d.sections.length === SECTION_DEFS.length &&
+    d.sections.every(function (s) { return s && Array.isArray(s.tasks) && s.tasks.length > 0; });
+  if (ok) {
+    SECTIONS = d.sections;
+    buildScreens();
+    view = Math.min(Math.max(d.view || 0, 0), SCREENS.length - 1);
+    live = Math.min(Math.max(d.live || 0, 0), SCREENS.length - 1);
+    answeredCount = d.answeredCount || 0;
+    lastTaskNo = d.lastTaskNo || 0;
+    Object.keys(d.results || {}).forEach(function (k) { results[k] = d.results[k]; });
+    for (let i = 0; i < SECTIONS.length; i++) {
+      const st = (d.secStats && d.secStats[i]) || {};
+      secStats[i] = { star: st.star || 0, thumb: st.thumb || 0, deep: st.deep || 0, miss: 0 };
+    }
+    return true;
+  }
+  SECTIONS = generateCase();
+  for (let i = 0; i < SECTIONS.length; i++) secStats[i] = { star: 0, thumb: 0, deep: 0, miss: 0 };
+  buildScreens();
+  saveState();
+  return false;
+}
+
+function openLocks() {
+  let n = 0;
+  SCREENS.forEach(function (scr, i) {
+    if (scr.kind === "secDone" && screenAnswered(i - 1)) n = Math.max(n, scr.sec.lock);
+  });
+  if (SCREENS[SCREENS.length - 1].kind === "finale" && screenAnswered(SCREENS.length - 2)) n = SECTIONS.length;
+  return n;
+}
+
+function refreshBar() {
+  progressBar.style.width = Math.round(answeredCount / TOTAL_TASKS * 100) + "%";
+  stepLabel.textContent = answeredCount + " / " + TOTAL_TASKS;
+  const locks = openLocks();
+  lockBox.textContent = (locks >= SECTIONS.length ? "🔓 " : "🚪 ") + locks + " / " + SECTIONS.length;
+  let stars = 0;
+  secStats.forEach(function (s) { stars += s.star; });
+  starBox.textContent = "⭐ " + stars;
+  btnBack.disabled = view === 0;
+  btnFwd.disabled = view >= live;
+  saveState();
+}
+
+/* ---------- отрисовка ---------- */
+
+const stage = document.getElementById("stage");
+const progressBar = document.getElementById("progressBar");
+const stepLabel = document.getElementById("stepLabel");
+const lockBox = document.getElementById("lockBox");
+const starBox = document.getElementById("starBox");
+const btnBack = document.getElementById("btnBack");
+const btnFwd = document.getElementById("btnFwd");
+
+function extrasHTML(sec) {
+  let h = "";
+  if (sec.know) h += `<div class="card know" style="margin-top:14px;">${sec.know}</div>`;
+  if (sec.table) h += tableHTML(sec.table);
+  if (sec.chart) h += chartHTML(sec.chart);
+  return h;
+}
+
+function tableHTML(rows) {
+  let h = `<table class="cheque">`;
+  rows.forEach(function (r) {
+    h += `<tr><td>${r[0]}</td><td class="r">${fnum(r[1])} р.</td></tr>`;
+  });
+  h += `</table>`;
+  return h;
+}
+
+function chartHTML(ch) {
+  const max = Math.max.apply(null, ch.values);
+  let bars = "";
+  ch.labels.forEach(function (l, i) {
+    const h = Math.round(ch.values[i] / max * 140);
+    bars += `<div class="barcol"><div class="barval">${ch.values[i]}</div>` +
+      `<div class="bar" style="height:${h}px"></div><div class="barlbl">${l}</div></div>`;
+  });
+  return `<div class="chart"><div class="ctitle">📊 ${ch.title}</div><div class="bars">${bars}</div></div>`;
+}
+
+function render() {
+  const scr = SCREENS[view];
+  stage.innerHTML = "";
+  if (scr.kind === "intro") renderIntro();
+  else if (scr.kind === "secIntro") renderSecIntro(scr);
+  else if (scr.kind === "task") renderTask(scr);
+  else if (scr.kind === "secDone") renderSecDone(scr);
+  else if (scr.kind === "finale") renderFinale();
+  refreshBar();
+}
+
+function renderIntro() {
+  const text = `Тревога в бюро! Старший детектив Фёдор Тапочкин не вышел на связь.
+В его кабинете ${SECTIONS.length} запертых дверей, а на столе записка:
+«Каждую дверь откроют только верные ответы».
+Берись за дело, напарник: говори ответ вслух — а я буду нажимать кнопки!`;
+  const rules = `Правила дела: с первой попытки — ⭐, со второй — 👍, после разбора с подсказками — 🧭.
+Ошибёшься — подсказка прилетит сама и поведёт за руку: «с чего начнём?» → «какой следующий шаг?» → «досчитаем вместе».
+Подсказки бесплатные, за них ничего не снимается. Ответ никогда не показываем — ты сам дощёлкиваешь до верного!
+Впереди ${TOTAL_TASKS} заданий и ${SECTIONS.length} дверей. И главное: дело каждый раз новое — цифры меняются, зубрить ответы бесполезно!`;
+  const html = `<div class="card" style="text-align:center;">
+    <span class="badge">Математическое бюро расследований • Курс • Дело № 002</span>
+    <h1>🕵️ Дело о пропавшем детективе</h1>
+    <p style="white-space:pre-line;">${text}</p>
+    <div class="card know" style="text-align:left; margin-top:14px;"><p>📜 ${rules.replace(/\n/g, " ")}</p></div>
+    <div class="actions" style="justify-content:center;">
+      <button class="big-btn orange" id="goBtn">Начать поиски</button>
+    </div>
+  </div>`;
+  stage.innerHTML = html;
+  document.getElementById("goBtn").onclick = function () { forward(); };
+}
+
+function renderSecIntro(scr) {
+  const sec = scr.sec;
+  const answered = screenAnswered(view);
+  const html = `<div class="card">
+    <span class="badge">Математическое бюро • ${sec.title}</span>
+    <div class="lockline">🚪 🚪 🚪 🚪 🚪 🚪</div>
+    <h2>${sec.title}</h2>
+    <p style="white-space:pre-line;">${sec.lead}</p>
+    ${extrasHTML(sec)}
+    <div class="actions">
+      <button class="big-btn" id="goBtn">${answered ? "Продолжить дело" : "К заданиям!"}</button>
+    </div>
+  </div>`;
+  stage.innerHTML = html;
+  document.getElementById("goBtn").onclick = function () { forward(); };
+}
+
+function renderTask(scr) {
+  const t = scr.t;
+  const res = results[view];
+  const steps = t.steps;
+
+  let opts = "";
+  t.opts.forEach(function (o, i) {
+    let cls = "opt";
+    if (res) {
+      if (i === t.a && res.done) cls += " ok";
+      if (res.wrongPicks.indexOf(i) >= 0) cls += " bad";
+    }
+    opts += `<button class="${cls}" data-i="${i}"${res ? " disabled" : ""}>${o}</button>`;
+  });
+
+  const html = `<div class="card">
+    <span class="tasknum">${scr.sec.title} • задание ${t.no} из ${TOTAL_TASKS}</span>
+    ${extrasHTML(scr.sec)}
+    <div class="qtext">${t.q}</div>
+    <div class="opts">${opts}</div>
+    <div class="hint" id="hintBox"></div>
+    <div class="feedback" id="fb"></div>
+    <div class="actions" id="actRow"></div>
+  </div>`;
+  stage.innerHTML = html;
+
+  const hintBox = document.getElementById("hintBox");
+  const fb = document.getElementById("fb");
+  const actRow = document.getElementById("actRow");
+
+  function showHint(level) {
+    hintBox.innerHTML = "💡 " + steps[level - 1];
+    hintBox.style.display = "block";
+  }
+
+  if (res) {
+    if (res.hints > 0) showHint(Math.min(res.hints, steps.length));
+    const mark = res.attempts === 0 ? "⭐" : res.attempts === 1 ? "👍" : "🧭";
+    showFeedback(fb, true, mark + " " + t.yes);
+    addNext(actRow, "К делу →");
+    return;
+  }
+
+  let attempts = 0;
+  let hintsShown = 0;
+  const wrongPicks = [];
+
+  const hb = document.createElement("button");
+  hb.className = "hintbtn";
+  hb.textContent = `💡 Подсказка 1/${steps.length}`;
+  hb.onclick = function () {
+    if (hintsShown < steps.length) { hintsShown++; showHint(hintsShown); }
+    if (hintsShown >= steps.length) hb.style.display = "none";
+    else hb.textContent = `💡 Подсказка ${hintsShown + 1}/${steps.length}`;
+  };
+  actRow.appendChild(hb);
+
+  stage.querySelectorAll(".opt").forEach(function (btn) {
+    btn.onclick = function () {
+      const i = parseInt(btn.dataset.i, 10);
+      if (i === t.a) {
+        btn.classList.add("ok");
+        stage.querySelectorAll(".opt").forEach(function (b) { b.disabled = true; });
+        results[view] = { attempts: attempts, done: true, wrongPicks: wrongPicks.slice(), hints: hintsShown };
+        const secIdx = SECTIONS.indexOf(scr.sec);
+        if (attempts === 0) secStats[secIdx].star++;
+        else if (attempts === 1) secStats[secIdx].thumb++;
+        else secStats[secIdx].deep++;
+        answeredCount++;
+        lastTaskNo = t.no;
+        fb.className = "feedback good";
+        fb.style.display = "block";
+        fb.innerHTML = (attempts === 0 ? "⭐ <b>Верно с первой попытки!</b> "
+          : attempts === 1 ? "👍 <b>Верно!</b> "
+          : "🧭 <b>Верно — разобрались вместе!</b> ") + t.yes;
+        hb.style.display = "none";
+        addNext(actRow, "Дальше →");
+        refreshBar();
+      } else {
+        attempts++;
+        wrongPicks.push(i);
+        btn.classList.add("bad");
+        btn.disabled = true;
+        btn.classList.add("shake");
+        /* каждый промах сам приносит следующий уровень подсказки */
+        if (hintsShown < steps.length) { hintsShown++; showHint(hintsShown); }
+        /* если это был последний неверный вариант — сразу открываем и финальную подсказку:
+           перед последним кликом ребёнок видит весь разбор */
+        if (wrongPicks.length >= t.opts.length - 1 && hintsShown < steps.length) {
+          hintsShown = steps.length;
+          showHint(hintsShown);
+        }
+        if (hintsShown >= steps.length) hb.style.display = "none";
+        else hb.textContent = `💡 Подсказка ${hintsShown + 1}/${steps.length}`;
+      }
+    };
+  });
+}
+
+function showFeedback(fb, good, msg) {
+  fb.className = "feedback " + (good ? "good" : "info");
+  fb.style.display = "block";
+  fb.innerHTML = (good ? "✔ " : "→ ") + msg;
+}
+
+function addNext(actRow, label) {
+  const b = document.createElement("button");
+  b.className = "big-btn";
+  b.textContent = label;
+  b.onclick = function () { forward(); };
+  actRow.appendChild(b);
+}
+
+function renderSecDone(scr) {
+  const sec = scr.sec;
+  const st = secStats[scr.idx];
+  const html = `<div class="card" style="text-align:center;">
+    <h1>🔓 Дверь ${sec.lock} открыта!</h1>
+    <p>Результаты отдела: ⭐ ${st.star} • 👍 ${st.thumb} • 🧭 ${st.deep}</p>
+    ${sec.after ? `<div class="card know" style="text-align:left; margin-top:12px;"><p>🕵️ ${sec.after}</p></div>` : ""}
+    <div class="actions" style="justify-content:center;">
+      <button class="big-btn orange" id="goBtn">Дальше →</button>
+    </div>
+  </div>`;
+  stage.innerHTML = html;
+  document.getElementById("goBtn").onclick = function () { forward(); };
+}
+
+function teacherReport() {
+  const lines = [];
+  SECTIONS.forEach(function (sec, i) {
+    const st = secStats[i];
+    const total = sec.tasks.length;
+    if (st.deep > 0) {
+      lines.push(`<li><b>${sec.title}</b> — решено только с подробной подсказкой: ${st.deep} из ${total}. Тему разобрать заново с нуля.</li>`);
+    } else if (st.thumb > 0) {
+      lines.push(`<li><b>${sec.title}</b> — со второй попытки: ${st.thumb} из ${total}. Добавить в ежедневную разминку.</li>`);
+    }
+  });
+  if (!lines.length) return "<p>Все отделы пройдены чисто — в следующий раз можно ужесточать числа.</p>";
+  return "<ul>" + lines.join("") + "</ul>";
+}
+
+function renderFinale() {
+  let rows = "";
+  let stars = 0, thumbs = 0, deep = 0;
+  SECTIONS.forEach(function (sec, i) {
+    const st = secStats[i];
+    rows += `<tr><td>${sec.title}</td><td class="c">⭐ ${st.star}</td><td class="c">👍 ${st.thumb}</td><td class="c">🧭 ${st.deep}</td></tr>`;
+    stars += st.star; thumbs += st.thumb; deep += st.deep;
+  });
+  const grade = stars >= 26 ? "Золото Бюро" : stars >= 18 ? "Твёрдая хватка" : "Дело раскрыто — тренируемся!";
+  const mapItems = FINALE.map.map(function (s) { return `<li>${s}</li>`; }).join("");
+  const html = `<div class="card" style="text-align:center;">
+    <h1>${FINALE.title}</h1>
+    <p>${FINALE.text}</p>
+    <div class="card know" style="text-align:left;">
+      <h3>🗂 Протокол дела № 002</h3>
+      <p>${grade}: ⭐ ${stars} из ${TOTAL_TASKS} • 👍 ${thumbs} • 🧭 ${deep}</p>
+      <table class="stats">
+        <tr><th>Отдел</th><th>⭐</th><th>👍</th><th>🧭</th></tr>
+        ${rows}
+      </table>
+      <p style="font-size:18px; color:#666; margin-top:8px;">⭐ — сам, с первой попытки • 👍 — со второй • 🧭 — добрался до ответа вместе с подсказками</p>
+    </div>
+    <p style="margin-top:14px;">${FINALE.next}</p>
+    <div class="teacher">
+      <details>
+        <summary>📎 Для наставника (Татьяны) — показать</summary>
+        <p><b>Что проверяет каждый отдел</b> (база: ВПР-4 + элементы МЦКО-4):</p>
+        <ul>${mapItems}</ul>
+        <p><b>Слабые места этого прохождения:</b></p>
+        ${teacherReport()}
+        <p style="margin-top:8px;">Подсказки трёхуровневые и ведут от вопроса «с чего начнём?» до совместного досчитывания —
+        неверный ответ сам вызывает следующий уровень, готовый ответ не показывается никогда.
+        Кнопка ↺ вверху — новое дело: все числа в заданиях станут другими.
+        Прогресс сохраняется сам, поэтому дело можно проходить два урока подряд.</p>
+      </details>
+    </div>
+    <div class="actions" style="justify-content:center;">
+      <button class="big-btn orange" id="printBtn">🖨 Печать протокола</button>
+    </div>
+  </div>`;
+  stage.innerHTML = html;
+  document.getElementById("printBtn").onclick = function () {
+    document.querySelectorAll("details").forEach(function (d) { d.open = true; });
+    window.print();
+  };
+}
+
+/* ---------- навигация ---------- */
+
+function forward() {
+  if (view < live) { view++; }
+  else {
+    const scr = SCREENS[view];
+    if (scr.kind !== "task" || screenAnswered(view)) {
+      view++;
+      live = view;
+    }
+  }
+  render();
+  window.scrollTo(0, 0);
+}
+
+btnBack.onclick = function () { if (view > 0) { view--; render(); window.scrollTo(0, 0); } };
+btnFwd.onclick = function () { if (view < live) { view++; render(); window.scrollTo(0, 0); } };
+
+const resetModal = document.getElementById("resetModal");
+document.getElementById("btnReset").onclick = function () {
+  resetModal.style.display = "flex";
+};
+document.getElementById("resetNo").onclick = function () {
+  resetModal.style.display = "none";
+};
+document.getElementById("resetYes").onclick = function () {
+  try { localStorage.removeItem(CASE_KEY); } catch (e) {}
+  window.location.reload();
+};
+
+const restored = tryLoad();
+render();
+if (restored) {
+  const note = document.createElement("div");
+  note.style.cssText = "max-width:1000px;margin:0 auto;padding:0 18px;";
+  note.innerHTML = '<div style="background:#fff8e1;border-left:8px solid #ffb703;border-radius:10px;padding:10px 16px;font-size:20px;">📂 Дело восстановлено после перезагрузки. Продолжаем с того же места! (Хочешь новые числа — нажми ↺ вверху)</div>';
+  document.querySelector(".casebar").after(note);
+}
+</script>
+
+</body>
+</html>
