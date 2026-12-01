@@ -1,26 +1,74 @@
 {
  "course": "istoriya-5",
  "title": "История Древнего мира · 5 класс",
- "ver": "4d04ed6cf7da",
+ "ver": "bf3ffaaff00a",
  "entry": "start.html",
  "files": [
   {
+   "path": "bogi.html",
+   "bin": "bogi.html.bin",
+   "size": 2853975,
+   "sha": "d2dc2d682b523dd7dcfb628269284a8e996db97305779b68ea0498589f2c9d35"
+  },
+  {
+   "path": "js/app.js",
+   "bin": "js__app.js.bin",
+   "size": 31868,
+   "sha": "a16c0f9d1dff2a24ad1ac484c3ed6e9e35f4ca593dc7b741d82beca3b1743f85"
+  },
+  {
+   "path": "js/data.js",
+   "bin": "js__data.js.bin",
+   "size": 10690,
+   "sha": "acaed861b6fe889e979a42f4dbe4cca103dec64419524058960c12d055cb50fc"
+  },
+  {
+   "path": "js/topics-greece.js",
+   "bin": "js__topics-greece.js.bin",
+   "size": 61238,
+   "sha": "5e20e57dd6e1e57a760ec40bbd274102a1af06919f052e14b716b404813dcf62"
+  },
+  {
+   "path": "js/topics-prime.js",
+   "bin": "js__topics-prime.js.bin",
+   "size": 27424,
+   "sha": "8581fa671f5f3eb6f1a8071d0f1049f2b4ff84423c80c1cfa9e977ee422bdd9c"
+  },
+  {
+   "path": "js/topics-rome.js",
+   "bin": "js__topics-rome.js.bin",
+   "size": 59439,
+   "sha": "eca7381d88ea14d0066373d250df355e8285c2e82a2cee835880f9c2adc41977"
+  },
+  {
+   "path": "js/topics-vostok.js",
+   "bin": "js__topics-vostok.js.bin",
+   "size": 63599,
+   "sha": "72f48b995f377bd99230739a150090738aa421489e3cc49fb659cf290054790d"
+  },
+  {
+   "path": "js/topics.js",
+   "bin": "js__topics.js.bin",
+   "size": 52198,
+   "sha": "09aa27e57355a9e7f845df5b0c57b79fb8a75cf4fd076d1466331d1334a05b5b"
+  },
+  {
    "path": "start.html",
    "bin": "start.html.bin",
-   "size": 2177,
-   "sha": "6a409af6afaffee5ae16e3b3b6ca493cd6c583f968ec9f4fae304926434062ae"
+   "size": 1460,
+   "sha": "8014959743e45f1b87cc2c494fe2ddf14c07c6455cca6fe1fd94b7756e52b079"
   },
   {
    "path": "velmozha.html",
    "bin": "velmozha.html.bin",
-   "size": 675716,
-   "sha": "0483c341ffb349203e6374e8c616a9fcd97680ba510036ff0c7e5bf21658a514"
+   "size": 676359,
+   "sha": "044c10a0e8499b54774fe07f51ad0b77077f3a969f1824adf7176e3e2b4d706d"
   },
   {
    "path": "zemledelets.html",
    "bin": "zemledelets.html.bin",
-   "size": 2417700,
-   "sha": "09422ec91c14432e1ff00e55953482828cfffffcd817ba300c200aa8316f07f3"
+   "size": 2418343,
+   "sha": "f6927f3e9b59c64d66a830d7ad1a7878ad1db8618e4f4be03e475af182878cb5"
   }
  ]
 }
