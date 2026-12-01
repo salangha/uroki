@@ -3,22 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Лабиринт с сундуком — переход через десяток</title>
-<meta property="og:title" content="Лабиринт с сундуком — переход через десяток">
-<meta property="og:description" content="Интерактивный урок от репетитора Ивановой — открывается прямо в браузере, на телефоне или компьютере.">
-<meta property="og:image" content="https://salangha.github.io/uroki/logo.jpg">
-<meta property="og:type" content="website">
+<title>Лабиринт с сундуком — устный счёт, уровни — Саша</title>
 <!--
 Интерактивный математический лабиринт (по мотивам листочка «ЛАБИРИНТ»).
-- 15 примеров: ДВУЗНАЧНОЕ ± ДВУЗНАЧНОЕ, числа не круглые, всегда с ПЕРЕХОДОМ
-  ЧЕРЕЗ ДЕСЯТОК (у суммы единицы дают 10+, у разности занимаем пучок), всё в пределах 100.
-- Примеры генерируются новые на каждую игру. Идём по дорожке от СТАРТА к сундуку.
+- В начале — выбор уровня сложности (как в раскрасках): от «в пределах 10» до
+  «двузначное ± двузначное» и умножения с делением «на вырост». 8 уровней,
+  у каждого — свой сохранённый прогресс (localStorage). Кнопка 🎯 в углу
+  снова открывает выбор уровня; ↺ генерирует новые примеры текущего уровня.
+- 15 примеров на уровень, генерируются новые на каждую игру. Идём по дорожке
+  от СТАРТА к сундуку. Для уровней с переходом примеры всегда с переходом
+  ЧЕРЕЗ ДЕСЯТОК (как на листочке).
 - Клик по подсвеченному примеру -> большая карточка с примером и кнопками-цифрами
-  (работает и обычная клавиатура). Верный ответ: фейерверк-звёздочки, ответ появляется
-  в пустом окошке, +1 звёздочка в общую копилку (sashaStars, как в других играх серии).
-- После двух неверных попыток появляется подсказка (десятки/единицы, пучок переходит).
-- Все 15 решены -> сундук открывается: золото, фейерверк, конфетти, фанфары.
-- Прогресс сохраняется (localStorage). Кнопка ↺ в углу — начать заново (новые примеры).
+  (работает и обычная клавиатура). Верный ответ: большая хвалебная надпись
+  («МОЛОДЕЦ!», «СУПЕР!»...), звёздочки прямо в карточке, потом ракета-фейерверк
+  взлетает и взрывается над решённой клеткой, «+1 ⭐» улетает вверх, +1 звёздочка
+  в общую копилку (sashaStars, как в других играх Саши).
+- После двух неверных попыток появляется подсказка (своя для каждого уровня).
+- Все 15 решены -> сундук открывается: золото, залп ракет, конфетти, фанфары.
+- Прогресс каждого уровня сохраняется (localStorage).
+- Разнообразие внутри уровня (одна игра = 15 клеток, состав меняется каждую игру):
+  • «примеры с секретом» (3 шт.) — спрятан не ответ, а другой компонент:
+    «? + 17 = 42» или «25 − ? = 17». Если спрятано первое число, предыдущее
+    окошко показывает 🔒 до решения (чтобы ответ не подсматривался);
+  • 🌟 2 «золотых примера» — золотая рамка и усиленный фейерверк;
+  • 📖 2 задачки от попугая — текстовые задачи в 1 действие; текст короткий,
+    предметы и герои — эмодзи (цвета — цветными кружками), читать почти не надо;
+    числа в задаче привязаны к выбранному уровню (в «пределах 10» — до 10,
+    в двузначных — до 100);
+  • 🛡️ последняя клетка — «задачка-страж» сундука: составная задача в 2 действия;
+  • на уровне умножения/деления задачек нет — там золотые клетки и финальный
+    золотой пример.
 - Текст сверху, как на листочке, убран по просьбе.
 -->
 <style>
@@ -99,11 +113,36 @@ svg text{font-family:"Comic Sans MS","Comic Sans","Segoe UI",Verdana,sans-serif;
 .pill{background:rgba(255,255,255,.88);border:3px solid #f0b429;border-radius:999px;
   padding:5px 16px;font-size:24px;font-weight:bold;color:#7a4f05;
   box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.pill.lvl{font-size:18px;cursor:pointer;max-width:34vw;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;transition:transform .15s}
+.pill.lvl:hover{background:#fff3d6;transform:scale(1.04)}
 #hud button{font-size:22px;line-height:1;border:3px solid #d8cba8;background:rgba(255,255,255,.88);
   border-radius:14px;padding:6px 10px;cursor:pointer}
 #hud button:active{transform:translateY(2px)}
 
-#fx{position:fixed;inset:0;z-index:50;pointer-events:none}
+#fx{position:fixed;inset:0;z-index:160;pointer-events:none}
+
+/* ---- большая хвалебная надпись ---- */
+#bigPraise{position:fixed;left:50%;top:36%;z-index:150;transform:translate(-50%,-50%);
+  font-size:clamp(48px,9vw,104px);font-weight:bold;color:#ff9f1c;white-space:nowrap;pointer-events:none;
+  text-shadow:0 3px 0 #c96a00,0 6px 0 rgba(0,0,0,.12),0 10px 28px rgba(0,0,0,.35),0 0 46px #ffd166;
+  animation:bigPop 1.35s cubic-bezier(.22,1.5,.36,1) forwards}
+@keyframes bigPop{
+  0%{transform:translate(-50%,-50%) scale(0) rotate(-12deg);opacity:0}
+  38%{transform:translate(-50%,-50%) scale(1.14) rotate(3deg);opacity:1}
+  55%{transform:translate(-50%,-50%) scale(.96) rotate(-2deg)}
+  72%{transform:translate(-50%,-50%) scale(1.06) rotate(1.5deg)}
+  84%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}
+  100%{transform:translate(-50%,-64%) scale(1.05);opacity:0}}
+
+/* ---- улетающая «+1 ⭐» ---- */
+.floatTxt{position:fixed;z-index:155;transform:translate(-50%,-50%);pointer-events:none;
+  font-size:34px;font-weight:bold;color:#157a3c;
+  text-shadow:0 2px 0 #fff,0 4px 10px rgba(0,0,0,.25);
+  animation:floatUp 1.15s ease-out forwards}
+@keyframes floatUp{0%{transform:translate(-50%,-50%) scale(.5);opacity:0}
+  25%{transform:translate(-50%,-90%) scale(1.25);opacity:1}
+  100%{transform:translate(-50%,-260%) scale(1);opacity:0}}
 
 #tip{position:fixed;z-index:60;transform:translateX(-50%);
   background:#fff3c4;border:3px solid #f0b429;color:#7a4f05;font-size:22px;font-weight:bold;
@@ -120,6 +159,11 @@ svg text{font-family:"Comic Sans MS","Comic Sans","Segoe UI",Verdana,sans-serif;
   padding:22px 34px 26px;box-shadow:0 18px 60px rgba(0,0,0,.35);text-align:center;
   max-width:min(94vw,780px);position:relative;animation:cardIn .3s ease}
 @keyframes cardIn{from{transform:scale(.7);opacity:0}}
+#qcard.goldb{border-color:#ffb62e;background:#fffbe9}
+#qcard.boss{border-color:#ff6a3d;background:#fff7ee}
+#story{margin:4px auto;background:#eaf3ff;border:3px solid #8fc2ff;color:#173e70;
+  font-size:25px;font-weight:bold;padding:10px 16px;border-radius:16px;max-width:660px;line-height:1.4}
+#qcard.boss #story{background:#fff1e2;border-color:#ff9f6e;color:#8a3a10}
 #qcard.ok{border-color:#2fbf71;background:#f2fff6}
 #qcard.err{border-color:#e5484d;background:#fff1f0}
 #qcard.shake{animation:shakeX .45s}
@@ -134,9 +178,11 @@ svg text{font-family:"Comic Sans MS","Comic Sans","Segoe UI",Verdana,sans-serif;
 #praise{font-size:30px;font-weight:bold;color:#8a5a00}
 #equation{font-size:clamp(52px,10vw,92px);font-weight:bold;color:#2b2b3b;letter-spacing:3px;
   margin:4px 0 8px;white-space:nowrap}
-#eqAns{display:inline-block;min-width:2.1ch;border-bottom:10px solid #2fbf71;color:#157a3c;
+#eqAns,.qslot{display:inline-block;min-width:2.1ch;border-bottom:10px solid #2fbf71;color:#157a3c;
   padding:0 10px;text-align:center}
-#eqAns.empty{color:#c2b49a;border-bottom-color:#d8cba8}
+#eqAns.empty,.qslot.empty{color:#c2b49a;border-bottom-color:#d8cba8}
+#eqAns.celebrate,.qslot.celebrate{animation:ansPop .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes ansPop{0%{transform:scale(1)}40%{transform:scale(1.55);color:#ff9f1c}100%{transform:scale(1)}}
 #hint{margin:10px auto 2px;background:#fff3c4;border:3px dashed #e8b93c;color:#7a4f05;
   font-size:25px;font-weight:bold;padding:10px 18px;border-radius:16px;max-width:660px}
 #keypad{display:grid;grid-template-columns:repeat(3,112px);gap:12px;justify-content:center;margin-top:16px}
@@ -145,6 +191,26 @@ svg text{font-family:"Comic Sans MS","Comic Sans","Segoe UI",Verdana,sans-serif;
 #keypad button:active{transform:translateY(3px);box-shadow:0 2px 0 #c4cfec}
 #keypad button.fn{background:#fff0d3;color:#8a5a00;box-shadow:0 5px 0 #e2c189}
 #keypad button.okb{background:#2fbf71;color:#fff;box-shadow:0 5px 0 #1d8b50}
+
+/* ---- выбор уровня ---- */
+#lvlOverlay{position:fixed;inset:0;z-index:145;display:flex;align-items:center;justify-content:center;
+  background:rgba(59,40,10,.55);backdrop-filter:blur(3px);padding:16px;overflow:auto}
+#lvlCard{position:relative;background:#fffdf4;border:6px solid #f0b429;border-radius:28px;
+  padding:20px 26px 24px;max-width:600px;width:100%;max-height:92vh;overflow:auto;
+  box-shadow:0 18px 60px rgba(0,0,0,.35);animation:cardIn .3s ease}
+#lvlCard h2{margin:2px 0 2px;color:#b06e00;font-size:30px;text-align:center}
+#lvlCard .lnote{font-size:16px;color:#a08c5f;font-weight:bold;margin:0 0 10px;text-align:center}
+#lvlClose{position:absolute;top:8px;right:14px;font-size:26px;border:none;background:none;
+  cursor:pointer;color:#b3a37e}
+.lvlBtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font-family:inherit;
+  background:#fffdf6;border:3px solid #e8d9ae;border-radius:16px;padding:9px 14px;margin:8px 0;
+  cursor:pointer;box-shadow:0 4px 0 #e2d3a8}
+.lvlBtn:hover{background:#fff3d6;border-color:#f0b429}
+.lvlBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #e2d3a8}
+.lvlBtn .ic{font-size:28px;flex:0 0 auto}
+.lvlBtn .tt{font-size:19px;font-weight:bold;color:#8a5a00}
+.lvlBtn .hh{font-size:14px;color:#a08c5f}
+.lvlBtn .em{margin-left:auto;font-size:13px;color:#e07b00;font-weight:bold;white-space:nowrap}
 
 /* ---- финал ---- */
 #banner{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:flex-start;
@@ -179,34 +245,25 @@ svg text{font-family:"Comic Sans MS","Comic Sans","Segoe UI",Verdana,sans-serif;
   #praise{font-size:24px}
   #parrot{font-size:42px}
   #hint{font-size:21px}
+  #story{font-size:20px;padding:8px 12px}
+  #lvlCard{padding:14px 18px 18px}
+  #lvlCard h2{font-size:24px}
+  .lvlBtn{padding:7px 10px;margin:6px 0}
+  .lvlBtn .tt{font-size:16px}
+  .lvlBtn .ic{font-size:23px}
 }
 </style>
-<!-- Yandex.Metrika counter -->
-<script type="text/javascript">
-   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-   m[i].l=1*new Date();
-   for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-   k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
-   (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-
-   ym(114071811, "init", {
-        clickmap:true,
-        trackLinks:true,
-        accurateTrackBounce:true,
-        webvisor:false
-   });
-</script>
-<noscript><div><img src="https://mc.yandex.ru/watch/114071811" style="position:absolute; left:-9999px;" alt=""></div></noscript>
-<!-- /Yandex.Metrika counter -->
 </head>
 <body>
 <div id="stage"><svg id="maze" viewBox="0 0 1540 1064" preserveAspectRatio="xMidYMid meet"></svg></div>
 <canvas id="fx"></canvas>
+<div id="bigPraise" class="hidden"></div>
 
 <div id="hud">
+  <div class="pill lvl" id="lvlPill" title="Выбрать уровень">🎯 Уровень</div>
   <div class="pill">⭐ <span id="starCnt">0</span> / <span id="starTotal">15</span></div>
   <button id="soundBtn" title="Звук вкл/выкл">🔊</button>
-  <button id="resetBtn" title="Начать заново">↺</button>
+  <button id="resetBtn" title="Новые примеры">↺</button>
 </div>
 
 <div id="tip" class="hidden">Нажми на подсвеченный пример! 👆</div>
@@ -217,9 +274,23 @@ svg text{font-family:"Comic Sans MS","Comic Sans","Segoe UI",Verdana,sans-serif;
     <button id="qclose" title="Закрыть">✕</button>
     <div id="qnum">Пример 1 из 15</div>
     <div id="topline"><span id="parrot">🦜</span><span id="praise">Реши пример!</span></div>
-    <div id="equation"><span id="eqA">0</span> <span id="eqOp">+</span> <span id="eqB">0</span> = <span id="eqAns" class="empty">?</span></div>
+    <div id="story" class="hidden"></div>
+    <div id="equation"><span id="eqA">0</span> <span id="eqOp">+</span> <span id="eqB">0</span><span id="eqEq2"> = </span><span id="eqAns" class="empty">?</span></div>
     <div id="hint" class="hidden"></div>
     <div id="keypad"></div>
+  </div>
+</div>
+
+<div id="lvlOverlay" class="hidden">
+  <div id="lvlCard">
+    <button id="lvlClose" class="hidden" title="Закрыть">✕</button>
+    <h2>🎯 Выбери уровень</h2>
+    <div class="lnote">Примеры каждый раз новые. У каждого уровня — свой прогресс.</div>
+    <div id="lvlBtns"></div>
+    <button id="lvlContinue" class="lvlBtn hidden">
+      <span class="ic">▶️</span><span><span class="tt">Продолжить</span><br>
+      <span class="hh">вернуться к сохранённой игре</span></span>
+    </button>
   </div>
 </div>
 
@@ -235,7 +306,7 @@ svg text{font-family:"Comic Sans MS","Comic Sans","Segoe UI",Verdana,sans-serif;
 
 <div id="confirmBox" class="hidden">
   <div class="ccard">
-    <p>Начать лабиринт заново?<br>Все звёздочки в нём сотрутся.</p>
+    <p>Сгенерировать новые примеры этого уровня?<br>Все звёздочки в нём сотрутся.</p>
     <button id="cfYes">Да, заново</button>
     <button id="cfNo">Нет</button>
   </div>
@@ -246,9 +317,23 @@ svg text{font-family:"Comic Sans MS","Comic Sans","Segoe UI",Verdana,sans-serif;
 var SVG_NS='http://www.w3.org/2000/svg';
 var MARG=60,PITCH=110,BOXW=100,BOXH=64,N=15;
 var PRAISE=['Молодец! 🎉','Отлично! ⭐','Супер! 💪','Здорово! 🌟','Умница! 🏆','В точку! ✨'];
+var BIG=['МОЛОДЕЦ! 🎉','СУПЕР! ⭐','ОТЛИЧНО! 🌟','КРУТО! 💪','ВОТ ЭТО ДА! ✨','ТЫ ЛУЧШИЙ! 🏆','БЛЕСК! 🚀'];
 var ENC=['Подумай ещё! 🤔','Почти-почти! 💫','Попробуй снова! 🙂','Ещё разок, внимательно! 🔍'];
 var PAL=['#7c5cff','#2f8fff','#ff9f1c','#ff5da2','#12b5cb','#97b900'];
-var MKEY='sasha2-maze-v2';
+var MKEY='sasha2-maze-v3',LASTKEY='sasha2-maze-v3-last',MUTKEY='sasha2-maze-muted';
+
+/* ================= УРОВНИ СЛОЖНОСТИ (как в раскрасках) ================= */
+var LEVELS=[
+ {id:'l10',icon:'🌱',title:'В пределах 10',hint:'7+3, 9−8',desc:'примеры в пределах 10'},
+ {id:'l20no',icon:'🌿',title:'В пределах 20, без перехода',hint:'14+3, 17−5',desc:'в пределах 20, без перехода через десяток'},
+ {id:'l20',icon:'🌉',title:'Переход через 10',hint:'8+5, 13−6',desc:'переход через десяток в пределах 20'},
+ {id:'l10s',icon:'🔟',title:'Круглые десятки',hint:'30+40, 80−50',desc:'круглые десятки до 100'},
+ {id:'l2d1',icon:'✏️',title:'Двузначное ± однозначное',hint:'34+5, 47−8',desc:'двузначное ± однозначное'},
+ {id:'l2d10',icon:'🧮',title:'Двузначное ± круглые десятки',hint:'24+30, 67−40',desc:'двузначное ± круглые десятки'},
+ {id:'l2d2',icon:'💪',title:'Двузначное ± двузначное',hint:'43+19, 72−26',desc:'сложные: двузначные с переходом через разряд'},
+ {id:'lmul',icon:'🚀',title:'Умножение и деление',hint:'6×7, 42÷6',desc:'табличное умножение и деление',star:true}
+];
+function levelById(id){for(var i=0;i<LEVELS.length;i++)if(LEVELS[i].id===id)return LEVELS[i];return null;}
 
 /* форма лабиринта: спираль от СТАРТА к сундуку (S — старт, O — пример, R — окошко ответа, C — сундук) */
 var CELLS=[
@@ -263,14 +348,129 @@ var CELLS=[
 ];
 function center(i){var c=CELLS[i];return {x:MARG+c[0]*PITCH+BOXW/2, y:MARG+c[1]*PITCH+BOXH/2};}
 
-/* ---------- генератор примеров: двузначное ± двузначное, не круглые, всегда с переходом через десяток ---------- */
-var FALLBACK_STEPS=[{s:1,d:17},{s:-1,d:18},{s:1,d:16},{s:-1,d:17},{s:1,d:18},{s:-1,d:14},
-  {s:1,d:16},{s:-1,d:17},{s:1,d:18},{s:-1,d:16},{s:1,d:17},{s:1,d:35},{s:-1,d:34},{s:1,d:36},{s:-1,d:47}];
-function genPuzzle(){
+/* ---------- применение операции шага ---------- */
+function apply(c,o,d){
+  if(o==='+')return c+d;
+  if(o==='−')return c-d;
+  if(o==='×')return c*d;
+  return Math.round(c/d);
+}
+
+/* ---------- генераторы примеров по уровням: 15 шагов-цепочек ---------- */
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function nonRound(){var x=11+Math.floor(Math.random()*89);while(x%10===0)x=11+Math.floor(Math.random()*89);return x;}
+
+function genL10(){ /* всё в пределах 10 */
+  var cur=ri(2,9),start=cur,prev=-1,steps=[],lastB=0,lastS=0,run=0;
+  for(var i=0;i<N;i++){
+    var plusOk=cur<10,minusOk=cur>1,s;
+    if(plusOk&&minusOk)s=(run>=2)?-lastS:(Math.random()<.5?1:-1);
+    else s=plusOk?1:-1;
+    var hi=s>0?Math.min(9,10-cur):Math.min(9,cur-1);
+    if(hi<1)return null;
+    var b=ri(1,hi),t=0;
+    while((b===lastB||cur+s*b===prev)&&t++<50)b=ri(1,hi);
+    steps.push({o:s>0?'+':'−',d:b});
+    run=(s===lastS)?run+1:1;lastS=s;lastB=b;prev=cur;cur=cur+s*b;
+  }
+  return {start:start,steps:steps};
+}
+function genL20no(){ /* 10..19, без перехода через десяток */
+  var cur=ri(10,19),start=cur,prev=-1,steps=[],lastB=0,lastS=0,run=0;
+  for(var i=0;i<N;i++){
+    var u=cur%10,plusHi=9-u,minusHi=u;
+    var plusOk=plusHi>=1,minusOk=minusHi>=1,s;
+    if(plusOk&&minusOk)s=(run>=2)?-lastS:(Math.random()<.5?1:-1);
+    else s=plusOk?1:-1;
+    var hi=s>0?plusHi:minusHi;
+    var b=ri(1,hi),t=0;
+    while((b===lastB||cur+s*b===prev)&&t++<50)b=ri(1,hi);
+    steps.push({o:s>0?'+':'−',d:b});
+    run=(s===lastS)?run+1:1;lastS=s;lastB=b;prev=cur;cur=cur+s*b;
+  }
+  return {start:start,steps:steps};
+}
+function genL20(){ /* переход через 10 в пределах 20: однозначное + ... , двузначное − ... */
+  var cur=ri(4,9),start=cur,prev=-1,steps=[],lastB=0;
+  for(var i=0;i<N;i++){
+    var lo,hi,s;
+    if(cur<10){s=1;lo=10-cur;hi=Math.min(9,19-cur);}
+    else{s=-1;lo=cur%10+1;hi=9;}
+    var b=ri(lo,hi),t=0;
+    while((b===lastB||cur+s*b===prev)&&t++<50)b=ri(lo,hi);
+    steps.push({o:s>0?'+':'−',d:b});
+    lastB=b;prev=cur;cur=cur+s*b;
+  }
+  return {start:start,steps:steps};
+}
+function genL10s(){ /* круглые десятки 10..90 */
+  var cur=10*ri(2,8),start=cur,prev=-1,steps=[],lastB=0,lastS=0,run=0;
+  for(var i=0;i<N;i++){
+    var plusHi=(90-cur)/10,minusHi=(cur-10)/10;
+    var plusOk=plusHi>=1,minusOk=minusHi>=1,s;
+    if(plusOk&&minusOk)s=(run>=2)?-lastS:(Math.random()<.5?1:-1);
+    else s=plusOk?1:-1;
+    var hi=s>0?plusHi:minusHi;
+    var b=10*ri(1,hi),t=0;
+    while((b===lastB||cur+s*b===prev)&&t++<50)b=10*ri(1,hi);
+    steps.push({o:s>0?'+':'−',d:b});
+    run=(s===lastS)?run+1:1;lastS=s;lastB=b;prev=cur;cur=cur+s*b;
+  }
+  return {start:start,steps:steps};
+}
+function genL2d1(){ /* двузначное ± однозначное, в пределах 100, без круглых */
+  for(var outer=0;outer<80;outer++){
+    var cur=nonRound(),start=cur,seen={};seen[cur]=1;
+    var steps=[],lastB=0,lastS=0,run=0,okAll=true;
+    for(var i=0;i<N;i++){
+      var ok=false;
+      for(var t=0;t<90&&!ok;t++){
+        var s=(run>=2)?-lastS:(Math.random()<.5?1:-1);
+        var b=ri(1,9);
+        if(b===lastB)continue;
+        var nxt=cur+s*b;
+        if(nxt<11||nxt>99||nxt%10===0)continue;
+        if(seen[nxt])continue;
+        steps.push({o:s>0?'+':'−',d:b});seen[nxt]=1;
+        run=(s===lastS)?run+1:1;lastS=s;lastB=b;cur=nxt;ok=true;
+      }
+      if(!ok){okAll=false;break;}
+    }
+    if(okAll)return {start:start,steps:steps};
+  }
+  return null;
+}
+function genL2d10(){ /* двузначное ± круглые десятки; единицы не меняются, поэтому
+  повторы дальних значений неизбежны — избегаем лишь недавних (и отката шага) */
+  for(var outer=0;outer<80;outer++){
+    var cur=nonRound(),start=cur,hist=[cur];
+    var steps=[],lastB=0,lastS=0,run=0,okAll=true;
+    for(var i=0;i<N;i++){
+      var ok=false;
+      var plusHi=Math.floor((99-cur)/10),minusHi=Math.floor((cur-11)/10);
+      var plusOk=plusHi>=1,minusOk=minusHi>=1;
+      for(var t=0;t<90&&!ok;t++){
+        var s=plusOk&&minusOk?((run>=2)?-lastS:(Math.random()<.5?1:-1)):(plusOk?1:-1);
+        var b=10*ri(1,s>0?plusHi:minusHi);
+        if(b===lastB)continue;
+        var nxt=cur+s*b;
+        if(nxt<11||nxt>99||nxt%10===0)continue;
+        if(hist.indexOf(nxt)>=0&&t<60)continue;
+        steps.push({o:s>0?'+':'−',d:b});
+        hist.push(cur);if(hist.length>3)hist.shift();
+        run=(s===lastS)?run+1:1;lastS=s;lastB=b;cur=nxt;ok=true;
+      }
+      if(!ok){okAll=false;break;}
+    }
+    if(okAll)return {start:start,steps:steps};
+  }
+  return null;
+}
+function genL2d2(){ /* двузначное ± двузначное, всегда с переходом через десяток (как на листочке) */
   for(var outer=0;outer<400;outer++){
-    var cur=11+Math.floor(Math.random()*89);
-    while(cur%10===0||cur%10===9)cur=11+Math.floor(Math.random()*89); // не круглое; x9 — тупик для цепочки
-    var start=cur, seen={}; seen[cur]=1;
+    var cur=nonRound();
+    while(cur%10===9)cur=nonRound();
+    var start=cur,seen={};seen[cur]=1;
     var steps=[],lastB=0,lastS=0,run=0,plus=0,fail=false;
     for(var i=0;i<N;i++){
       var ok=false;
@@ -290,49 +490,282 @@ function genPuzzle(){
         }
         if(nxt%10===9&&i<N-1)continue;               // x9 — тупик для следующего шага
         if(seen[nxt])continue;                       // числа не повторяются
-        steps.push({s:s,d:b}); seen[nxt]=1;
+        steps.push({o:s>0?'+':'−',d:b});seen[nxt]=1;
         if(s>0)plus++;
-        run=(s===lastS)?run+1:1; lastS=s; lastB=b;
-        cur=nxt; ok=true;
+        run=(s===lastS)?run+1:1;lastS=s;lastB=b;
+        cur=nxt;ok=true;
       }
       if(!ok){fail=true;break;}
     }
     if(!fail && plus>=5 && plus<=10) return {start:start,steps:steps};
   }
-  return {start:26,steps:FALLBACK_STEPS};
+  return null;
 }
-function hintFor(c,s,d){
-  var tA=c-c%10,tB=d-d%10,uA=c%10,uB=d%10,ans=c+s*d;
-  if(s>0){
+function genLmul(){ /* табличное умножение и деление: ×, потом ÷, значения до 81 */
+  var cur=ri(2,9),start=cur,prev=-1,steps=[],lastB=0;
+  for(var i=0;i<N;i++){
+    if(cur<10){
+      var ms=[],m;
+      for(m=2;m<=9;m++)if(m!==lastB&&cur*m<=81)ms.push(m);
+      if(!ms.length)return null;
+      var b=ms[ri(0,ms.length-1)];
+      steps.push({o:'×',d:b});lastB=b;prev=cur;cur=cur*b;
+    }else{
+      var ks=[],k;
+      for(k=2;k<=9;k++)if(cur%k===0&&cur/k>=2&&cur/k<=10)ks.push(k);
+      if(!ks.length)return null;
+      var ks2=[],j;
+      for(j=0;j<ks.length;j++)if(cur/ks[j]!==prev)ks2.push(ks[j]); // предпочитаем не откатывать шаг
+      var use=ks2.length?ks2:ks;
+      var b2=use[ri(0,use.length-1)];
+      steps.push({o:'÷',d:b2});lastB=b2;prev=cur;cur=cur/b2;
+    }
+  }
+  return {start:start,steps:steps};
+}
+
+/* запасные цепочки (проверены вручную) — если генератор вдруг не справился */
+var FALLBACK={
+ l10:{start:7,steps:[{o:'+',d:3},{o:'−',d:4},{o:'+',d:2},{o:'−',d:7},{o:'+',d:9},{o:'−',d:5},{o:'+',d:3},{o:'−',d:6},{o:'+',d:8},{o:'−',d:2},{o:'+',d:1},{o:'−',d:4},{o:'+',d:5},{o:'−',d:9},{o:'+',d:6}]},
+ l20no:{start:12,steps:[{o:'+',d:6},{o:'−',d:3},{o:'+',d:4},{o:'−',d:9},{o:'+',d:2},{o:'+',d:7},{o:'−',d:8},{o:'−',d:1},{o:'+',d:9},{o:'−',d:7},{o:'+',d:5},{o:'−',d:6},{o:'+',d:4},{o:'−',d:2},{o:'+',d:6}]},
+ l20:{start:8,steps:[{o:'+',d:5},{o:'−',d:6},{o:'+',d:9},{o:'−',d:8},{o:'+',d:7},{o:'−',d:7},{o:'+',d:4},{o:'−',d:9},{o:'+',d:8},{o:'−',d:3},{o:'+',d:6},{o:'−',d:5},{o:'+',d:2},{o:'−',d:4},{o:'+',d:8}]},
+ l10s:{start:30,steps:[{o:'+',d:40},{o:'−',d:50},{o:'+',d:60},{o:'−',d:10},{o:'+',d:20},{o:'−',d:80},{o:'+',d:50},{o:'−',d:30},{o:'+',d:60},{o:'−',d:20},{o:'+',d:10},{o:'−',d:70},{o:'+',d:30},{o:'−',d:10},{o:'+',d:40}]},
+ l2d1:{start:34,steps:[{o:'−',d:3},{o:'−',d:2},{o:'−',d:6},{o:'−',d:8},{o:'−',d:4},{o:'+',d:2},{o:'+',d:1},{o:'+',d:5},{o:'+',d:8},{o:'−',d:3},{o:'+',d:9},{o:'−',d:7},{o:'−',d:9},{o:'−',d:1},{o:'+',d:9}]},
+ l2d10:{start:23,steps:[{o:'+',d:40},{o:'+',d:30},{o:'−',d:50},{o:'+',d:20},{o:'−',d:40},{o:'+',d:60},{o:'−',d:30},{o:'−',d:20},{o:'+',d:40},{o:'+',d:20},{o:'−',d:40},{o:'−',d:30},{o:'+',d:50},{o:'−',d:60},{o:'+',d:20}]},
+ l2d2:{start:26,steps:[{o:'+',d:17},{o:'−',d:18},{o:'+',d:16},{o:'−',d:17},{o:'+',d:18},{o:'−',d:14},{o:'+',d:16},{o:'−',d:17},{o:'+',d:18},{o:'−',d:16},{o:'+',d:17},{o:'+',d:35},{o:'−',d:34},{o:'+',d:36},{o:'−',d:47}]},
+ lmul:{start:3,steps:[{o:'×',d:7},{o:'÷',d:3},{o:'×',d:8},{o:'÷',d:7},{o:'×',d:9},{o:'÷',d:8},{o:'×',d:4},{o:'÷',d:6},{o:'×',d:7},{o:'÷',d:6},{o:'×',d:9},{o:'÷',d:7},{o:'×',d:5},{o:'÷',d:9},{o:'×',d:6}]}
+};
+function genPuzzle(gen){
+  var F={l10:genL10,l20no:genL20no,l20:genL20,l10s:genL10s,l2d1:genL2d1,l2d10:genL2d10,l2d2:genL2d2,lmul:genLmul};
+  var f=F[gen]||genL2d2,r=null,t;
+  for(t=0;t<300;t++){r=f();if(r)return decorate(r,gen);}
+  var fb=FALLBACK[gen]||FALLBACK.l2d2;
+  return decorate({start:fb.start,steps:fb.steps.map(function(s){return {o:s.o,d:s.d};})},gen);
+}
+
+/* ---------- подсказки: свои для каждого уровня ---------- */
+function hintFor(c,o,d){
+  var ans=apply(c,o,d),uA=c%10,tA=(c-uA)/10,i,arr;
+  var g=curLevel?curLevel.id:'l2d2';
+  if(o==='×'){
+    arr=[];for(i=0;i<d;i++)arr.push(c);
+    return 'Это '+d+' раз по '+c+'. Складывай: '+arr.join(' + ')+' = '+ans;
+  }
+  if(o==='÷')return 'Подбери: '+d+' × ? = '+c+'. Это '+ans+', ведь '+d+' × '+ans+' = '+c;
+  if(g==='l10'){
+    arr=[];
+    if(o==='+'){for(i=1;i<=d;i++)arr.push(c+i);return 'Шагай от '+c+' вперёд: '+arr.join(', ')+'. Ответ: '+ans;}
+    for(i=1;i<=d;i++)arr.push(c-i);return 'Шагай от '+c+' назад: '+arr.join(', ')+'. Ответ: '+ans;
+  }
+  if(g==='l20no'){
+    if(o==='+')return 'Разложи '+c+': 10 + '+uA+'. Тогда 10 + '+uA+' + '+d+' = 10 + '+(uA+d)+' = '+ans;
+    return 'Разложи '+c+': 10 + '+uA+'. Тогда 10 + '+uA+' − '+d+' = 10 + '+(uA-d)+' = '+ans;
+  }
+  if(g==='l20'){
+    if(o==='+')return 'Единицы: '+c+' + '+d+' = '+(c+d)+' = 10 и '+(c+d-10)+'. Пучок переходит к десяткам: 10 + '+(c+d-10)+' = '+ans;
+    return 'Единиц не хватает — открываем пучок: '+(uA+10)+' − '+d+' = '+ans+'. Десяток потратили — пучок был всего один.';
+  }
+  if(g==='l10s'){
+    if(o==='+')return 'Считаем десятками: '+tA+' дес. + '+(d/10)+' дес. = '+(ans/10)+' дес. Ответ: '+ans;
+    return 'Считаем десятками: '+tA+' дес. − '+(d/10)+' дес. = '+(ans/10)+' дес. Ответ: '+ans;
+  }
+  if(g==='l2d1'){
+    if(o==='+'){
+      if(uA+d<10)return 'Единицы: '+uA+' + '+d+' = '+(uA+d)+'. Десятки не изменились. Ответ: '+ans;
+      return 'Единицы: '+uA+' + '+d+' = '+(uA+d)+' = 10 и '+(uA+d-10)+'. Пучок уходит к десяткам: '+(tA+10)+' + '+(uA+d-10)+' = '+ans;
+    }
+    if(uA>=d)return 'Единицы: '+uA+' − '+d+' = '+(uA-d)+'. Десятки не изменились. Ответ: '+ans;
+    var u2=uA+10-d;
+    if(tA-1<=0)return 'Единиц не хватает — открываем пучок: '+(uA+10)+' − '+d+' = '+u2+'. Десяток потратили. Ответ: '+ans;
+    return 'Единиц не хватает — открываем пучок: '+(uA+10)+' − '+d+' = '+u2+'. Десятков стало '+(tA-1)+'. Ответ: '+(tA-1)+' дес. + '+u2+' = '+ans;
+  }
+  if(g==='l2d10'){
+    if(o==='+')return 'Десятки: '+tA+' + '+(d/10)+' = '+(tA+d/10)+' дес. Единицы не изменились: '+uA+'. Ответ: '+ans;
+    return 'Десятки: '+tA+' − '+(d/10)+' = '+(tA-d/10)+' дес. Единицы не изменились: '+uA+'. Ответ: '+ans;
+  }
+  /* l2d2 — переход через десяток, как на листочке */
+  var tB=d-d%10,uB=d%10;
+  if(o==='+'){
     var tS=tA+tB,u=uA+uB;
     return 'Десятки: '+tA+' + '+tB+' = '+tS+'; единицы: '+uA+' + '+uB+' = '+u+
       ' = 10 и '+(u-10)+'. Пучок переходит к десяткам: '+tS+' + 10 + '+(u-10)+' = '+ans;
   }
-  var u2=uA+10-uB,tS2=tA-10-tB;
-  return 'Единиц не хватает — открываем пучок: '+(uA+10)+' − '+uB+' = '+u2+
-    '; десятков стало меньше: '+(tA-10)+' − '+tB+' = '+tS2+'. Ответ: '+tS2+' + '+u2+' = '+ans;
+  var u2b=uA+10-uB,tS2=tA-10-tB;
+  return 'Единиц не хватает — открываем пучок: '+(uA+10)+' − '+uB+' = '+u2b+
+    '; десятков стало меньше: '+(tA-10)+' − '+tB+' = '+tS2+'. Ответ: '+tS2+' + '+u2b+' = '+ans;
 }
 
+/* ---------- разнообразие: секреты, золотые клетки, задачки ---------- */
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=(Math.random()*(i+1))|0,t=a[i];a[i]=a[j];a[j]=t;}return a;}
+/* spec клетки: null | 'gold' | 'wp' (задачка) | 'boss' (задачка-страж);
+   kinds — вид примера: 'n' обычный, 'sa' спрятано первое число, 'sb' — второе */
+function makeSpec(gen){
+  var s=[],i,idx=[];
+  for(i=0;i<N;i++)s.push(null);
+  for(i=0;i<N-1;i++)idx.push(i);
+  shuffle(idx);
+  if(gen==='lmul'){ /* «на вырост»: задачек нет, финал — золотой пример */
+    s[idx[0]]='gold';s[idx[1]]='gold';s[N-1]='gold';return s;
+  }
+  s[N-1]='boss'; /* последняя клетка — страж сундука */
+  s[idx[0]]='gold';s[idx[1]]='gold';s[idx[2]]='wp';s[idx[3]]='wp';
+  return s;
+}
+function makeKinds(spec){
+  var k=[],i,inp=[];
+  for(i=0;i<N;i++)k.push('n');
+  for(i=0;i<N-1;i++)if(!spec[i])inp.push(i);
+  shuffle(inp);
+  for(i=0;i<inp.length&&i<3;i++)k[inp[i]]=(i%2===0)?'sa':'sb';
+  return k;
+}
+function decorate(r,gen){r.spec=makeSpec(gen);r.kinds=makeKinds(r.spec);return r;}
+
+/* подсказка для примера с секретом (обратное действие) */
+function invHint(c,o,d,hid){
+  var a=apply(c,o,d);
+  if(o==='+')return hid==='a'
+    ?'Сумма '+a+' — это ? и '+d+'. Обратно: '+a+' − '+d+' = '+c
+    :'Сколько не хватает от '+c+' до '+a+'? Считаем: '+a+' − '+c+' = '+d;
+  if(o==='−')return hid==='a'
+    ?'После −'+d+' осталось '+a+', значит было больше: '+a+' + '+d+' = '+c
+    :'От '+c+' отняли ?, и осталось '+a+'. Значит отняли: '+c+' − '+a+' = '+d;
+  if(o==='×')return hid==='a'
+    ?'Обратно умножению — деление: '+a+' ÷ '+d+' = '+c
+    :'Подбери: '+c+' × ? = '+a+'. Это '+d+', ведь '+c+' × '+d+' = '+a;
+  return hid==='a'
+    ?'Обратно делению — умножение: '+a+' × '+d+' = '+c
+    :'Подбери: '+c+' ÷ ? = '+a+'. Это '+d+', ведь '+c+' ÷ '+d+' = '+a;
+}
+
+/* ---------- задачки: числа привязаны к выбранному уровню ---------- */
+var WP_ITEMS=['🍬','🎈','🏷️','🚗','✏️','📚','🐠','🍪','🍎','🍌','⚽','🧸'];
+var WP_COL=['🔴','🔵','🟢','🟡','🟣'];
+var WP_WHO=['Саши','👦','👧','🦜','🐱'];
+function wpItem(){return WP_ITEMS[(Math.random()*WP_ITEMS.length)|0];}
+function wpWho(){return WP_WHO[(Math.random()*WP_WHO.length)|0];}
+function wpCol2(c){return WP_COL[(WP_COL.indexOf(c)+1+((Math.random()*(WP_COL.length-1))|0))%WP_COL.length];}
+function wpTens(L){return L==='l10s'||L==='l2d10';}
+function wpCap(L){switch(L){
+  case 'l10':return 9;case 'l20no':case 'l20':return 19;
+  case 'l10s':return 90;case 'l2d1':return 50;case 'l2d10':return 90;
+  default:return 60;}}
+function wpMax(L){return L==='l10'?10:(L==='l20no'||L==='l20')?20:99;}
+function wpNum(L,lo,hi){ /* случайное число в рамках уровня; null — диапазон пуст */
+  hi=Math.min(hi,99);
+  if(wpTens(L)){lo=Math.max(10,lo);hi=Math.floor(hi/10)*10;
+    if(hi<lo)return null;return 10*ri(lo/10,hi/10);}
+  if(lo>hi)return null;return ri(lo,hi);
+}
+function wpDelta(L,hi){if(hi<1)return null;
+  return L==='l2d1'?ri(1,Math.min(9,hi)):wpNum(L,1,Math.min(wpCap(L),hi));}
+
+/* простые задачки (1 действие); предметы и герои — эмодзи, чтобы меньше читать */
+function wpS_sum(T,L){ /* a + b = T */
+  var b=wpNum(L,1,Math.min(wpCap(L),T-1));if(b==null)return null;
+  var a=T-b;if(a<1)return null;
+  var it=wpItem(),c1=WP_COL[(Math.random()*WP_COL.length)|0],c2=wpCol2(c1);
+  return {t:'Купили '+a+' '+c1+it+' и '+b+' '+c2+it+'. Сколько всего '+it+'?',
+    h:'Складываем: '+a+' + '+b+' = '+T};
+}
+function wpS_remain(T,L){ /* a − b = T */
+  var mx=wpMax(L),b=wpNum(L,1,Math.min(wpCap(L),mx-T));if(b==null)return null;
+  var a=T+b,it=wpItem(),who=wpWho();
+  return {t:'У '+who+' было '+a+' '+it+'. '+b+' '+it+' подарили. Сколько '+it+' осталось?',
+    h:'Вычитаем: '+a+' − '+b+' = '+T};
+}
+function wpS_more(T,L){ /* a + b = T, «на b больше» */
+  var b=wpDelta(L,T-1);if(b==null)return null;var a=T-b;
+  var it=wpItem();
+  return {t:'У 🐱 '+a+' '+it+', у 🦜 — на '+b+' '+it+' больше. Сколько '+it+' у 🦜?',
+    h:'Складываем: '+a+' + '+b+' = '+T};
+}
+function wpS_less(T,L){ /* a − b = T, «на b меньше» */
+  var b=wpDelta(L,wpMax(L)-T);if(b==null)return null;var a=T+b;
+  var it=wpItem();
+  return {t:'У 🦜 '+a+' '+it+', у 🐱 — на '+b+' '+it+' меньше. Сколько '+it+' у 🐱?',
+    h:'Вычитаем: '+a+' − '+b+' = '+T};
+}
+function wpS_diff(T,L){ /* a − b = T, разностное сравнение */
+  var mx=wpMax(L),b=wpNum(L,1,Math.min(wpCap(L),mx-T-1));if(b==null)return null;
+  var a=b+T,it=wpItem(),w1=wpWho(),w2=wpWho(),tr=0;
+  while(w2===w1&&tr++<10)w2=wpWho();
+  return {t:'У '+w1+' '+a+' '+it+', у '+w2+' — '+b+' '+it+'. На сколько '+it+' у '+w1+' больше?',
+    h:'Сравниваем: '+a+' − '+b+' = '+T};
+}
+function wpS_addend(T,L){ /* a − b = T, неизвестное слагаемое */
+  var mx=wpMax(L),b=wpNum(L,1,Math.min(wpCap(L),mx-T));if(b==null)return null;
+  var a=T+b,it=wpItem();
+  return {t:'В двух 📦 '+a+' '+it+'. В первой — '+b+' '+it+'. Сколько '+it+' во второй 📦?',
+    h:'Вычитаем: '+a+' − '+b+' = '+T};
+}
+var WP_SIMPLE=[wpS_sum,wpS_remain,wpS_more,wpS_less,wpS_diff,wpS_addend];
+/* составные задачки (2 действия) — страж сундука */
+function wpB_two(T,L){ /* a + (a+b) = T */
+  var lo=Math.ceil((T-wpCap(L))/2),hi=Math.floor((T-1)/2);if(lo<1)lo=1;
+  if(lo>hi)return null;
+  var a=wpNum(L,lo,hi);if(a==null)return null;
+  var b=T-2*a;if(b<1)return null;
+  var it=wpItem();
+  return {t:'В первой 📦 '+a+' '+it+', во второй — на '+b+' '+it+' больше. Сколько '+it+' всего?',
+    h:'Сначала узнай, сколько во второй 📦: '+a+' + '+b+' = '+(a+b)+'. Теперь всего: '+a+' + '+(a+b)+' = '+T};
+}
+function wpB_gift(T,L){ /* a + b − c = T */
+  var mx=wpMax(L),b=null,c,a,t;
+  for(t=0;t<40;t++){
+    b=wpNum(L,1,wpCap(L));c=wpNum(L,1,wpCap(L));
+    if(b==null||c==null)return null;
+    a=T-b+c;
+    if(a>=1&&a<=mx)break;
+    b=null;
+  }
+  if(b==null)return null;
+  var it=wpItem(),who=wpWho();
+  return {t:'У '+who+' было '+a+' '+it+'. Купили ещё '+b+' '+it+', потом '+c+' '+it+' подарили. Сколько '+it+' осталось?',
+    h:'Сначала узнай, сколько стало после покупки: '+a+' + '+b+' = '+(a+b)+'. Потом: '+(a+b)+' − '+c+' = '+T};
+}
+function wpB_eat(T,L){ /* a − b − c = T */
+  var mx=wpMax(L),cap=wpCap(L);
+  var b=wpNum(L,1,Math.min(cap,Math.floor((mx-T)/2)));if(b==null)return null;
+  var c=wpNum(L,1,Math.min(cap,mx-T-b));if(c==null)return null;
+  var a=T+b+c,it=wpItem(),who=wpWho();
+  return {t:'У '+who+' было '+a+' '+it+'. Сначала '+b+' '+it+' отдали, потом ещё '+c+' '+it+'. Сколько '+it+' осталось?',
+    h:'Сначала узнай, сколько всего отдали: '+b+' + '+c+' = '+(b+c)+'. Теперь: '+a+' − '+(b+c)+' = '+T};
+}
+var WP_BOSS=[wpB_two,wpB_gift,wpB_eat];
+function wpMake(T,L,list){
+  if(!(T>=2))return null;
+  var order=[],i;
+  for(i=0;i<list.length;i++)order.push(i);
+  shuffle(order);
+  for(i=0;i<order.length;i++){var r=list[order[i]](T,L);if(r)return r;}
+  return null;
+}
+function wpSimple(T,L){return wpMake(T,L,WP_SIMPLE);}
+function wpBoss(T,L){return wpMake(T,L,WP_BOSS);}
+
 /* ---------- состояние ---------- */
-var P=null, state=null;
-function vals(){var v=[P.start];for(var k=0;k<N;k++){var st=P.steps[k];v.push(v[k]+st.s*st.d);}return v;}
-function loadState(){
+var P=null,state=null,curLevel=null,lastLevelId=null,mutedGlobal=false;
+function vals(){var v=[P.start];for(var k=0;k<N;k++)v.push(apply(v[k],P.steps[k].o,P.steps[k].d));return v;}
+function loadLevelState(id){
   try{
-    var j=JSON.parse(localStorage.getItem(MKEY)||'null');
-    var okSteps=j && j.puzzle && j.puzzle.steps && j.puzzle.steps.length===N &&
+    var j=JSON.parse(localStorage.getItem(MKEY+'-'+id)||'null');
+    var OPS=['+','−','×','÷'];
+    var ok=j&&j.puzzle&&j.puzzle.steps&&j.puzzle.steps.length===N&&
       j.puzzle.steps.every(function(st){
-        return st && (st.s===1||st.s===-1) && typeof st.d==='number' && st.d>=11 && st.d<=99;
-      });
-    if(okSteps && typeof j.puzzle.start==='number' && j.puzzle.start>=11 && j.puzzle.start<=99 &&
-       j.cur>=0 && j.cur<=N)
-      return {puzzle:j.puzzle, cur:j.cur, muted:!!j.muted};
+        return st&&OPS.indexOf(st.o)>=0&&typeof st.d==='number'&&st.d>=1&&st.d<=99;
+      })&&
+      typeof j.puzzle.start==='number'&&j.puzzle.start>=2&&j.puzzle.start<=99&&
+      typeof j.cur==='number'&&j.cur>=0&&j.cur<=N;
+    if(ok)return {puzzle:j.puzzle,cur:j.cur};
   }catch(e){}
   return null;
 }
-function saveState(){
-  try{localStorage.setItem(MKEY,JSON.stringify({puzzle:P,cur:state.cur,muted:state.muted}));}catch(e){}
+function saveLevel(){
+  if(!curLevel)return;
+  try{localStorage.setItem(MKEY+'-'+curLevel.id,JSON.stringify({puzzle:P,cur:state.cur}));}catch(e){}
 }
-function addSharedStar(){ /* общая копилка звёздочек, как в других играх серии */
+function addSharedStar(){ /* общая копилка звёздочек, как в других играх Саши */
   try{
     var s=parseInt(localStorage.getItem('sashaStars')||'0',10)||0;
     localStorage.setItem('sashaStars',String(s+1));
@@ -420,7 +853,7 @@ function buildAll(){
   for(var k=0;k<N;k++){
     var co=center(2*k+1);
     var g=sv('g',{'class':'op'});
-    sv('rect',{x:co.x-50,y:co.y-32,width:BOXW,height:BOXH,rx:16,'class':'boxr',
+    g._boxr=sv('rect',{x:co.x-50,y:co.y-32,width:BOXW,height:BOXH,rx:16,'class':'boxr',
       fill:'#fffdf6',stroke:PAL[k%PAL.length],'stroke-width':6},g);
     var t=sv('text',{x:co.x,y:co.y+2,'text-anchor':'middle','dominant-baseline':'central',
       'font-size':36,'font-weight':'bold',fill:'#2c3a66'},g);
@@ -455,17 +888,23 @@ var starCnt=document.getElementById('starCnt');
 document.getElementById('starTotal').textContent=N;
 function renderAll(instant){
   if(instant)svg.classList.add('noanim');
-  startTxt.textContent=P.start;
+  startTxt.textContent=(state.cur===0&&P.kinds&&P.kinds[0]==='sa')?'🔒':P.start;
   var v=vals();
+  var lockPrev=(state.cur>0&&state.cur<N&&P.kinds&&P.kinds[state.cur]==='sa');
   for(var k=0;k<N;k++){
-    var st=P.steps[k];
-    opTxt[k].textContent=(st.s>0?'+':'−')+st.d;
-    opEls[k].classList.toggle('solved',k<state.cur);
+    var st=P.steps[k],sp=P.spec?P.spec[k]:null,kd=P.kinds?P.kinds[k]:'n';
+    var solved=k<state.cur;
+    opTxt[k].textContent=sp==='wp'?'📖':sp==='boss'?'🛡️':(kd==='sb'&&!solved?st.o+'?':st.o+st.d);
+    var br=opEls[k]._boxr;
+    if(br){
+      if(sp==='gold'){br.setAttribute('stroke','#e9a50a');br.setAttribute('fill','#fff7d9');}
+      else{br.setAttribute('stroke',PAL[k%PAL.length]);br.setAttribute('fill','#fffdf6');}
+    }
+    opEls[k].classList.toggle('solved',solved);
     opEls[k].classList.remove('wig');
-    var filled=k<state.cur;
     var rg=resEls[k];
-    rg.classList.toggle('filled',filled);
-    rg._txt.textContent=filled? v[k+1] : '';
+    rg.classList.toggle('filled',solved);
+    rg._txt.textContent=solved? ((k===state.cur-1&&lockPrev)?'🔒':v[k+1]) : '';
   }
   var upto=2*state.cur;
   for(var i=0;i<31;i++){
@@ -488,7 +927,7 @@ function renderAll(instant){
 }
 
 /* ---------- звук ---------- */
-var AC=null;
+var AC=null,noiseBuf=null;
 function ac(){
   if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
   if(AC&&AC.state==='suspended')AC.resume();
@@ -517,22 +956,64 @@ function sFanfare(){
   var m=[[523,0,.16],[523,.16,.16],[523,.32,.16],[659,.5,.4],[523,.92,.16],[659,1.08,.16],[784,1.24,.6]];
   for(var i=0;i<m.length;i++)tone(m[i][0],m[i][1],m[i][2],'triangle',.15);
 }
+function sWhoosh(){ /* взлёт ракеты */
+  if(state&&state.muted)return;
+  var c=ac();if(!c)return;
+  var t=c.currentTime;
+  var o=c.createOscillator(),g=c.createGain();
+  o.type='sine';
+  o.frequency.setValueAtTime(180,t);
+  o.frequency.exponentialRampToValueAtTime(820,t+.38);
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(.07,t+.08);
+  g.gain.exponentialRampToValueAtTime(.0001,t+.42);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.45);
+}
+function sBoom(){ /* взрыв фейерверка */
+  if(state&&state.muted)return;
+  var c=ac();if(!c)return;
+  if(!noiseBuf){
+    noiseBuf=c.createBuffer(1,Math.floor(c.sampleRate*.3),c.sampleRate);
+    var d=noiseBuf.getChannelData(0);
+    for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,1.6);
+  }
+  var s=c.createBufferSource();s.buffer=noiseBuf;
+  var f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=750;
+  var g=c.createGain();
+  g.gain.setValueAtTime(.22,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.3);
+  s.connect(f);f.connect(g);g.connect(c.destination);s.start();
+}
 
-/* ---------- конфетти и фейерверки ---------- */
+/* ---------- конфетти, фейерверки и ракеты ---------- */
 var fx=document.getElementById('fx'),fctx=fx.getContext('2d'),parts=[],confettiUntil=0;
 function fxSize(){fx.width=window.innerWidth;fx.height=window.innerHeight;}
 window.addEventListener('resize',function(){fxSize();positionTip();});
 fxSize();
 var FCOL=['#ffd166','#ff6b6b','#4cc9f0','#ff9f1c','#f72585','#8ac926','#ffb703','#c77dff'];
-function burst(x,y,n,pow){
+function burst(x,y,n,pow,base){
   n=n||34;pow=pow||1;
   for(var i=0;i<n;i++){
     var a=Math.random()*Math.PI*2,sp=(2+Math.random()*5)*pow;
+    var col=(base&&Math.random()<.55)?base:FCOL[(Math.random()*FCOL.length)|0];
     parts.push({t:Math.random()<.45?'star':'spark',x:x,y:y,
       vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.5,g:.12,
       r:4+Math.random()*7*pow,rot:Math.random()*6.3,vr:(Math.random()-.5)*.3,
-      col:FCOL[(Math.random()*FCOL.length)|0],life:1,dl:.012+Math.random()*.014});
+      col:col,life:1,dl:.012+Math.random()*.014});
   }
+}
+function launchRocket(x,exY){ /* ракета взлетает снизу и взрывается около exY */
+  parts.push({t:'rocket',x:x+(Math.random()*60-30),y:fx.height+30,
+    vx:(Math.random()-.5)*1.4,vy:-(8.6+Math.random()*1.8),g:.13,
+    col:FCOL[(Math.random()*FCOL.length)|0],life:1,dl:0,
+    exY:(typeof exY==='number')?exY:fx.height*.4,sway:Math.random()*6.3,rot:0,vr:0});
+  sWhoosh();
+}
+function boomAt(x,y,base){
+  burst(x,y,46,1.15,base);
+  parts.push({t:'ring',x:x,y:y,r:8,vr:8.5,life:1,dl:.035,vx:0,vy:0,g:0,
+    col:base||'#ffd166',rot:0,vr:0});
+  sBoom();
 }
 function confettiRain(ms){confettiUntil=Date.now()+ms;}
 function drawStarC(x,y,r,rot,col,alpha){
@@ -556,6 +1037,26 @@ function fxLoop(){
     var p=parts[i];
     p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.rot+=p.vr||0;p.life-=p.dl;
     if(p.t==='conf'){p.ph+=.06;p.x+=Math.sin(p.ph)*1.2;}
+    if(p.t==='rocket'){
+      p.sway+=.25;p.x+=Math.sin(p.sway)*.5;
+      if(parts.length<700)parts.push({t:'spark',x:p.x+(Math.random()*8-4),y:p.y+8,
+        vx:(Math.random()-.5)*.5,vy:1.2+Math.random()*1.4,g:.04,r:2+Math.random()*2.5,
+        col:p.col,rot:0,vr:0,life:.6,dl:.05});
+      fctx.globalAlpha=1;fctx.fillStyle='#fff';
+      fctx.beginPath();fctx.arc(p.x,p.y,3,0,6.3);fctx.fill();
+      fctx.globalAlpha=.85;fctx.fillStyle=p.col;
+      fctx.beginPath();fctx.arc(p.x,p.y,6,0,6.3);fctx.fill();
+      if(p.vy>-1.5||p.y<=p.exY){parts.splice(i,1);boomAt(p.x,p.y,p.col);}
+      continue;
+    }
+    if(p.t==='ring'){
+      if(p.life<=0){parts.splice(i,1);continue;}
+      fctx.globalAlpha=Math.max(0,p.life)*.75;fctx.strokeStyle=p.col;
+      fctx.lineWidth=2+4*p.life;
+      fctx.beginPath();fctx.arc(p.x,p.y,p.r,0,6.3);fctx.stroke();
+      p.r+=p.vr;p.vr*=.97;
+      continue;
+    }
     if(p.life<=0||p.y>fx.height+60){parts.splice(i,1);continue;}
     var al=Math.max(0,Math.min(1,p.life));
     if(p.t==='conf'){
@@ -571,18 +1072,38 @@ function fxLoop(){
 }
 requestAnimationFrame(fxLoop);
 
+/* ---------- большая надпись и улетающая звёздочка ---------- */
+var bigP=document.getElementById('bigPraise'),bigT=null;
+function showBigPraise(){
+  bigP.textContent=BIG[(Math.random()*BIG.length)|0];
+  bigP.classList.remove('hidden');
+  bigP.style.animation='none';void bigP.offsetWidth;bigP.style.animation='';
+  clearTimeout(bigT);
+  bigT=setTimeout(function(){bigP.classList.add('hidden');},1400);
+}
+function floatText(x,y,txt){
+  var d=document.createElement('div');
+  d.className='floatTxt';d.textContent=txt;
+  d.style.left=x+'px';d.style.top=y+'px';
+  document.body.appendChild(d);
+  setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d);},1250);
+}
+
 /* ---------- карточка с примером ---------- */
 var overlay=document.getElementById('overlay'),qcard=document.getElementById('qcard'),
     eqA=document.getElementById('eqA'),eqOp=document.getElementById('eqOp'),
     eqB=document.getElementById('eqB'),eqAns=document.getElementById('eqAns'),
     hint=document.getElementById('hint'),praise=document.getElementById('praise'),
     qnum=document.getElementById('qnum'),keypad=document.getElementById('keypad'),
+    story=document.getElementById('story'),parrot=document.getElementById('parrot'),
+    eqEq2=document.getElementById('eqEq2'),
     banner=document.getElementById('banner'),bstars=document.getElementById('bstars'),
     tip=document.getElementById('tip'),bubble=document.getElementById('bubble');
 var cur=null,buffer='',attempts=0,done=false,modalOpen=false,bubbleT=null;
 function setAns(s){
-  if(s===''){eqAns.textContent='?';eqAns.classList.add('empty');}
-  else{eqAns.textContent=s;eqAns.classList.remove('empty');}
+  var el=(cur&&cur.slotEl)||eqAns;
+  if(s===''){el.textContent='?';el.classList.add('empty');}
+  else{el.textContent=s;el.classList.remove('empty');}
 }
 ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].forEach(function(t){
   var b=document.createElement('button');
@@ -599,16 +1120,63 @@ function keyPress(t){
   if(buffer.length>=2)return;
   buffer+=t;setAns(buffer);sType();
 }
+var wpCache={};
 function openModal(k){
-  var v=vals();
-  cur={k:k,c:v[k],st:P.steps[k]};
+  var v=vals(),st=P.steps[k];
+  var spec=P.spec?P.spec[k]:null,kd=P.kinds?P.kinds[k]:'n';
+  cur={k:k,c:v[k],st:st,hidden:'ans',slotEl:eqAns,wp:null,hintText:'',target:v[k+1]};
   buffer='';attempts=0;done=false;modalOpen=true;
+  eqA.classList.remove('qslot','empty','celebrate');
+  eqB.classList.remove('qslot','empty','celebrate');
+  eqAns.classList.remove('celebrate');
+  eqB.classList.remove('hidden');
+  eqEq2.classList.remove('hidden');
+  qcard.classList.remove('boss','goldb');
+  parrot.textContent='🦜';
+  if((spec==='wp'||spec==='boss')&&curLevel){
+    var T=v[k+1],cache=wpCache[k];
+    if(!cache||cache.T!==T){
+      cache={T:T,p:(spec==='boss')?wpBoss(T,curLevel.id):wpSimple(T,curLevel.id)};
+      wpCache[k]=cache;
+    }
+    if(cache.p){
+      cur.wp=cache.p;cur.target=T;cur.hintText=cache.p.h;
+      story.textContent=cache.p.t;story.classList.remove('hidden');
+      eqA.textContent='?';eqOp.textContent='=';eqB.classList.add('hidden');
+      eqEq2.classList.add('hidden');
+      if(spec==='boss'){
+        qcard.classList.add('boss');parrot.textContent='🛡️';
+        qnum.textContent='🛡️ Задачка-страж — '+(k+1)+' из '+N;
+        praise.textContent='Открой путь к сундуку!';
+      }else{
+        qnum.textContent='Задачка '+(k+1)+' из '+N;
+        praise.textContent='Реши задачку!';
+      }
+      setAns('');
+      hint.classList.add('hidden');hint.textContent='';
+      qcard.classList.remove('ok','err','shake');
+      overlay.classList.remove('hidden');
+      positionTip();
+      return;
+    }
+    spec=null; /* задачка не сгенерировалась — будет обычный пример */
+  }
+  story.classList.add('hidden');story.textContent='';
+  var hidden=kd==='sa'?'a':kd==='sb'?'b':'ans';
+  cur.hidden=hidden;
+  cur.target=hidden==='a'?v[k]:hidden==='b'?st.d:v[k+1];
+  cur.hintText=hidden==='ans'?hintFor(v[k],st.o,st.d):invHint(v[k],st.o,st.d,hidden);
+  eqA.textContent=hidden==='a'?'?':v[k];
+  eqOp.textContent=st.o;
+  eqB.textContent=hidden==='b'?'?':st.d;
+  if(hidden==='a')eqA.classList.add('qslot','empty');
+  if(hidden==='b')eqB.classList.add('qslot','empty');
+  cur.slotEl=hidden==='a'?eqA:hidden==='b'?eqB:eqAns;
   qnum.textContent='Пример '+(k+1)+' из '+N;
-  eqA.textContent=cur.c;
-  eqOp.textContent=cur.st.s>0?'+':'−';
-  eqB.textContent=cur.st.d;
+  if(spec==='gold'){qcard.classList.add('goldb');praise.textContent='🌟 Золотой пример!';}
+  else praise.textContent='Реши пример!';
   setAns('');
-  praise.textContent='Реши пример!';
+  if(hidden!=='ans'){eqAns.textContent=v[k+1];eqAns.classList.remove('empty');}
   hint.classList.add('hidden');hint.textContent='';
   qcard.classList.remove('ok','err','shake');
   overlay.classList.remove('hidden');
@@ -622,16 +1190,20 @@ function closeModal(){
 function check(){
   if(!cur||done||!buffer)return;
   var ans=parseInt(buffer,10);
-  if(ans===cur.c+cur.st.s*cur.st.d){
+  if(ans===cur.target){
     done=true;
     qcard.classList.remove('err');qcard.classList.add('ok');
     praise.textContent=PRAISE[(Math.random()*PRAISE.length)|0];
     sCorrect();
+    showBigPraise();
+    cur.slotEl.classList.add('celebrate');
+    var r=cur.slotEl.getBoundingClientRect();
+    burst(r.left+r.width/2,r.top+r.height/2,26,.85);
     var k=cur.k;
     setTimeout(function(){
       overlay.classList.add('hidden');modalOpen=false;cur=null;
       onSolved(k);
-    },650);
+    },950);
   }else{
     attempts++;
     qcard.classList.remove('shake','err');void qcard.offsetWidth;
@@ -641,7 +1213,7 @@ function check(){
     sWrong();
     buffer='';setAns('');
     if(attempts>=2){
-      hint.textContent='💡 '+hintFor(cur.c,cur.st.s,cur.st.d);
+      hint.textContent='💡 '+cur.hintText;
       hint.classList.remove('hidden');
     }
   }
@@ -679,11 +1251,23 @@ function onSolved(k){
   segLit[2*k].style.strokeDashoffset='0';
   segLit[2*k+1].style.strokeDashoffset='0';
   var r=opEls[k].getBoundingClientRect();
-  burst(r.left+r.width/2,r.top+r.height/2,40,1);
+  var cx=r.left+r.width/2,cy=r.top+r.height/2;
+  burst(cx,cy,40,1);
+  floatText(cx,cy-40,'+1 ⭐');
+  setTimeout(function(){launchRocket(cx+(Math.random()*260-130),Math.max(90,cy-160));},280);
+  var sp=P.spec?P.spec[k]:null;
+  if(sp==='gold'||sp==='boss'){
+    burst(cx,cy,60,1.25);
+    setTimeout(function(){launchRocket(cx+(Math.random()*260-130),Math.max(90,cy-180));},650);
+  }
+  if(sp==='boss'){
+    setTimeout(function(){launchRocket(fx.width*(0.2+Math.random()*0.6),fx.height*(0.2+Math.random()*0.25));},1000);
+    confettiRain(2500);
+  }
   addSharedStar();
   if(state.cur===N)finishSeq();
   else renderAll(false);
-  saveState();
+  saveLevel();
 }
 function finishSeq(){
   renderAll(false);
@@ -696,12 +1280,11 @@ function finishSeq(){
     setTimeout(function(){burst(r.left+r.width*.3,r.top+r.height*.5,40,1);},300);
     setTimeout(function(){burst(r.left+r.width*.7,r.top+r.height*.5,40,1);},600);
   },900);
-  for(var i=0;i<8;i++){
+  for(var i=0;i<10;i++){
     (function(i){
       setTimeout(function(){
-        burst(fx.width*(0.15+Math.random()*0.7),fx.height*(0.12+Math.random()*0.45),55,1.4);
-        tone(700+Math.random()*900,0,.08,'sine',.05);
-      },1200+i*430);
+        launchRocket(fx.width*(0.12+Math.random()*0.76),fx.height*(0.14+Math.random()*0.3));
+      },1100+i*380);
     })(i);
   }
   confettiRain(9000);
@@ -710,7 +1293,7 @@ function finishSeq(){
     bstars.textContent='⭐ '+N+' звёздочек собрано! ⭐';
     banner.classList.remove('hidden');
   },2300);
-  saveState();
+  saveLevel();
 }
 function onChest(){
   if(state.cur<N){
@@ -731,7 +1314,7 @@ function onChest(){
   }
 }
 function positionTip(){
-  if(state.cur===0 && modalOpen===false){
+  if(curLevel&&state.cur===0 && modalOpen===false){
     var r=opEls[0].getBoundingClientRect();
     tip.style.left=(r.left+r.width/2)+'px';
     tip.style.top=(r.bottom+12)+'px';
@@ -739,11 +1322,76 @@ function positionTip(){
   }else tip.classList.add('hidden');
 }
 
+/* ---------- выбор уровня ---------- */
+var lvlOverlay=document.getElementById('lvlOverlay'),
+    lvlClose=document.getElementById('lvlClose'),
+    lvlContinue=document.getElementById('lvlContinue'),
+    lvlPill=document.getElementById('lvlPill');
+function buildLvlButtons(){
+  var box=document.getElementById('lvlBtns');box.innerHTML='';
+  LEVELS.forEach(function(L){
+    var b=document.createElement('button');
+    b.className='lvlBtn';
+    b.innerHTML='<span class="ic">'+L.icon+'</span><span><span class="tt">'+L.title+'</span><br>'+
+      '<span class="hh">например: '+L.hint+'</span></span>'+
+      (L.star?'<span class="em">на вырост ⭐</span>':'');
+    b.addEventListener('click',function(){setLevel(L.id);});
+    box.appendChild(b);
+  });
+}
+function showLvlOverlay(canClose){
+  var showCont=lastLevelId&&loadLevelState(lastLevelId)&&(!curLevel||curLevel.id!==lastLevelId);
+  if(showCont){
+    lvlContinue.querySelector('.tt').textContent='Продолжить: '+levelById(lastLevelId).title;
+    lvlContinue.classList.remove('hidden');
+  }else lvlContinue.classList.add('hidden');
+  lvlClose.classList.toggle('hidden',!canClose);
+  lvlOverlay.classList.remove('hidden');
+}
+function hideLvlOverlay(){lvlOverlay.classList.add('hidden');}
+function setLevel(id){
+  var L=levelById(id);
+  if(!L)return;
+  curLevel=L;
+  try{localStorage.setItem(LASTKEY,id);}catch(e){}
+  var sv=loadLevelState(id);
+  if(sv){P=sv.puzzle;
+    if(!P.spec||P.spec.length!==N)P.spec=makeSpec(id);
+    if(!P.kinds||P.kinds.length!==N)P.kinds=makeKinds(P.spec);
+    state={cur:sv.cur,muted:mutedGlobal};}
+  else{P=genPuzzle(L.id);state={cur:0,muted:mutedGlobal};saveLevel();}
+  wpCache={};
+  parts.length=0;confettiUntil=0;
+  banner.classList.add('hidden');
+  bigP.classList.add('hidden');
+  bubble.classList.add('hidden');
+  drawMute();
+  lvlPill.textContent=L.icon+' '+L.title;
+  hideLvlOverlay();
+  renderAll(true);
+  if(state.cur===N){ /* открыли уже пройденный уровень — показываем поздравление */
+    setTimeout(function(){
+      bstars.textContent='⭐ '+N+' звёздочек собрано! ⭐';
+      banner.classList.remove('hidden');
+    },900);
+  }
+  sClick();
+}
+lvlPill.addEventListener('click',function(){
+  if(!curLevel)return;
+  sClick();
+  showLvlOverlay(true);
+});
+lvlClose.addEventListener('click',function(){sClick();hideLvlOverlay();});
+lvlContinue.addEventListener('click',function(){if(lastLevelId)setLevel(lastLevelId);});
+
 /* ---------- кнопки ---------- */
 var soundBtn=document.getElementById('soundBtn');
-function drawMute(){soundBtn.textContent=state.muted?'🔇':'🔊';}
+function drawMute(){soundBtn.textContent=state&&state.muted?'🔇':'🔊';}
 soundBtn.addEventListener('click',function(){
-  state.muted=!state.muted;drawMute();saveState();if(!state.muted)sClick();
+  state.muted=!state.muted;mutedGlobal=state.muted;drawMute();
+  try{localStorage.setItem(MUTKEY,mutedGlobal?'1':'0');}catch(e){}
+  if(!state.muted)sClick();
 });
 document.getElementById('resetBtn').addEventListener('click',function(){
   document.getElementById('confirmBox').classList.remove('hidden');
@@ -762,27 +1410,26 @@ document.getElementById('againBtn').addEventListener('click',function(){
 });
 function newGame(){
   banner.classList.add('hidden');
-  parts.length=0;confettiUntil=0;
-  P=genPuzzle();state.cur=0;
+  parts.length=0;confettiUntil=0;wpCache={};
+  P=genPuzzle(curLevel?curLevel.id:'l2d2');state.cur=0;
   renderAll(true);
-  saveState();
+  saveLevel();
   sClick();
 }
 
-/* ---------- запуск ---------- */
-var saved=loadState();
-if(saved){P=saved.puzzle;state={cur:saved.cur,muted:saved.muted};}
-else{P=genPuzzle();state={cur:0,muted:false};saveState();}
+/* ---------- запуск: сначала показываем выбор уровня ---------- */
+try{
+  mutedGlobal=localStorage.getItem(MUTKEY)==='1';
+  lastLevelId=localStorage.getItem(LASTKEY)||null;
+}catch(e){}
+if(!(lastLevelId&&loadLevelState(lastLevelId)))lastLevelId=null;
+P=genPuzzle('l2d2'); /* фон-заглушка, пока не выбран уровень */
+state={cur:0,muted:mutedGlobal};
 buildAll();
 drawMute();
 renderAll(true);
-if(state.cur===N){ /* открыли уже пройденный лабиринт — показываем поздравление */ 
-  setTimeout(function(){
-    bstars.textContent='⭐ '+N+' звёздочек собрано! ⭐';
-    banner.classList.remove('hidden');
-  },1000);
-}
+buildLvlButtons();
+showLvlOverlay(false);
 </script>
-<a href="index.html" title="Вернуться к списку уроков" style="position:fixed;right:14px;bottom:14px;z-index:9999;padding:10px 18px;border-radius:999px;background:#7c3aed;color:#fff;font-size:16px;font-weight:bold;font-family:Verdana,Arial,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);">🏠 Все уроки</a>
 </body>
 </html>
