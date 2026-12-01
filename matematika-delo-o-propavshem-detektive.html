@@ -943,7 +943,7 @@ const SECTION_DEFS = [
 ];
 
 const FINALE = {
-  title: "✨ Дверь 13 — Тайная комната!",
+  title: "✨ Тайная комната!",
   text: `Дверь открылась бесшумно. В кресле, укрывшись плащом, сидел… Фёдор Тапочкин!
 Он спал, обняв лупу, а на столе лежала записка: «Кто найдёт меня —
 тот настоящий детектив». «Ты нашёл! — воскликнул он, проснувшись. —
@@ -1110,7 +1110,7 @@ function refreshBar() {
   progressBar.style.width = Math.round(answered / TOTAL_TASKS * 100) + "%";
   stepLabel.textContent = answered + " / " + TOTAL_TASKS;
   const done = doorsDone();
-  lockBox.textContent = "🚪 " + done + " / 12" + (secretUnlocked() ? " ✨13" : "");
+  lockBox.textContent = "🚪 " + done + " / 12";
   starBox.textContent = "⭐ " + totalStars();
 
   const k = zoneIdxOf(view);
@@ -1194,14 +1194,11 @@ function render() {
 
 function renderIntro() {
   const text = `Тревога в бюро! Старший детектив Фёдор Тапочкин не вышел на связь.
-Его кабинет превратился в огромный холл с 12 запертых дверями,
-а в глубине холла мерцает тринадцатая — тайная дверь…`
-;
-  const rules = `Как играть: в холле выбирай ЛЮБУЮ дверь и решай её задания — порядок не важен!
-Решишь все 12 дверей — откроется тайная 13-я. За отдел без ошибок — 🥇 ЗОЛОТОЙ значок,
-с одной ошибкой — 🥈 серебряный, за решённый отдел — 🥉 медный. Значок можно переиграть: пройди отдел заново — числа будут новыми!
+Его кабинет превратился в огромный холл с двенадцатью запертыми дверями.`;
+  const rules = `Правила: за отдел без ошибок — 🥇 ЗОЛОТОЙ значок, с одной ошибкой — 🥈 серебряный, за решённый отдел — 🥉 медный.
+Значок можно переиграть: пройди отдел заново — числа станут новыми.
 Подсказки бесплатные и ведут за руку: «с чего начнём?» → «какой следующий шаг?» → «досчитаем вместе».
-Готовый ответ не показываем — ты сам дощёлкиваешь до верного! И помни: числа каждый раз новые — зубрить бесполезно!`;
+Готовый ответ не показываем — ты сам дощёлкиваешь до верного! Числа каждый раз новые — зубрить бесполезно!`;
   const html = `<div class="card" style="text-align:center;">
     <span class="badge">Математическое бюро расследований • Курс • Дело № 002</span>
     <h1>🕵️ Дело о пропавшем детективе</h1>
@@ -1216,38 +1213,29 @@ function renderIntro() {
 }
 
 function renderHall() {
-  const done = doorsDone();
-  const unlocked = secretUnlocked();
   let tiles = "";
   SECTIONS.forEach(function (sec, i) {
-    const st = doorStats(i);
     const md = medalOf(i);
-    const isDone = doorDone(i);
     const dem = md ? MEDAL[md].em : "🚪";
-    const status = isDone ? `⭐ ${st.star} из ${st.total} • 🔁 можно заново`
-      : st.answered > 0 ? `Решено ${st.answered} из ${st.total} — продолжишь!`
-      : `${st.total} задания`;
     tiles += `<button class="door${md ? " done" : ""}" id="door${i}">` +
-      `<div class="dem">${dem}</div><h3>Дверь ${i + 1}. ${sec.title}</h3>` +
-      `<div class="dst">${status}</div></button>`;
+      `<div class="dem">${dem}</div><h3>«${sec.title}»</h3></button>`;
   });
-  const secret = unlocked
-    ? `<button class="door secret unlocked" id="doorSecret"><div class="dem">✨</div><h3>Дверь 13. Тайная комната</h3><div class="dst">Все 12 дверей открыты — входи!</div></button>`
-    : `<button class="door secret" id="doorSecret"><div class="dem">🔒</div><h3>Дверь 13. ???</h3><div class="dst">Секретная дверь: откроется, когда откроют все 12 дверей</div></button>`;
+  let secret = "";
+  if (secretUnlocked()) {
+    secret = `<button class="door secret unlocked" id="doorSecret"><div class="dem">✨</div><h3>Тайная комната</h3></button>`;
+  }
   const html = `<div class="card">
     <span class="badge">Математическое бюро • Холл</span>
-    <h2>🚪 Холл с двенадцатью дверями</h2>
-    <p>Открыто дверей: <b>${done} из 12</b> • Звёзды: <b>⭐ ${totalStars()}</b> из ${TOTAL_TASKS}.
-    Начни с любой двери — порядок не важен. Решённый отдел можно переиграть: числа станут новыми!</p>
+    <h2>🚪 Холл</h2>
     <div class="doors">${tiles}${secret}</div>
   </div>`;
   stage.innerHTML = html;
   SECTIONS.forEach(function (sec, i) {
     document.getElementById("door" + i).onclick = function () { enterDoor(i); };
   });
-  document.getElementById("doorSecret").onclick = function () {
-    if (secretUnlocked()) goto(SCREENS.length - 1);
-  };
+  if (secretUnlocked()) {
+    document.getElementById("doorSecret").onclick = function () { goto(SCREENS.length - 1); };
+  }
 }
 
 function enterDoor(i) {
@@ -1269,7 +1257,7 @@ function renderSecIntro(scr) {
     : "";
   resetNotice = -1;
   const html = `<div class="card">
-    <span class="badge">Математическое бюро • Дверь ${scr.idx + 1} из 13</span>
+    <span class="badge">Математическое бюро</span>
     <div class="lockline">🚪 🚪 🚪 🚪 🚪 🚪</div>
     <h2>${sec.title}</h2>
     <p style="white-space:pre-line;">${sec.lead}</p>
@@ -1301,7 +1289,7 @@ function renderTask(scr) {
   });
 
   const html = `<div class="card">
-    <span class="tasknum">Дверь ${scr.idx + 1} • ${SECTIONS[scr.idx].title} • задание ${t.no} из ${TOTAL_TASKS}</span>
+    <span class="tasknum">${SECTIONS[scr.idx].title} • задание ${t.no} из ${TOTAL_TASKS}</span>
     ${extrasHTML(SECTIONS[scr.idx])}
     <div class="qtext">${t.q}</div>
     <div class="opts">${opts}</div>
@@ -1388,10 +1376,11 @@ function renderSecDone(scr) {
     ? `<p style="font-size:30px; margin:10px 0;">${MEDAL[md].em} <b>${MEDAL[md].name}</b> за отдел — ⭐ ${st.star} из ${st.total}!</p>`
     : "";
   const allLine = secretUnlocked()
-    ? `<div class="hint" style="display:block; font-size:22px;">🎉 Открыты ВСЕ 12 дверей! В холле зажглась тайная 13-я дверь — она ждёт тебя!</div>`
+    ? `<div class="hint" style="display:block; font-size:22px;">🎉 Открыты все двенадцать дверей! В холле что-то изменилось — иди посмотри!</div>`
     : (md === "bronze" || (!md && st.deep > 0) ? `<p style="font-size:19px; color:#666;">Хочешь значок выше — в холле можно пройти отдел заново, числа будут новыми.</p>` : "");
   const html = `<div class="card" style="text-align:center;">
-    <h1>🔓 Дверь ${idx + 1} открыта!</h1>
+    <h1>🔓 Дверь открыта!</h1>
+    <p style="font-size:26px; margin:4px 0 0;">«${sec.title}»</p>
     ${medalLine}
     <p>Результаты отдела: ⭐ ${st.star} • 👍 ${st.thumb} • 🧭 ${st.deep}</p>
     ${sec.after ? `<div class="card know" style="text-align:left; margin-top:12px;"><p>🕵️ ${sec.after}</p></div>` : ""}
@@ -1428,7 +1417,7 @@ function renderFinale() {
     if (md === "gold") goldN++;
     else if (md === "silver") silverN++;
     else if (md === "bronze") bronzeN++;
-    rows += `<tr><td>Дверь ${i + 1}. ${sec.title}</td><td class="c">${md ? MEDAL[md].em : "—"}</td>` +
+    rows += `<tr><td>${sec.title}</td><td class="c">${md ? MEDAL[md].em : "—"}</td>` +
       `<td class="c">⭐ ${st.star}/${st.total}</td><td class="c">👍 ${st.thumb}</td><td class="c">🧭 ${st.deep}</td></tr>`;
   });
   const stars = totalStars();
