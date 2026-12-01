@@ -37,7 +37,7 @@ main{flex:1;min-height:0;display:flex;gap:12px;padding:10px 12px;overflow:auto}
 #msg{font-size:17px;font-weight:bold;min-height:26px;text-align:center;color:#3b2340}
 #msg.ok{color:#15803d}
 #msg.bad{color:#b91c1c}
-#wrap{position:relative;flex:0 1 auto;max-width:100%;cursor:crosshair;touch-action:none}
+#wrap{position:relative;flex:0 0 auto;max-width:100%;cursor:crosshair;touch-action:none}
 #wrap canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 #wrap canvas:first-of-type{position:relative}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -554,7 +554,8 @@ function fit() {
   const maxH = Math.max(240, innerHeight - (mob ? 400 : 210));
   let w = maxW;
   if (w * H / W > maxH) w = maxH * W / H;
-  wrap.style.width = Math.max(240, Math.floor(w)) + 'px';
+  w = Math.min(maxW, Math.max(240, w)); // высота ниже считается от итоговой ширины, чтобы не искажать пропорции
+  wrap.style.width = Math.floor(w) + 'px';
   wrap.style.height = Math.floor(w * H / W) + 'px';
   wrap.style.setProperty('--u', (w / W).toFixed(4));
 }
