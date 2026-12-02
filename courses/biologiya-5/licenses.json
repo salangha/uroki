@@ -1,5 +1,24 @@
 {
  "v": 1,
  "iterations": 200000,
- "licenses": []
+ "licenses": [
+  {
+   "id": "9ee3387c",
+   "salt": "8899624eb3bbb70cf7452f20a2a10634",
+   "wrap": "ZMTHCZp8MNgE4/Lml2E6ltNOmK2Xx0rW8weCqe043pBFHES3XaqIbmPN10GH9rTk1yxj/D9d+NH0wbkV",
+   "iterations": 200000
+  },
+  {
+   "id": "f8c346e2",
+   "salt": "64be7d00e99d6697b15171c705d356d1",
+   "wrap": "rxNSFCxKZRzY89DmrNKkUpAY3h4iLkpn7KXxIuEv/NxbN48BufQhihx/S4NybZQgCKUpjF/DxJBUUdVn",
+   "iterations": 200000
+  },
+  {
+   "id": "5866afee",
+   "salt": "d75828cf78a11714c842929f9f4166fb",
+   "wrap": "dqPvPFva4P6oLCK6e+iz5ecdbacUNXze7yGC0B0wjETGHnCjDTZmTrFiLL5F0gPPQOqmmm8PW6TLh+ak",
+   "iterations": 200000
+  }
+ ]
 }
