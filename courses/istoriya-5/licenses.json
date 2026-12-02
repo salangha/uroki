@@ -13,6 +13,12 @@
    "salt": "6248381f7487c91f8e1453648cd2d946",
    "wrap": "aTHJk1RtRKatJdY2TWa8159KFcdkl6sn5uHXxMMCKfFlOknM9Wzkff/4ra0pKDj2rJgHclQLvv6HZKfy",
    "iterations": 200000
+  },
+  {
+   "id": "b12e40a2",
+   "salt": "0c44c85751ca3879314b14af458b47ca",
+   "wrap": "oXt/yjrAtIdozQt3+n+nNN4k8qC/z76wtAeTRFgrH2IK5BCpY+0SMHfJl+fkLSV35kaOrAxykKL8aCSg",
+   "iterations": 200000
   }
  ]
 }
