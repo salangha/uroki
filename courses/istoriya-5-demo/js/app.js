@@ -275,6 +275,7 @@ function buildTest(tp, sid){
     }
     if (c.type==="match"){ c._right = shuffle(c.pairs.map(function(_,i){ return i; })); }
     if (c.type==="sentence"){ c._order = shuffle(c.words.map(function(_,i){ return i; })); }
+if (c.type==="syllables"){ if (!c.words){ c.words = c.parts.concat(c.decoys||[]); c.ans = c.parts.join(" "); } c._order = shuffle(c.words.map(function(_,i){ return i; })); }
     if (c.type==="why"){ c._order = shuffle(c.items.map(function(_,i){ return i; })); }
     return c;
   });
@@ -294,6 +295,7 @@ function buildTest(tp, sid){
     if (c.type==="ordering" || c.type==="timeline"){ c._order = shuffle(c.items.map(function(_,i){ return i; })); }
     if (c.type==="match"){ c._right = shuffle(c.pairs.map(function(_,i){ return i; })); }
     if (c.type==="sentence"){ c._order = shuffle(c.words.map(function(_,i){ return i; })); }
+if (c.type==="syllables"){ if (!c.words){ c.words = c.parts.concat(c.decoys||[]); c.ans = c.parts.join(" "); } c._order = shuffle(c.words.map(function(_,i){ return i; })); }
     /* подмешать внутрь списка, а не в конец */
     list.splice(Math.floor(Math.random()*(list.length+1)), 0, c);
   });
@@ -456,7 +458,7 @@ function qHtml(q, idx){
     h += '</div><div class="navrow2"><button class="checkbtn" id="ord-check">✔ Проверить</button>'+
       '<button class="btnhint" id="ord-reset">↺ Заново</button></div><div class="fb" id="qfb"></div>';
   }
-  else if (q.type==="sentence"){
+  else if (q.type==="sentence" || q.type==="syllables"){
     var st = T.qstate;
     var used = {};
     (st.seq||[]).forEach(function(i){ used[i]=true; });
@@ -465,7 +467,7 @@ function qHtml(q, idx){
       h += '<span class="chip" data-un="'+k0(i,st)+'">'+esc(q.words[i])+'</span>';
     });
     function k0(i, stt){ return stt.seq.indexOf(i); }
-    if (!(st.seq||[]).length) h += '<span class="tray-label">Нажимай слова по порядку</span>';
+    if (!(st.seq||[]).length) h += '<span class="tray-label">'+(q.type==="syllables"?"Собери слово из слогов — лишние слоги не нужны":"Нажимай слова по порядку")+'</span>';
     h += '</div><div class="tray">';
     q._order.forEach(function(i){
       if (!used[i]) h += '<span class="chip" data-pick="'+i+'">'+esc(q.words[i])+'</span>';
@@ -588,7 +590,7 @@ function bindQuestion(q, idx){
       })(rights[j]);
     }
   }
-  else if (q.type==="ordering" || q.type==="timeline" || q.type==="sentence"){
+  else if (q.type==="ordering" || q.type==="timeline" || q.type==="sentence" || q.type==="syllables"){
     var picks = document.querySelectorAll('.chip[data-pick]');
     for (var i2=0;i2<picks.length;i2++){
       picks[i2].onclick = (function(btn){
@@ -605,7 +607,7 @@ function bindQuestion(q, idx){
     document.getElementById("ord-check").onclick = function(){
       var seq = st.seq||[];
       var ok;
-      if (q.type==="sentence"){
+      if (q.type==="sentence" || q.type==="syllables"){
         ok = norm(seq.map(function(i){ return q.words[i]; }).join(" "))===norm(q.ans);
       } else {
         ok = seq.length===q.items.length && seq.every(function(v,k){ return v===k; });
@@ -617,7 +619,7 @@ function bindQuestion(q, idx){
         var nb = document.getElementById("qnext");
         if (nb) nb.focus();
       } else {
-        setFb(false, "❌ Порядок не тот — поправь цепочку и проверь снова.");
+        setFb(false, q.type==="syllables" ? "❌ Слово собрано неверно — проверь слоги ещё раз." : "❌ Порядок не тот — поправь цепочку и проверь снова.");
       }
     };
   }

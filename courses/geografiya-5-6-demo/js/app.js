@@ -465,6 +465,7 @@ function renderQuestion() {
   else if (q.type === 'image') html += '<div class="duo clickable" id="imgBox"></div>';
   else if (q.type === 'match') html += '<div class="match-hint">👆 Коснись карточки слева, затем её пары справа. Пары одного цвета.</div><div id="matchBox"></div>';
   else if (q.type === 'sentence') html += '<div class="match-hint">👆 Коснись слов в нужном порядке — они соберутся в предложение.</div><div id="sentenceBox"></div>';
+else if (q.type === 'syllables') html += '<div class="match-hint">👆 Собери слово из слогов по порядку — лишние слоги не нужны!</div><div id="sentenceBox"></div>';
   else if (q.type === 'ordering') html += '<div class="match-hint">' + (q.timeline ? '🕐 От раннего к позднему:' : '👆 Коснись пунктов в правильном порядке:') + '</div><div id="orderingBox" class="' + (q.timeline ? 'timeline' : '') + '"></div>';
   else if (q.type === 'input') html += '<div id="inputBox"></div>';
   else if (q.type === 'why') html += '<div class="map-hint">👆 Коснись карточки, затем корзины.</div><div id="whyTray" class="why-tray"></div><div id="whyBins" class="why-bins"></div><div class="fb-line" id="fbLine"></div>';
@@ -513,6 +514,7 @@ function renderQuestion() {
     });
   } else if (q.type === 'match') renderMatch(q);
   else if (q.type === 'sentence') renderSentence(q);
+else if (q.type === 'syllables') renderSentence(Object.assign({}, q, { words: q.parts }));
   else if (q.type === 'ordering') renderOrdering(q);
   else if (q.type === 'input') renderInput(q);
   else if (q.type === 'why') renderWhy(q);
@@ -637,7 +639,7 @@ function renderMatch(q) {
 /* ---------- тип: СОБЕРИ ПРЕДЛОЖЕНИЕ ---------- */
 function renderSentence(q) {
   const box = document.getElementById('sentenceBox');
-  const pool = shuffle(q.words.map(function (w, i) { return { w: w, id: i }; }));
+  const pool = shuffle(q.words.map(function (w, i) { return { w: w, id: i }; }).concat((q.decoys || []).map(function (w, i) { return { w: w, id: 1000 + i }; })));
   const slots = q.words.map(function () { return null; });
   box.innerHTML =
     '<div class="slots sent" id="sentSlots"></div>' +
