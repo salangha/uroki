@@ -52,14 +52,15 @@ function progLoad() {
 function progSave(p) {
   try { localStorage.setItem('geo56v2-progress', JSON.stringify(p)); } catch (e) {}
 }
+const PASS_PCT = 86; /* минимальный % для зачёта параграфа */
 function markDone(topicId, pct) {
   const p = progLoad();
   p.done = p.done || {}; p.best = p.best || {};
-  const first = !p.done[topicId];
-  p.done[topicId] = true;
+  const wasDone = !!p.done[topicId];
+  if (wasDone || pct >= PASS_PCT) p.done[topicId] = true;
   if (!p.best[topicId] || p.best[topicId] < pct) p.best[topicId] = pct;
   progSave(p);
-  return { first: first };
+  return { first: !wasDone && pct >= PASS_PCT, passed: pct >= PASS_PCT };
 }
 
 /* ---------- режим учителя (пароль) ---------- */
@@ -929,7 +930,7 @@ function showResult() {
     '<div class="result-face">' + face + '</div>' +
     '<div class="result-score">Правильных ответов: ' + state.score + ' из ' + total + ' (' + pct + '%)</div>' +
     '<div class="result-word">' + word + '</div>' +
-    (res.first ? '<div class="result-unlock">🎉 Следующий параграф открыт!</div>' : '') +
+    (res.first ? '<div class="result-unlock">🎉 Следующий параграф открыт!</div>' : (res.passed ? '' : '<div class="result-unlock" style="background:#fff4e0;color:#8a5800">🔒 Для перехода дальше нужно набрать не меньше ' + PASS_PCT + '% — пройди тест ещё раз!</div>')) +
     '</div>';
   const wrong = state.results.filter(function (r) { return !r.ok; });
   if (wrong.length) {

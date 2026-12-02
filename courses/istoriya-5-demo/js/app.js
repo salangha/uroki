@@ -43,15 +43,16 @@ function builtPos(id){
 }
 function starsFor(pct){ return pct>=90?3 : pct>=70?2 : pct>=50?1 : 0; }
 function starsStr(n){ return n===3?"⭐⭐⭐":n===2?"⭐⭐":n===1?"⭐":""; }
+var PASS_PCT = 86; /* минимальный % для зачёта урока */
 function isOpen(id){
   if (P.teacher && !DEMO) return true;
   var i = builtPos(id);
   if (i<0) return false;
   if (i===0) return true;
-  return !!P.done[PLAY[i-1].id];
+  var pd = P.done[PLAY[i-1].id]; return !!(pd && pd.pct >= PASS_PCT);
 }
 function totalStars(){ var s=0; for (var k in P.done) s += P.done[k].stars||0; return s; }
-function doneBuilt(){ var n=0; PLAY.forEach(function(b){ if (P.done[b.id]) n++; }); return n; }
+function doneBuilt(){ var n=0; PLAY.forEach(function(b){ var d = P.done[b.id]; if (d && d.pct >= PASS_PCT) n++; }); return n; }
 function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function shuffle(a){
   for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
@@ -116,7 +117,7 @@ function renderTrail(){
           cls = "node pay"; dot = "💳";
           meta = '<span class="golink">Открыть курс →</span>';
         } else if (s.href || TOPICS[s.id]){
-          if (d){
+          if (d && d.pct >= PASS_PCT){
             cls = "node done"; dot = "✓";
             meta = '<span class="stars">'+starsStr(d.stars)+'</span><span class="pct">'+d.pct+"%</span>";
           } else if (isOpen(s.id)){
@@ -344,6 +345,7 @@ function renderTopic(){
     d.pct = best; d.stars = starsFor(best); d.ts = Date.now();
     P.done[T.sid] = d; saveP();
     var verdict = st===3 ? "🌟 Блестяще — тема твоя!" : st===2 ? "👍 Хорошо! До трёх звёзд — совсем чуть-чуть." : st===1 ? "Начало положено. Пройди тест ещё раз!" : "Пройди тест ещё раз — всё получится!";
+    if (pct < PASS_PCT) verdict += '<br><span class="locklbl">🔒 Для перехода к следующему уроку нужно минимум '+PASS_PCT+'%. Пройди тест ещё раз!</span>';
     h += '<div class="result"><div class="bigstars">'+(st?starsStr(st):"☆☆☆")+'</div>'+
       '<div class="bigpct">'+pct+'%</div>'+
       '<div class="verdict">'+verdict+(d.pct>pct?'<br><span class="bestline">Лучший результат: '+d.pct+'%</span>':"")+'</div>'+
