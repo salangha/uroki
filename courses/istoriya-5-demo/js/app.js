@@ -271,6 +271,7 @@ function buildTest(tp, sid){
       c._order = shuffle(c.opts.map(function(_,i){ return i; }));
     }
     if (c.type==="ordering" || c.type==="timeline"){
+      if (c.items.length && typeof c.items[0]==="string") c.items = c.items.map(function(s){ return {t:s}; });
       c._order = shuffle(c.items.map(function(_,i){ return i; }));
     }
     if (c.type==="match"){ c._right = shuffle(c.pairs.map(function(_,i){ return i; })); }
@@ -292,7 +293,7 @@ if (c.type==="syllables"){ if (!c.words){ c.words = c.parts.concat(c.decoys||[])
       c._order = shuffle(c.opts.map(function(_,i){ return i; }));
     }
     if (c.type==="tf"){ c.opts = [{t:"Верно", ok:!!c.ans},{t:"Неверно", ok:!c.ans}]; c._order = shuffle([0,1]); }
-    if (c.type==="ordering" || c.type==="timeline"){ c._order = shuffle(c.items.map(function(_,i){ return i; })); }
+    if (c.type==="ordering" || c.type==="timeline"){ if (c.items.length && typeof c.items[0]==="string") c.items = c.items.map(function(s){ return {t:s}; }); c._order = shuffle(c.items.map(function(_,i){ return i; })); }
     if (c.type==="match"){ c._right = shuffle(c.pairs.map(function(_,i){ return i; })); }
     if (c.type==="sentence"){ c._order = shuffle(c.words.map(function(_,i){ return i; })); }
 if (c.type==="syllables"){ if (!c.words){ c.words = c.parts.concat(c.decoys||[]); c.ans = c.parts.join(" "); } c._order = shuffle(c.words.map(function(_,i){ return i; })); }
