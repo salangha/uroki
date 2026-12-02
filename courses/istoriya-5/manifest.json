@@ -1,7 +1,7 @@
 {
  "course": "istoriya-5",
  "title": "История Древнего мира · 5 класс",
- "ver": "4cc917eaf436",
+ "ver": "d045f673f696",
  "entry": "start.html",
  "files": [
   {
@@ -13,8 +13,8 @@
   {
    "path": "js/app.js",
    "bin": "js__app.js.bin",
-   "size": 34616,
-   "sha": "84a43cbc5e97097eb5aeeae43a4c270ec6fff3212864384bbcd6127ce32da791"
+   "size": 35811,
+   "sha": "aa6f247e65d146ac8c68927d2ac5d8824ba9dfaad4eab80a0623421e5fec399a"
   },
   {
    "path": "js/data.js",

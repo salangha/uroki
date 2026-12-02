@@ -27,6 +27,7 @@ button:disabled{background:#b79aec;cursor:wait}
 .bar{height:5px;background:#e4e9f5;border-radius:99px;margin-top:10px;overflow:hidden;opacity:0;transition:opacity .2s}
 .bar.on{opacity:1}
 #fill{height:100%;width:0;background:linear-gradient(90deg,#7c3aed,#4f46e5);border-radius:99px;transition:width .2s}
+.switch a{color:#7a8aa0;font-size:12.5px;text-decoration:none;border-bottom:1px dashed #b9c6da}
 .tg{font-size:12.5px;color:#5a6b80;margin-top:18px}
 .shake{animation:shake .4s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -62,6 +63,7 @@ if (114071811) {
   </div>
   <div id="status"></div>
   <div class="bar" id="bar"><div id="fill"></div></div>
+<p class="switch" id="switchWrap" style="display:none;margin:10px 0 0"><a href="#" id="otherCode">🔑 Войти другим кодом</a></p>
   <p class="tg">Вопросы по оплате и доступу: Telegram <b>@madame_Pleisner</b></p>
 </div>
 <noscript><p style="text-align:center">Для открытия курса включите JavaScript.</p></noscript>
@@ -189,6 +191,7 @@ async function boot() {
     const manifest = await fetchJSON("manifest.json");
     const target = resolveTarget(manifest);
     const code = normalizeCode(ls.get("code"));
+  $("#switchWrap").style.display = code ? "" : "none";
     if (!code) {
       if (evOnce("pw-ev-visit")) track("visit");
       showForm(); return;
@@ -228,6 +231,7 @@ async function cacheHasFiles(manifest) {
 }
 
 function showForm(presetErr) {
+  $("#switchWrap").style.display = "none";
   const input = $("#code"), btn = $("#go");
   btn.disabled = false;
   input.addEventListener("input", () => setStatus(""));
@@ -265,6 +269,12 @@ async function submit() {
   }
 }
 
+$("#otherCode").addEventListener("click", function (e) {
+  e.preventDefault();
+  ls.del("code");
+  ls.del("ver");
+  location.reload();
+});
 boot();
 </script>
 
