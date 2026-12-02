@@ -1,5 +1,12 @@
 {
  "v": 1,
  "iterations": 200000,
- "licenses": []
+ "licenses": [
+  {
+   "id": "e3a179a7",
+   "salt": "f870acb50e4577e16ac44a3a5bd583e6",
+   "wrap": "pC0Qynj37iyKYmRUOlM6npiMv2KJaqLlC6ni0TYx+X2XB3CiLDe+k+3tMwtrXLAn+4bygJ1Ov/BbbeUJ",
+   "iterations": 200000
+  }
+ ]
 }
