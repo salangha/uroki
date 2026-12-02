@@ -173,6 +173,20 @@ footer{max-width:1080px;margin:0 auto;padding:14px 18px 30px;color:var(--muted);
 </script>
 <noscript><div><img src="https://mc.yandex.ru/watch/114071811" style="position:absolute; left:-9999px;" alt=""></div></noscript>
 <!-- /Yandex.Metrika counter -->
+<script>
+/* Пассивные цели прохождения: события уходят в Метрику сами, ученик ничего не нажимает */
+function mrkGoal(name, params){
+  try { if (typeof ym === 'function') ym(114071811, 'reachGoal', name, params || null); } catch(e){}
+}
+try {
+  var who = new URLSearchParams(location.search).get('ученик') || new URLSearchParams(location.search).get('who');
+  if (!who) who = localStorage.getItem('cell-lesson-student');
+  if (who){
+    localStorage.setItem('cell-lesson-student', who);
+    ym(114071811, 'params', {ученик: who});
+  }
+} catch(e){}
+</script>
 </head>
 <body>
 
@@ -579,7 +593,12 @@ function saveProgress(){
   renderProgress();
 }
 function markDone(key){
-  if (!progress.done[key]){ progress.done[key] = true; saveProgress(); }
+  if (!progress.done[key]){
+    progress.done[key] = true; saveProgress();
+    mrkGoal('cell-section', {раздел: key});
+    var keys = ['intro','prok','bact','euk','sort','cards','quiz'];
+    if (keys.every(function(k){ return progress.done[k]; })) mrkGoal('cell-complete');
+  }
 }
 function renderProgress(){
   var keys = ['intro','prok','bact','euk','sort','cards','quiz'];
@@ -992,6 +1011,7 @@ document.querySelectorAll('.diagram-card').forEach(function(card){
     markDone('quiz');
     var best = Math.max(progress.quizBest || 0, score);
     progress.quizBest = best; saveProgress();
+    mrkGoal('cell-quiz', {score: score, total: QUIZ.length});
     var verdict;
     if (score === QUIZ.length) verdict = '🏆 Гений клетки! Идеальный результат!';
     else if (score >= QUIZ.length - 3) verdict = '🌟 Отличный результат! Так держать!';
