@@ -2,7 +2,7 @@
    Генерируется автоматически (uroki-tools/pw), вручную не редактировать. */
 "use strict";
 const CACHE = "course-literatura-5";
-const FILES = new Set(["course.html","js/app.js","js/data.js","js/topics-basni.js","js/topics-final.js","js/topics-folklor.js","js/topics-gogol.js","js/topics-lermontov.js","js/topics-mify.js","js/topics-pushkin.js","js/topics-skazki.js","js/topics-turgenev.js","js/topics-vvedenie.js"]);
+const FILES = new Set(["course.html","js/app.js","js/data.js","js/topics-basni.js","js/topics-final.js","js/topics-folklor.js","js/topics-gogol.js","js/topics-lermontov.js","js/topics-mify.js","js/topics-pushkin.js","js/topics-skazki.js","js/topics-turgenev.js","js/topics-vnekl.js","js/topics-vvedenie.js"]);
 const scopePath = new URL(self.registration.scope).pathname;
 let code = null;
 let lastCheck = 0;

@@ -1,32 +1,32 @@
 {
  "course": "literatura-5",
  "title": "Литература. 5 класс",
- "ver": "a6e28aa1a10f",
+ "ver": "6b626d37c007",
  "entry": "index.html",
  "files": [
   {
    "path": "course.html",
    "bin": "course.html.bin",
-   "size": 6564,
-   "sha": "8e9e18918322d656bd4d3c30dc7eba840ce5ae967dbca6b29fb37068eef50bf1"
+   "size": 6611,
+   "sha": "361dbb2378ac93e7a85bfc5d1dd2da1b4da9053a1fb00edf64d44e180de20e3a"
   },
   {
    "path": "js/app.js",
    "bin": "js__app.js.bin",
-   "size": 62780,
-   "sha": "a462cac881af32b022860824772961697584412931461e7e4e4a702a584d8dfc"
+   "size": 62850,
+   "sha": "628a1ff632ac329a36252e04c8fd98aa147df6648340bbb9dea0a0f04f4ec463"
   },
   {
    "path": "js/data.js",
    "bin": "js__data.js.bin",
-   "size": 7098,
-   "sha": "1502214e973af2162088bb373d7756182d5eb9a5518c82e6a3d74f85cbe08466"
+   "size": 8997,
+   "sha": "deb65a63c4a8e27c2b993e4a8a42d275792e73b474404180023613d578a01541"
   },
   {
    "path": "js/topics-basni.js",
    "bin": "js__topics-basni.js.bin",
-   "size": 6105,
-   "sha": "f3ac4bb42e6508017030ab8c00835b960df68aaa1aec5aab90e58bf24bfd2794"
+   "size": 6121,
+   "sha": "7470808ea9196e08d12e5b936f6ee3f227dbbd07f3ed9b8bee28966e7417713b"
   },
   {
    "path": "js/topics-final.js",
@@ -61,8 +61,8 @@
   {
    "path": "js/topics-pushkin.js",
    "bin": "js__topics-pushkin.js.bin",
-   "size": 17927,
-   "sha": "21d0cfe50625db6a979bddade94278098c61d47c7825a28869249f64e481304c"
+   "size": 11835,
+   "sha": "804237b6b55fb03cfc49af22d3a170fc025d594beeb8be5dd1ff22fc2992a0f3"
   },
   {
    "path": "js/topics-skazki.js",
@@ -75,6 +75,12 @@
    "bin": "js__topics-turgenev.js.bin",
    "size": 7778,
    "sha": "1ed6d589b528ad9660639124d7698d95871ccaad02c1555e47a532dca3f03561"
+  },
+  {
+   "path": "js/topics-vnekl.js",
+   "bin": "js__topics-vnekl.js.bin",
+   "size": 97770,
+   "sha": "d85374213c92e57c4f735fc10d9dc32a8f405fa39f33972be8f4035ab59d40f1"
   },
   {
    "path": "js/topics-vvedenie.js",
