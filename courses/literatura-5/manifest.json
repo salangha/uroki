@@ -1,0 +1,86 @@
+{
+ "course": "literatura-5",
+ "title": "Литература. 5 класс",
+ "ver": "51611bcaa666",
+ "entry": "index.html",
+ "files": [
+  {
+   "path": "course.html",
+   "bin": "course.html.bin",
+   "size": 3106,
+   "sha": "4e75c4e0146c7f5942d113e038f6abcf3fefde0b28e8d9e44a42522cd917d629"
+  },
+  {
+   "path": "js/app.js",
+   "bin": "js__app.js.bin",
+   "size": 62780,
+   "sha": "a462cac881af32b022860824772961697584412931461e7e4e4a702a584d8dfc"
+  },
+  {
+   "path": "js/data.js",
+   "bin": "js__data.js.bin",
+   "size": 7098,
+   "sha": "1502214e973af2162088bb373d7756182d5eb9a5518c82e6a3d74f85cbe08466"
+  },
+  {
+   "path": "js/topics-basni.js",
+   "bin": "js__topics-basni.js.bin",
+   "size": 6105,
+   "sha": "f3ac4bb42e6508017030ab8c00835b960df68aaa1aec5aab90e58bf24bfd2794"
+  },
+  {
+   "path": "js/topics-final.js",
+   "bin": "js__topics-final.js.bin",
+   "size": 7026,
+   "sha": "7721b074c32273a34bd7aed46165f6624a5c4524c8461da5cec7a2b2348cf31c"
+  },
+  {
+   "path": "js/topics-folklor.js",
+   "bin": "js__topics-folklor.js.bin",
+   "size": 8984,
+   "sha": "cc4838b9b982bce015ca376e5d543add05e22cef8eb80336ed210c7458d7432a"
+  },
+  {
+   "path": "js/topics-gogol.js",
+   "bin": "js__topics-gogol.js.bin",
+   "size": 14,
+   "sha": "77f5eec38c5ef075e11892244ccf9e249d82937e07401398df98319568775a17"
+  },
+  {
+   "path": "js/topics-lermontov.js",
+   "bin": "js__topics-lermontov.js.bin",
+   "size": 12443,
+   "sha": "45fd29cf9cf853cf92aa82fa6ed95c34c6a6d87fc3b9b6c733298ef4a6dddc7d"
+  },
+  {
+   "path": "js/topics-mify.js",
+   "bin": "js__topics-mify.js.bin",
+   "size": 9173,
+   "sha": "549f2074b6aace6c51b1a113d25cc76961a8d62a5df6c990929c0748c17bfdc4"
+  },
+  {
+   "path": "js/topics-pushkin.js",
+   "bin": "js__topics-pushkin.js.bin",
+   "size": 17927,
+   "sha": "21d0cfe50625db6a979bddade94278098c61d47c7825a28869249f64e481304c"
+  },
+  {
+   "path": "js/topics-skazki.js",
+   "bin": "js__topics-skazki.js.bin",
+   "size": 13024,
+   "sha": "6b3355f796886c63c4c2afd98fdebb278d61474a005647a95390ba91fab83243"
+  },
+  {
+   "path": "js/topics-turgenev.js",
+   "bin": "js__topics-turgenev.js.bin",
+   "size": 7778,
+   "sha": "1ed6d589b528ad9660639124d7698d95871ccaad02c1555e47a532dca3f03561"
+  },
+  {
+   "path": "js/topics-vvedenie.js",
+   "bin": "js__topics-vvedenie.js.bin",
+   "size": 4144,
+   "sha": "1ac01dd9bd58f61a2d07d6176113cf4db76c92565e16a843105e8b5435f4a0ec"
+  }
+ ]
+}
