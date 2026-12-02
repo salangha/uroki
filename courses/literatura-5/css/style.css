@@ -570,3 +570,9 @@ body {
   #planOutCard,#planOutCard *{visibility:visible}
   #planOutCard{position:absolute;top:0;left:0;width:100%;border:none}
 }
+
+/* ============ ЧУВСТВА ============ */
+.feel-list{overflow-y:auto;flex:1}
+.feel-item{padding:9px 10px;border-radius:10px;border-bottom:1px solid #e0d4cc;font-size:14px}
+.feel-item b{color:#8b2635}
+.feel-item div{color:#6b5a50;font-size:13px;margin-top:2px}

@@ -974,10 +974,10 @@ function closeGlossary() {
 function renderGlossary(highlightId) {
   const search = document.getElementById('glossSearch');
   if (highlightId) search.value = '';
-  const q = (search.value || '').trim().toLowerCase();
+  const q = norm(search.value || '').trim();
   const list = document.getElementById('glossList');
-  const items = GLOSSARY.filter(function (g) {
-    return !q || g.term.toLowerCase().includes(q) || g.def.toLowerCase().includes(q);
+  const items = GLOSSARY.slice().sort(function (a, b) { return a.term.localeCompare(b.term, 'ru'); }).filter(function (g) {
+    return !q || norm(g.term).includes(q) || norm(g.def).includes(q);
   });
   list.innerHTML = items.map(function (g) {
     return '<div class="gloss-item' + (g.id === highlightId ? ' gloss-active' : '') + '" id="gl-' + g.id + '">' +
