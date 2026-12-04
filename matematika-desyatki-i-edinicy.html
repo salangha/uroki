@@ -127,6 +127,7 @@ main>section.active{display:flex;flex-direction:column;align-items:center;justif
   <div class="subbtns">
     <button id="rmMode1" class="active">Число → разряды</button>
     <button id="rmMode2">Разряды → число</button>
+    <button id="rmMode3">Разряды → число 🔀 (перемешаны)</button>
   </div>
   <div id="rmNum" class="rmNum"></div>
   <div id="rmParts" class="rmParts"></div>
@@ -230,13 +231,21 @@ function showTab(id){
 /* ---------- 1. разминка ---------- */
 var rmMode='num';
 var REWARDS=['🎉','🥳','🌟','💥','🎈','🏆','🦁','🐸','🐬'];
-function rmNewNum(){
-  el('rmNum').textContent=ri(1,9)*10+ri(1,9);
-  el('rmParts').innerHTML='';
+function makeChip(n,cls,word){
+  var c=document.createElement('div');c.className='chip '+cls;
+  c.innerHTML='<b>'+n+'</b><small>'+word+'</small>';
+  return c;
+}
+function rmPartsReset(){
   el('rmEmoji').textContent='';
   el('rmShow').textContent='Показать 🔍';
   el('rmShow').disabled=false;
   el('rmShow').dataset.state='hidden';
+}
+function rmNewNum(){
+  el('rmNum').textContent=ri(1,9)*10+ri(1,9);
+  el('rmParts').innerHTML='';
+  rmPartsReset();
 }
 function rmShow(){
   if(el('rmShow').dataset.state==='shown'){return;}
@@ -244,12 +253,11 @@ function rmShow(){
     var n=parseInt(el('rmNum').textContent,10);
     var t=Math.floor(n/10),u=n%10;
     el('rmParts').innerHTML='';
-    var c1=document.createElement('div');c1.className='chip cT';c1.innerHTML='<b>'+t+'</b><small>'+(t===1?'десяток':(t<5?'десятка':'десятков'))+'</small>';
-    var c2=document.createElement('div');c2.className='chip cE';c2.innerHTML='<b>'+u+'</b><small>'+(u===1?'единица':(u<5?'единицы':'единиц'))+'</small>';
-    el('rmParts').appendChild(c1);el('rmParts').appendChild(c2);
+    el('rmParts').appendChild(makeChip(t,'cT',tenWord(t)));
+    el('rmParts').appendChild(makeChip(u,'cE',unitWord(u)));
   }else{
     var t2=parseInt(el('rmNum').dataset.t,10),u2=parseInt(el('rmNum').dataset.u,10);
-    el('rmNum').textContent=String(t2*10+u2);
+    el('rmNum').innerHTML='<span class="d">'+t2+'</span><span class="e">'+u2+'</span>';
   }
   el('rmEmoji').textContent=REWARDS[ri(0,REWARDS.length-1)];
   el('rmShow').textContent='Показано ✅';
@@ -257,35 +265,70 @@ function rmShow(){
   el('rmShow').dataset.state='shown';
 }
 el('rmShow').onclick=rmShow;
-el('rmNext').onclick=function(){if(rmMode==='parts'){rmNewParts();}else{rmNewNum();}};
-function rmNewParts(){
-  var t=ri(1,9),u=ri(1,9);
+el('rmNext').onclick=function(){
+  if(rmMode==='parts'){rmNewParts();}
+  else if(rmMode==='partsMixed'){rmNewMixed();}
+  else{rmNewNum();}
+};
+function rmSetChips(t,u,mixed){
   el('rmNum').textContent='';
   el('rmNum').dataset.t=t;el('rmNum').dataset.u=u;
   el('rmParts').innerHTML='';
-  var c1=document.createElement('div');c1.className='chip cT';c1.innerHTML='<b>'+t+'</b><small>'+(t===1?'десяток':(t<5?'десятка':'десятков'))+'</small>';
-  var c2=document.createElement('div');c2.className='chip cE';c2.innerHTML='<b>'+u+'</b><small>'+(u===1?'единица':(u<5?'единицы':'единиц'))+'</small>';
-  el('rmParts').appendChild(c1);el('rmParts').appendChild(c2);
-  el('rmEmoji').textContent='';
-  el('rmShow').textContent='Показать 🔍';
-  el('rmShow').disabled=false;
-  el('rmShow').dataset.state='hidden';
+  var cT=makeChip(t,'cT',tenWord(t)),cE=makeChip(u,'cE',unitWord(u));
+  if(mixed&&Math.random()<0.5){el('rmParts').appendChild(cE);el('rmParts').appendChild(cT);}
+  else{el('rmParts').appendChild(cT);el('rmParts').appendChild(cE);}
+  rmPartsReset();
 }
-el('rmMode1').onclick=function(){rmMode='num';el('rmMode1').className='active';el('rmMode2').className='';rmNewNum();};
-el('rmMode2').onclick=function(){rmMode='parts';el('rmMode2').className='active';el('rmMode1').className='';rmNewParts();};
+function rmNewParts(){rmSetChips(ri(1,9),ri(1,9),false);}
+function rmNewMixed(){rmSetChips(ri(1,9),ri(1,9),true);}
+function rmSetMode(btn,mode){
+  rmMode=mode;
+  el('rmMode1').className='';el('rmMode2').className='';el('rmMode3').className='';
+  btn.className='active';
+}
+el('rmMode1').onclick=function(){rmSetMode(el('rmMode1'),'num');rmNewNum();};
+el('rmMode2').onclick=function(){rmSetMode(el('rmMode2'),'parts');rmNewParts();};
+el('rmMode3').onclick=function(){rmSetMode(el('rmMode3'),'partsMixed');rmNewMixed();};
 rmNewNum();
 
-/* ---------- 3. пауза ---------- */
+/* ---------- 3. пауза (движения из урока чтения по Мисаренко) ---------- */
 var MOVES=[
   {e:'🤸',t:'10 прыжков, как зайчик'},
-  {e:'🍎',t:'Съешь невидимое яблоко'},
-  {e:'🙌',t:'Потяни руки к потолку'},
-  {e:'🕺',t:'Станцуй 10 секунд'},
   {e:'👣',t:'Пройди по комнате на носочках'},
+  {e:'🙌',t:'Потяни руки к потолку'},
+  {e:'🕺',t:'Потанцуй 10 секунд'},
+  {e:'🐸',t:'5 прыжков лягушкой на месте'},
+  {e:'🦋',t:'Помаши руками, как крылышками бабочки'},
+  {e:'🐻',t:'Топай по комнате, как медведь'},
+  {e:'🐦',t:'Полети, как птичка: машите крыльями'},
+  {e:'🌳',t:'Покажи дерево: руки — ветки, тянутся высоко'},
+  {e:'🔄',t:'Покружись один раз'},
+  {e:'🐈',t:'Потянись, как кошка'},
+  {e:'🚶',t:'Пройди по комнате, как солдатик'},
+  {e:'🤖',t:'Покажи робота: резкие движения'},
+  {e:'🦆',t:'Пройдись как утка, вперевалку'},
+  {e:'🐍',t:'Изобрази змейку плавными руками'},
+  {e:'🌊',t:'Покачивай руками, как волны моря'},
+  {e:'✈️',t:'Руки — крылья самолёта, лети по комнате'},
+  {e:'🐴',t:'Скачи, как лошадка'},
+  {e:'🕰️',t:'Покажи часы: руки — стрелочки тикают'},
+  {e:'🍎',t:'Достань невидимое яблоко с высокой ветки'},
+  {e:'🎈',t:'Надуй воздушный шарик и отпусти его'},
+  {e:'🐌',t:'Пройди медленно-медленно, как улитка'},
+  {e:'🚀',t:'Сядь на корточки и взлети, как ракета!'},
+  {e:'💪',t:'Покажи сильные мышцы'},
+  {e:'🌞',t:'Потянись к солнышку одной рукой, потом другой'},
+  {e:'🐧',t:'Пройдись как пингвин, прижав руки к бокам'},
+  {e:'🙆',t:'Наклонись вправо и влево, как маятник'},
+  {e:'👀',t:'Покрути головой: вправо, влево, вверх, вниз'},
+  {e:'🤲',t:'Помой невидимые ручки'},
+  {e:'🏰',t:'Построй невидимый замок: руки над головой — это крыша'},
   {e:'💥',t:'Изобрази взрыв ракеты!'}
 ];
+var pzOrder=shuffle(MOVES.map(function(_,k){return k;})),pzPos=0;
 function showMove(){
-  var m=MOVES[ri(0,MOVES.length-1)];
+  if(pzPos>=pzOrder.length){pzOrder=shuffle(MOVES.map(function(_,k){return k;}));pzPos=0;}
+  var m=MOVES[pzOrder[pzPos++]];
   el('pzEmoji').textContent=m.e;
   el('pzText').textContent=m.t;
 }
