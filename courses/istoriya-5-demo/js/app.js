@@ -416,7 +416,11 @@ function qHtml(q, idx){
     var st = T.qstate;
     h += '<div class="inputrow"><input class="qinput" id="qinput" placeholder="Впиши ответ…" value="'+esc(st.value||"")+'">'+
       '<button class="btnbig" id="qinput-ok">Ответить</button></div>';
-    if (st.hintShown) h += '<div class="hintbox">Первая буква: «'+esc(q.acc[0][0].toUpperCase())+'», букв: '+q.acc[0].length+'</div>';
+    if (st.hintShown){
+      var a0 = q.acc[0];
+      var hw = /^\d+$/.test(a0) ? ["Первая цифра","цифр"] : /\d/.test(a0) ? ["Первый знак","знаков"] : ["Первая буква","букв"];
+      h += '<div class="hintbox">'+hw[0]+': «'+esc(a0[0].toUpperCase())+'», '+hw[1]+': '+a0.length+'</div>';
+    }
     h += '<button class="btnhint" id="qinput-hint">💡 Подсказка</button>';
     h += '<div class="fb" id="qfb"></div>';
   }
