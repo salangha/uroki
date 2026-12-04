@@ -1,5 +1,36 @@
 {
  "v": 1,
  "iterations": 200000,
- "licenses": []
+ "licenses": [
+  {
+   "id": "2cfc8d4c",
+   "salt": "c710f0e61ae14e3ac4b4d1137b7ec4dc",
+   "wrap": "9pK15PsW+xDC/wHO7+hkgo+ox596S4AiTt/feEctgTxylXoCj28/ZBn8v2S6Do9H7SzmpkyLiqUgQbWK",
+   "iterations": 200000
+  },
+  {
+   "id": "a061c87b",
+   "salt": "67a94c53e7c11e439bc9c0950a3f6d43",
+   "wrap": "qs/76zBtdPRI29VXh6MEQw+pXPAKOo3HwGHFvgofWcL6ifagGsYmoJ62jaLq2Mz21GlvhDQPkltWjAW1",
+   "iterations": 200000
+  },
+  {
+   "id": "3d58b242",
+   "salt": "8b15436c9eaaa2c9b1890c237e518c5a",
+   "wrap": "Bj4kzjKe5BXu0KsfXKUbov2ui+td2A5ae1kbU0kKa/Wj1UhuubXUWMB+7CHGhK0QuShcal+OB2pKoePu",
+   "iterations": 200000
+  },
+  {
+   "id": "a8b6ab05",
+   "salt": "827a11de0f27109e0d2fea2d459eb9aa",
+   "wrap": "L8Gznv+d5T/hM9c6tVWMbYIZoKmnxzBJnfEtj9q0aRMeTP2qm/ghFkBExuCZN0G0EcQbRIUW1ROiDR4E",
+   "iterations": 200000
+  },
+  {
+   "id": "677d340f",
+   "salt": "9731c6f0d6abd81021953a5cbfd03ebf",
+   "wrap": "O3vd8NAG3hnyF+OypSc/dN7vQVYZodjOPrHKbdTg43vM6k5oalcUVqAW9mmknprJIR0LKA2GlBElzwJx",
+   "iterations": 200000
+  }
+ ]
 }
