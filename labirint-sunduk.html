@@ -29,7 +29,10 @@
   • 📖 2 задачки от попугая — текстовые задачи в 1 действие; текст короткий,
     предметы и герои — эмодзи (цвета — цветными кружками), читать почти не надо;
     числа в задаче привязаны к выбранному уровню (в «пределах 10» — до 10,
-    в двузначных — до 100);
+    в двузначных — до 100). Позиции книжек перемешиваются каждую игру;
+    задачка генерируется для любого ответа цепочки (даже 1). Текст задачи —
+    очень крупным шрифтом, «Реши задачку» не пишем, вместо «? = ?» — одно
+    окошко «Ответ:»;
   • 🛡️ последняя клетка — «задачка-страж» сундука: составная задача в 2 действия;
   • на уровне умножения/деления задачек нет — там золотые клетки и финальный
     золотой пример.
@@ -161,8 +164,9 @@ svg text{font-family:"Comic Sans MS","Comic Sans","Segoe UI",Verdana,sans-serif;
 @keyframes cardIn{from{transform:scale(.7);opacity:0}}
 #qcard.goldb{border-color:#ffb62e;background:#fffbe9}
 #qcard.boss{border-color:#ff6a3d;background:#fff7ee}
-#story{margin:4px auto;background:#eaf3ff;border:3px solid #8fc2ff;color:#173e70;
-  font-size:25px;font-weight:bold;padding:10px 16px;border-radius:16px;max-width:660px;line-height:1.4}
+#story{margin:6px auto;background:#eaf3ff;border:3px solid #8fc2ff;color:#173e70;
+  font-size:clamp(30px,4.8vw,46px);font-weight:bold;padding:14px 20px;border-radius:18px;
+  max-width:680px;line-height:1.35}
 #qcard.boss #story{background:#fff1e2;border-color:#ff9f6e;color:#8a3a10}
 #qcard.ok{border-color:#2fbf71;background:#f2fff6}
 #qcard.err{border-color:#e5484d;background:#fff1f0}
@@ -183,6 +187,9 @@ svg text{font-family:"Comic Sans MS","Comic Sans","Segoe UI",Verdana,sans-serif;
 #eqAns.empty,.qslot.empty{color:#c2b49a;border-bottom-color:#d8cba8}
 #eqAns.celebrate,.qslot.celebrate{animation:ansPop .6s cubic-bezier(.2,1.8,.4,1)}
 @keyframes ansPop{0%{transform:scale(1)}40%{transform:scale(1.55);color:#ff9f1c}100%{transform:scale(1)}}
+/* строка «Ответ:» в задачках — одно окошко вместо «? = ?» */
+#ansRow{display:flex;align-items:center;justify-content:center;gap:16px;
+  margin:2px 0 4px;font-size:clamp(32px,4.6vw,48px);font-weight:bold;color:#2b2b3b}
 #hint{margin:10px auto 2px;background:#fff3c4;border:3px dashed #e8b93c;color:#7a4f05;
   font-size:25px;font-weight:bold;padding:10px 18px;border-radius:16px;max-width:660px}
 #keypad{display:grid;grid-template-columns:repeat(3,112px);gap:12px;justify-content:center;margin-top:16px}
@@ -245,7 +252,8 @@ svg text{font-family:"Comic Sans MS","Comic Sans","Segoe UI",Verdana,sans-serif;
   #praise{font-size:24px}
   #parrot{font-size:42px}
   #hint{font-size:21px}
-  #story{font-size:20px;padding:8px 12px}
+  #story{font-size:clamp(26px,4vw,36px);padding:10px 14px}
+  #ansRow{font-size:clamp(28px,4vw,36px)}
   #lvlCard{padding:14px 18px 18px}
   #lvlCard h2{font-size:24px}
   .lvlBtn{padding:7px 10px;margin:6px 0}
@@ -276,6 +284,7 @@ svg text{font-family:"Comic Sans MS","Comic Sans","Segoe UI",Verdana,sans-serif;
     <div id="topline"><span id="parrot">🦜</span><span id="praise">Реши пример!</span></div>
     <div id="story" class="hidden"></div>
     <div id="equation"><span id="eqA">0</span> <span id="eqOp">+</span> <span id="eqB">0</span><span id="eqEq2"> = </span><span id="eqAns" class="empty">?</span></div>
+    <div id="ansRow" class="hidden"><span>Ответ:</span> <span id="ansSlot" class="qslot empty">?</span></div>
     <div id="hint" class="hidden"></div>
     <div id="keypad"></div>
   </div>
@@ -734,7 +743,7 @@ function wpB_eat(T,L){ /* a − b − c = T */
 }
 var WP_BOSS=[wpB_two,wpB_gift,wpB_eat];
 function wpMake(T,L,list){
-  if(!(T>=2))return null;
+  if(!(T>=1))return null; /* T=1 — валидный ответ: «было 7, 6 подарили…» */
   var order=[],i;
   for(i=0;i<list.length;i++)order.push(i);
   shuffle(order);
@@ -1096,7 +1105,8 @@ var overlay=document.getElementById('overlay'),qcard=document.getElementById('qc
     hint=document.getElementById('hint'),praise=document.getElementById('praise'),
     qnum=document.getElementById('qnum'),keypad=document.getElementById('keypad'),
     story=document.getElementById('story'),parrot=document.getElementById('parrot'),
-    eqEq2=document.getElementById('eqEq2'),
+    eqEq2=document.getElementById('eqEq2'),equation=document.getElementById('equation'),
+    ansRow=document.getElementById('ansRow'),ansSlot=document.getElementById('ansSlot'),
     banner=document.getElementById('banner'),bstars=document.getElementById('bstars'),
     tip=document.getElementById('tip'),bubble=document.getElementById('bubble');
 var cur=null,buffer='',attempts=0,done=false,modalOpen=false,bubbleT=null;
@@ -1131,6 +1141,8 @@ function openModal(k){
   eqAns.classList.remove('celebrate');
   eqB.classList.remove('hidden');
   eqEq2.classList.remove('hidden');
+  equation.classList.remove('hidden');
+  ansRow.classList.add('hidden');
   qcard.classList.remove('boss','goldb');
   parrot.textContent='🦜';
   if((spec==='wp'||spec==='boss')&&curLevel){
@@ -1142,15 +1154,17 @@ function openModal(k){
     if(cache.p){
       cur.wp=cache.p;cur.target=T;cur.hintText=cache.p.h;
       story.textContent=cache.p.t;story.classList.remove('hidden');
-      eqA.textContent='?';eqOp.textContent='=';eqB.classList.add('hidden');
-      eqEq2.classList.add('hidden');
+      equation.classList.add('hidden');
+      ansRow.classList.remove('hidden');
+      cur.slotEl=ansSlot;
       if(spec==='boss'){
         qcard.classList.add('boss');parrot.textContent='🛡️';
         qnum.textContent='🛡️ Задачка-страж — '+(k+1)+' из '+N;
         praise.textContent='Открой путь к сундуку!';
+        praise.classList.remove('hidden');
       }else{
         qnum.textContent='Задачка '+(k+1)+' из '+N;
-        praise.textContent='Реши задачку!';
+        praise.classList.add('hidden');
       }
       setAns('');
       hint.classList.add('hidden');hint.textContent='';
@@ -1175,6 +1189,7 @@ function openModal(k){
   qnum.textContent='Пример '+(k+1)+' из '+N;
   if(spec==='gold'){qcard.classList.add('goldb');praise.textContent='🌟 Золотой пример!';}
   else praise.textContent='Реши пример!';
+  praise.classList.remove('hidden');
   setAns('');
   if(hidden!=='ans'){eqAns.textContent=v[k+1];eqAns.classList.remove('empty');}
   hint.classList.add('hidden');hint.textContent='';
