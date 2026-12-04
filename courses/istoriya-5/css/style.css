@@ -15,7 +15,7 @@ body{
   font-size:16.5px; line-height:1.45;
 }
 .frieze{height:12px;background:repeating-linear-gradient(90deg,#c8901c 0 26px,#b3542e 26px 52px,#1f4e6b 52px 78px)}
-.wrap{max-width:820px;margin:0 auto;padding:14px 16px 40px}
+.wrap{max-width:820px;margin:0 auto;padding:14px 16px 64px}
 h1{font-size:24px;margin:6px 0 2px}
 .sub{color:var(--ink2);font-size:14px}
 

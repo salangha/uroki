@@ -1,14 +1,14 @@
 {
  "course": "istoriya-5",
  "title": "История Древнего мира · 5 класс",
- "ver": "473890fae4f6",
+ "ver": "1671e7201c50",
  "entry": "start.html",
  "files": [
   {
    "path": "bogi.html",
    "bin": "bogi.html.bin",
    "size": 2855478,
-   "sha": "aa84d657c21c61187c2fdfdd24dbd3cdf127c135cebdfc93c69c10d966bf9f8b"
+   "sha": "bedb36b15e35ce9ed196207561e65795e9e77293a9612f79c848462fda0403f4"
   },
   {
    "path": "js/app.js",
@@ -62,13 +62,13 @@
    "path": "velmozha.html",
    "bin": "velmozha.html.bin",
    "size": 677862,
-   "sha": "828a6eaddff8f83b1c14143a7fd14b5a39778d3b326ef34009ec5fac56229354"
+   "sha": "c3d50bcbd0264b2112d646ced01d898ecedfbd584f14c3a241820934dbe07016"
   },
   {
    "path": "zemledelets.html",
    "bin": "zemledelets.html.bin",
    "size": 2419846,
-   "sha": "20afcaab7339c808087c6ef7e9c652d3eb152ea73d2246c2274a5c099411f5da"
+   "sha": "5a50dd03c68c2e53e98ce387c16e7cf71e7dda5061ee50c2fa17a57bbcf319f0"
   }
  ]
 }

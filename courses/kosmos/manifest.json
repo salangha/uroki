@@ -1,80 +1,80 @@
 {
  "course": "kosmos",
  "title": "Космический курс · Олимпиадная математика, 4 класс",
- "ver": "4f45b05f214d",
+ "ver": "5afe8696a14c",
  "entry": "start.html",
  "files": [
   {
    "path": "m01.html",
    "bin": "m01.html.bin",
    "size": 22951,
-   "sha": "92ad850b3656bb1359b1ca7401ce70dc458855a8dd4901a1c6393ded7b5d315e"
+   "sha": "e1dd03eb8bb8cd6f42d0ca30d3e8115dc3dc0f1250c41f306ee1fb6053300a51"
   },
   {
    "path": "m02.html",
    "bin": "m02.html.bin",
    "size": 25992,
-   "sha": "fba7ad3489bdb9db7222eb486cb59dd046e1e21594770df32d2bcecc6261540c"
+   "sha": "7fee0a96fdce123a40c4e50fb5b707e788f515721c7015d1add6ff3c8cd69896"
   },
   {
    "path": "m03.html",
    "bin": "m03.html.bin",
    "size": 26567,
-   "sha": "546a1258f158687683e022c769e5ea12f283c761ce572c1558e30ebc33d14549"
+   "sha": "564721337a6e9cb5dd743358614108a47096ed292145e66e1f2a3c94441e0a71"
   },
   {
    "path": "m04.html",
    "bin": "m04.html.bin",
    "size": 23920,
-   "sha": "33a12738be627d2ab579a5e3932a29506f8af48d84d07ff158622111c8b119d6"
+   "sha": "cab20b6b7255772685d7f85b308513d2a3dc90cb580c8aaad7cea204268c56cf"
   },
   {
    "path": "m05.html",
    "bin": "m05.html.bin",
    "size": 33533,
-   "sha": "d235f4f9c087edad7ad849ec1b399f567d2a05b5b1fabc0a58daf2a0b6a04613"
+   "sha": "ff66424516adbe5d7964c7153ea078f3df8d2c971a32ba5fe027a338fe12d795"
   },
   {
    "path": "m06.html",
    "bin": "m06.html.bin",
    "size": 25885,
-   "sha": "23de084970a165479858dae27670c3581628deef119ad537f79d8ec2dd140723"
+   "sha": "0754a31ac01ff942d6faba1c5da68f20b519d7aa2c32677c782f1e5aff39c5f3"
   },
   {
    "path": "m07.html",
    "bin": "m07.html.bin",
    "size": 24842,
-   "sha": "4e10690c29e5ba100407415cf5c48f0da6955b04f45b20ad554d2bfd49d63ef3"
+   "sha": "352f8264eca3ddc76d0db5b30035b44e13915780bb3be12dbe96afc472965a1d"
   },
   {
    "path": "m08.html",
    "bin": "m08.html.bin",
    "size": 24665,
-   "sha": "31909b732c89aeb41b62962ae3385f2bbd9bc47f58c56971124639f4a650b753"
+   "sha": "58c10dc0ad80a544e57ae80c1b98bd15d53b3738c97b5cbdf59c0322f0c11be2"
   },
   {
    "path": "m09.html",
    "bin": "m09.html.bin",
    "size": 28075,
-   "sha": "195e874cda9ddf2302a6a477c72fdff64be4672ffb8e6db617abc1640554fe84"
+   "sha": "3f44c493d22be2f0bcc2d1a65e66e590e35845c7ab4e4fb9505b23c315fbd096"
   },
   {
    "path": "m10.html",
    "bin": "m10.html.bin",
    "size": 25189,
-   "sha": "49607010a1f59dfe6765afc4e2f41210b0baa9701921e0935ebdc35a9971225c"
+   "sha": "59b5afde8f85a49d58f9084af161a32571f480d9f043f8b8a96a22721b6982ed"
   },
   {
    "path": "m11.html",
    "bin": "m11.html.bin",
    "size": 35025,
-   "sha": "2f3d3dac9e48496e3c2665c6bc99ba4fef8b5a06e301701093e48cdc6af07e6a"
+   "sha": "0bd5b62ade10e9e25b9976c46a7723512d0cb87729bb2ab5a0f3bb941e5467d8"
   },
   {
    "path": "m12.html",
    "bin": "m12.html.bin",
    "size": 22713,
-   "sha": "feaae51ee8396dadc4eb622c1cef26c703488f9330e4fe222c4ffa0847e43f1d"
+   "sha": "b2156cfd56650dad26a61be9ba30e08bd7ecf00badcb5e87fe6c513fa70ec727"
   },
   {
    "path": "start.html",
