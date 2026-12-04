@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<title>Состав чисел 1–20 · выбор уровня</title>
+<meta property="og:title" content="Состав чисел 1–20 · выбор уровня">
+<meta property="og:description" content="Интерактивный урок от репетитора Ивановой — открывается прямо в браузере, на телефоне или компьютере.">
+<meta property="og:image" content="https://salangha.github.io/uroki/logo.jpg">
+<meta property="og:type" content="website">
+<!--
+Урок «Состав чисел от 1 до 20».
+Перед стартом — экран выбора уровня (до 5 / 8 / 10 / 15 / 20), уровень меняется кнопкой 🎯.
+Вкладки: 1) 🏠 Учим — домик состава числа с точками  2) 🏡 Домики — заселяем окошки
+3) 🐟 Поймай пару  4) 🐿️ Накорми зверят  5) 🏁 Проверка — 10 примеров и финал.
+Уровень и прогресс (домики, пары, кормления) хранятся в localStorage.
+-->
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none}
+button{font-family:inherit}
+html,body{height:100%}
+body{margin:0;font-family:Verdana,"Segoe UI",Arial,sans-serif;background:linear-gradient(180deg,#e0f2fe,#f0fdf4);color:#16222f;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff;border-bottom:3px solid #bae6fd;flex-wrap:wrap}
+#tabs{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+#tabs button{font-size:19px;font-weight:bold;padding:9px 16px;border-radius:12px;border:2px solid #c9d9ec;background:#fff;cursor:pointer;color:#24425f}
+#tabs button.active{background:#7c3aed;border-color:#7c3aed;color:#fff}
+#lvlBtn{font-size:18px;font-weight:bold;padding:9px 14px;border-radius:12px;border:2px solid #99d6ea;background:#ecfeff;cursor:pointer;color:#0c4a6e;white-space:nowrap}
+#stars{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:bold;background:#fff8e1;border:2px solid #f1d27a;border-radius:12px;padding:6px 10px}
+#stars button{font-size:18px;font-weight:bold;border:none;border-radius:8px;padding:6px 12px;cursor:pointer}
+#addStar{background:#f5b301;color:#fff}
+#resetStars{background:#ececec;color:#666}
+main{flex:1;min-height:0}
+main>section{display:none;height:100%;overflow:auto;padding:16px 20px}
+main>section.active{display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:14px;text-align:center}
+.lead{font-size:18px;color:#41546b;margin:0}
+.cnt{font-size:22px;color:#41546b;font-weight:bold}
+.streak{font-size:26px;font-weight:bold;color:#7c3aed;min-height:32px}
+.bigbtn{font-size:24px;padding:14px 30px;border-radius:14px;border:none;background:#7c3aed;color:#fff;font-weight:bold;cursor:pointer}
+.bigbtn:disabled{background:#c6b8e8;cursor:default}
+.ghostbtn{font-size:20px;padding:12px 20px;border-radius:12px;border:2px solid #c9d9ec;background:#fff;cursor:pointer;color:#24425f}
+.btnrow{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.q{font-size:clamp(24px,3.2vw,40px);font-weight:bold;min-height:1.4em}
+.q .r{color:#ef4444}.q .b{color:#3b82f6}
+.choices{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;min-height:76px}
+.choice{font-size:clamp(30px,4.2vw,54px);font-weight:bold;padding:12px 26px;border-radius:16px;border:3px solid #9db7dd;background:#fff;cursor:pointer}
+.choice:hover{border-color:#7c3aed}
+.choice.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.msg{font-size:28px;font-weight:bold;color:#15803d;min-height:38px}
+.msg.err{color:#dc2626}
+/* ---------- 1. учим: домик ---------- */
+.hhchips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:960px}
+.hhchip{font-size:20px;font-weight:bold;width:52px;height:52px;border-radius:14px;border:3px solid #cbd5e1;background:#fff;cursor:pointer;color:#334155;transition:all .15s}
+.hhchip:hover{border-color:#7c3aed}
+.hhchip.on{background:#7c3aed;border-color:#7c3aed;color:#fff;transform:scale(1.12);box-shadow:0 4px 10px rgba(124,58,237,.35)}
+.hhwrap{background:#fff;border:3px solid #e2e8f0;border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.06);max-width:560px;width:100%;overflow:hidden}
+.hhroof{height:78px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.hhroofnum{color:#fff;font-size:clamp(28px,4vw,40px);font-weight:bold;text-shadow:0 2px 5px rgba(0,0,0,.3)}
+.hhfloors{display:flex;flex-direction:column;gap:8px;padding:14px 16px 10px}
+.hhfloor{display:flex;gap:10px;justify-content:center;align-items:center}
+.hhwin{width:96px;min-height:84px;border-radius:12px;border:3px solid #cbd5e1;background:#f1f5f9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:all .3s}
+.hhwin .wv{font-size:32px;font-weight:bold;color:#94a3b8;line-height:1}
+.hhwin.lit{background:linear-gradient(180deg,#fef9c3,#fde68a);border-color:#f59e0b;box-shadow:inset 0 0 12px rgba(245,158,11,.35);animation:litpop .35s}
+.hhwin.lit .wv{color:#1c2a3a}
+@keyframes litpop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.hhplus{font-size:30px;font-weight:bold;color:#64748b}
+.ddots{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:84px}
+.ddot{width:9px;height:9px;border-radius:50%}
+.dW{background:#f59e0b}
+.dC{background:#3b82f6}
+.hhground{height:34px;background:#a7f3d0;display:flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:7px}
+.hhwrap.tall .hhwin{width:72px;min-height:56px}
+.hhwrap.tall .hhwin .wv{font-size:24px}
+.hhwrap.tall .ddots{display:none}
+.hhwrap.tall .hhplus{font-size:22px}
+.hhwrap.tall .hhfloors{gap:5px;padding:10px 12px 8px}
+.hhwrap.tall .hhroof{height:60px}
+.hhreward{font-size:clamp(44px,7vw,70px);min-height:1.2em}
+/* ---------- 2. стройка ---------- */
+.deco{font-size:clamp(22px,3vw,30px);letter-spacing:10px}
+/* ---------- 3. рыбки ---------- */
+.ftask{font-size:clamp(22px,3vw,30px);font-weight:bold;color:#0c4a6e}
+.tnum{display:inline-block;background:#ccfbf1;border:3px solid #0d9488;border-radius:16px;padding:2px 20px;color:#0f766e;font-size:clamp(30px,4.5vw,44px);margin:0 6px}
+#fPond{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;max-width:720px;background:linear-gradient(180deg,#e0f2fe,#bae6fd);border:3px solid #7dd3fc;border-radius:20px;padding:14px}
+@media(max-width:640px){#fPond{grid-template-columns:repeat(3,1fr)}}
+.fcard{background:#fff;border:3px solid #7dd3fc;border-radius:16px;padding:8px 4px;cursor:pointer;transition:border-color .15s,background .15s;animation:bob 3.2s ease-in-out infinite}
+.fcard:nth-child(2n){animation-delay:-1.6s}
+.fcard .fe{font-size:clamp(30px,4.6vw,42px);line-height:1.2}
+.fcard .fn{font-size:clamp(24px,3.6vw,34px);font-weight:bold;color:#0c4a6e}
+.fcard.sel{border-color:#0d9488;background:#ccfbf1}
+.fcard.bad{animation:shake .4s}
+.fcard.gone{animation:swim .7s forwards;pointer-events:none}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes swim{to{transform:translateY(-50px) scale(.5);opacity:0}}
+/* ---------- 4. кормим ---------- */
+.nrow{display:flex;align-items:center;justify-content:center;gap:10px}
+#nAnimal{font-size:clamp(64px,11vw,120px);line-height:1}
+#nReward{font-size:clamp(40px,7vw,70px);min-width:1.2em;text-align:left}
+.say{background:#fff;border:3px solid #f59e0b;border-radius:18px;padding:10px 22px;font-size:clamp(22px,3vw,30px);font-weight:bold;color:#92400e}
+.nplate{background:#fff;border:3px dashed #94a3b8;border-radius:20px;padding:12px 18px;width:100%;max-width:640px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:56px}
+.nplate .tr{font-size:26px;line-height:1.2}
+/* ---------- 5. проверка ---------- */
+#qEx{font-size:clamp(46px,9vw,110px);font-weight:bold;line-height:1.1;min-height:1.2em}
+#qEx .pA{color:#0d9488}
+#qEx .pQ{color:#f59e0b}
+/* ---------- финал ---------- */
+#finale{position:fixed;inset:0;background:rgba(22,34,47,.82);display:none;align-items:center;justify-content:center;z-index:55;padding:20px}
+#finale.show{display:flex}
+.finCard{background:#fff;border-radius:28px;padding:34px 40px;text-align:center;max-width:520px;animation:fpop .5s}
+.finCard .e{font-size:64px}
+.finCard .t{font-size:24px;color:#16222f;margin:12px 0 6px;font-weight:bold}
+.finCard .d{font-size:18px;color:#5a6b80;margin-bottom:16px}
+.finCard .btnrow{margin-top:6px}
+@keyframes fpop{0%{transform:scale(.4)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+/* ---------- выбор уровня ---------- */
+#lvlOverlay{position:fixed;inset:0;background:rgba(15,35,60,.82);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+#lvlOverlay.show{display:flex}
+.lvlCard{background:#fff;border-radius:26px;padding:26px 22px;max-width:600px;width:100%;text-align:center;position:relative;animation:fpop .45s}
+.lvlTitle{font-size:clamp(22px,3.4vw,28px);font-weight:bold;color:#16222f;padding:0 38px}
+.lvlSub{font-size:16px;color:#5a6b80;margin:8px 6px 18px}
+.lvlBtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.lvlb{border:none;border-radius:18px;padding:13px 8px;color:#fff;font-weight:bold;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 5px 0 rgba(0,0,0,.2);transition:transform .12s}
+.lvlb:hover{transform:translateY(-3px)}
+.lvlb .li{font-size:30px;line-height:1.2}
+.lvlb .lt{font-size:22px}
+.lvlb .lh{font-size:14px;opacity:.92;font-weight:600}
+#lvlClose{position:absolute;top:10px;right:12px;font-size:20px;border:none;background:#eef2f7;border-radius:10px;width:36px;height:36px;cursor:pointer;color:#64748b}
+#lvlContinue{margin-top:16px}
+</style>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+   m[i].l=1*new Date();
+   for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+   k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+   (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+   ym(114071811, "init", {
+        clickmap:true,
+        trackLinks:true,
+        accurateTrackBounce:true,
+        webvisor:false
+   });
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114071811" style="position:absolute; left:-9999px;" alt=""></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</head>
+<body>
+<header>
+  <div id="tabs">
+    <button data-tab="t1" class="active">1 🏠 Учим</button>
+    <button data-tab="t2">2 🏡 Домики</button>
+    <button data-tab="t3">3 🐟 Поймай пару</button>
+    <button data-tab="t4">4 🐿️ Накорми зверят</button>
+    <button data-tab="t5">5 🏁 Проверка</button>
+  </div>
+  <button id="lvlBtn" title="Выбрать уровень">🎯 Уровень</button>
+  <div id="stars">⭐ <span id="starCount">0</span><button id="addStar">+1</button><button id="resetStars" title="Сбросить">⟲</button></div>
+</header>
+<main>
+
+<!-- ================= 1. УЧИМ: ДОМИК СОСТАВА ЧИСЛА ================= -->
+<section id="t1" class="active">
+  <p class="lead">Выбери число — открывай этажи домика и смотри, из каких пар оно состоит</p>
+  <div class="hhchips" id="hhChips"></div>
+  <div id="hhHouse"></div>
+  <div class="cnt" id="hhCnt"></div>
+  <div class="hhreward" id="hhReward"></div>
+  <div class="btnrow">
+    <button id="hhShow" class="ghostbtn">Показать всё 🔍</button>
+    <button id="hhHide" class="ghostbtn">Скрыть ⟲</button>
+  </div>
+</section>
+
+<!-- ================= 2. ДОМИКИ: ЗАСЕЛЯЕМ ОКОШКИ ================= -->
+<section id="t2">
+  <div class="deco">☀️ 🌳 🏡 🌳 ☁️</div>
+  <p class="lead">В окошке не хватает числа — выбери, какое подходит, и окошки загорятся!</p>
+  <div id="hgHouse"></div>
+  <div id="hgQ" class="q"></div>
+  <div id="hgChoices" class="choices"></div>
+  <div id="hgMsg" class="msg"></div>
+  <div class="streak" id="hgCnt"></div>
+  <div class="btnrow">
+    <button id="hgNext" class="bigbtn">Другой домик 🎲</button>
+  </div>
+</section>
+
+<!-- ================= 3. ПОЙМАЙ ПАРУ ================= -->
+<section id="t3">
+  <div class="ftask">Ищем пары для числа <span class="tnum" id="fTarget">7</span></div>
+  <div id="fPond"></div>
+  <div id="fMsg" class="msg"></div>
+  <div class="streak" id="fCnt"></div>
+</section>
+
+<!-- ================= 4. НАКОРМИ ЗВЕРЯТ ================= -->
+<section id="t4">
+  <div class="nrow"><span id="nAnimal">🐿️</span><span id="nReward"></span></div>
+  <div class="say" id="nWant"></div>
+  <div class="nplate" id="nPlate"></div>
+  <div id="nQ" class="q"></div>
+  <div id="nChoices" class="choices"></div>
+  <div id="nMsg" class="msg"></div>
+  <div class="streak" id="nCnt"></div>
+  <div class="btnrow">
+    <button id="nNext" class="bigbtn">Ещё зверёнок 🔄</button>
+  </div>
+</section>
+
+<!-- ================= 5. ПРОВЕРКА ================= -->
+<section id="t5">
+  <p class="lead">Без подсказок: вспоминаем пары наизусть!</p>
+  <div id="qEx"></div>
+  <div id="qChoices" class="choices"></div>
+  <div id="qMsg" class="msg"></div>
+  <div class="cnt" id="qCnt"></div>
+</section>
+
+</main>
+
+<div id="finale">
+  <div class="finCard">
+    <div class="e">🎉🏠⭐</div>
+    <div class="t" id="finTitle">Состав чисел — покорён!</div>
+    <div class="d">Все пары запомнились. Можно выбрать уровень посложнее!</div>
+    <div class="btnrow">
+      <button class="bigbtn" id="finAgain">Играть ещё 🔄</button>
+      <button class="ghostbtn" id="finLevel">🎯 Другой уровень</button>
+    </div>
+  </div>
+</div>
+
+<div id="lvlOverlay">
+  <div class="lvlCard">
+    <div class="lvlTitle">🎯 До какого числа учим состав?</div>
+    <div class="lvlSub">Выбери уровень — и вперёд! Поменять можно в любой момент кнопкой 🎯</div>
+    <div class="lvlBtns" id="lvlBtns"></div>
+    <button id="lvlContinue" class="bigbtn" style="display:none">▶ Продолжить</button>
+    <button id="lvlClose" title="Закрыть" style="display:none">✕</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function el(id){return document.getElementById(id);}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pickOther(correct,cands,cnt,lo,hi){
+  var set=[correct],cs=shuffle(cands);
+  for(var i=0;i<cs.length&&set.length<cnt;i++){if(cs[i]>=lo&&cs[i]<=hi&&set.indexOf(cs[i])<0)set.push(cs[i]);}
+  return shuffle(set);
+}
+function renderChoices(container,correct,cands,lo,hi,onOk){
+  container.innerHTML='';
+  pickOther(correct,cands,4,lo,hi).forEach(function(v){
+    var b=document.createElement('button');
+    b.className='choice';b.textContent=v;
+    b.onclick=function(){
+      if(v===correct){onOk();}
+      else{ding(220,.12);b.className='choice shake';setTimeout(function(){if(b.parentNode){b.className='choice';}},450);}
+    };
+    container.appendChild(b);
+  });
+}
+
+/* ---------- звёзды ---------- */
+var stars=0;
+try{stars=parseInt(localStorage.getItem('sostavStars')||'0',10)||0;}catch(e){}
+function drawStars(){el('starCount').textContent=stars;}
+function saveStars(){try{localStorage.setItem('sostavStars',String(stars));}catch(e){}drawStars();}
+function addStar(){stars++;saveStars();}
+el('addStar').onclick=function(){addStar();};
+el('resetStars').onclick=function(){stars=0;saveStars();};
+drawStars();
+
+/* ---------- вкладки ---------- */
+var tabBtns=document.querySelectorAll('#tabs button');
+for(var tb=0;tb<tabBtns.length;tb++){
+  (function(b){b.onclick=function(){showTab(b.getAttribute('data-tab'));};})(tabBtns[tb]);
+}
+function showTab(id){
+  for(var k=0;k<tabBtns.length;k++){
+    tabBtns[k].className=(tabBtns[k].getAttribute('data-tab')===id)?'active':'';
+  }
+  var secs=document.querySelectorAll('main>section');
+  for(var m=0;m<secs.length;m++){
+    secs[m].className=(secs[m].id===id)?'active':'';
+  }
+  if(document.activeElement&&document.activeElement.blur){document.activeElement.blur();}
+}
+
+/* ---------- уровни ---------- */
+var LEVELS=[
+  {max:5, icon:'🌱', title:'До 5',  hint:'4 = 2 + 2',  g1:'#4ade80',g2:'#16a34a'},
+  {max:8, icon:'🌼', title:'До 8',  hint:'6 = 2 + 4',  g1:'#fbbf24',g2:'#d97706'},
+  {max:10,icon:'🌿', title:'До 10', hint:'7 = 3 + 4',  g1:'#22d3ee',g2:'#0891b2'},
+  {max:15,icon:'🌳', title:'До 15', hint:'12 = 5 + 7', g1:'#60a5fa',g2:'#2563eb'},
+  {max:20,icon:'🚀', title:'До 20', hint:'14 = 6 + 8', g1:'#a78bfa',g2:'#7c3aed'}
+];
+var MAX=10,curLevel=null;
+try{
+  var savedMax=parseInt(localStorage.getItem('sostavLevel')||'0',10)||0;
+  if(savedMax)MAX=savedMax;
+}catch(e){}
+for(var li=0;li<LEVELS.length;li++){if(LEVELS[li].max===MAX)curLevel=LEVELS[li];}
+if(!curLevel){curLevel=LEVELS[2];MAX=10;}
+function setLevel(m){
+  MAX=m;curLevel=null;
+  for(var k=0;k<LEVELS.length;k++){if(LEVELS[k].max===m)curLevel=LEVELS[k];}
+  try{localStorage.setItem('sostavLevel',String(m));}catch(e){}
+  el('lvlBtn').textContent='🎯 До '+MAX;
+  hideOverlay();
+  initAll();
+}
+function buildLvlButtons(){
+  var box=el('lvlBtns');box.innerHTML='';
+  LEVELS.forEach(function(L){
+    var b=document.createElement('button');
+    b.className='lvlb';
+    b.style.background='linear-gradient(135deg,'+L.g1+','+L.g2+')';
+    b.innerHTML='<span class="li">'+L.icon+'</span><span class="lt">'+L.title+'</span><span class="lh">'+L.hint+'</span>';
+    b.onclick=function(){setLevel(L.max);};
+    box.appendChild(b);
+  });
+}
+function showOverlay(){
+  var cont=el('lvlContinue');
+  if(curLevel){cont.style.display='';cont.textContent='▶ Продолжить: до '+MAX;}
+  else{cont.style.display='none';}
+  el('lvlClose').style.display=curLevel?'':'none';
+  el('lvlOverlay').classList.add('show');
+}
+function hideOverlay(){el('lvlOverlay').classList.remove('show');}
+el('lvlBtn').onclick=showOverlay;
+el('lvlClose').onclick=hideOverlay;
+el('lvlContinue').onclick=hideOverlay;
+el('finLevel').onclick=function(){el('finale').classList.remove('show');showOverlay();};
+
+/* ---------- конфетти и звук ---------- */
+function confetti(n){
+  for(var i=0;i<(n||70);i++){
+    var d=document.createElement('div');
+    d.textContent=['🎉','⭐','✨','💖','🌟','🎈'][i%6];
+    d.style.cssText='position:fixed;top:-40px;left:'+(Math.random()*100)+'vw;font-size:'+(16+Math.random()*22)+'px;z-index:99;pointer-events:none;transition:transform 2.8s ease-in,opacity 2.8s;';
+    document.body.appendChild(d);
+    (function(dd){requestAnimationFrame(function(){requestAnimationFrame(function(){
+      dd.style.transform='translateY('+(window.innerHeight+80)+'px) rotate('+(Math.random()*720-360)+'deg)';dd.style.opacity='0';});});})(d);
+    setTimeout(function(){d.remove();},3300);
+  }
+}
+function ding(f,dur){try{var c=new (window.AudioContext||window.webkitAudioContext)();
+  var o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);
+  o.frequency.value=f;g.gain.setValueAtTime(.18,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,c.currentTime+(dur||.2));
+  o.start();o.stop(c.currentTime+(dur||.2));}catch(e){}}
+
+/* ---------- домик: общая отрисовка ---------- */
+var HOUSECOL=['#ef4444','#f97316','#10b981','#06b6d4','#3b82f6','#8b5cf6','#ec4899'];
+var REWARDS=['🎉','🥳','🌟','🎈','🏆','🦄','🐱','🐶','🐬'];
+function floorsOf(n){var r=[];for(var a=1;a*2<=n;a++)r.push(a);return r;}
+function dots(n,cool){var s='';for(var k=0;k<n;k++)s+='<span class="ddot '+(cool?'dC':'dW')+'"></span>';return s;}
+function winHtml(v,lit,cool){
+  if(lit){return '<div class="hhwin lit"><span class="wv">'+v+'</span><span class="ddots">'+dots(v,cool)+'</span></div>';}
+  return '<div class="hhwin"><span class="wv">?</span></div>';
+}
+function houseHtml(n,mode,openedArr){
+  var fl=floorsOf(n);
+  var col=HOUSECOL[n%HOUSECOL.length];
+  var tall=fl.length>6?' tall':'';
+  var h='<div class="hhwrap'+tall+'"><div class="hhroof" style="background:'+col+'"><div class="hhroofnum">🏠 '+n+'</div></div><div class="hhfloors">';
+  for(var i=0;i<fl.length;i++){
+    var a=fl[i],o=openedArr[i];
+    var litL=(mode==='game')?true:!!o;
+    var litR=!!o;
+    h+='<div class="hhfloor">'
+      +winHtml(a,litL,false)
+      +'<span class="hhplus">+</span>'
+      +winHtml(n-a,litR,true)
+      +'</div>';
+  }
+  h+='</div><div class="hhground">🌸🌿🌷🌿🌸</div></div>';
+  return h;
+}
+
+/* ---------- 1. учим ---------- */
+var learnN=10,opened=[];
+function buildHouseChips(){
+  var box=el('hhChips');box.innerHTML='';
+  for(var n=2;n<=MAX;n++){
+    (function(num){
+      var b=document.createElement('button');
+      b.className='hhchip';b.setAttribute('data-n',num);b.textContent=num;
+      b.onclick=function(){learnN=parseInt(this.getAttribute('data-n'),10);renderLearn();};
+      box.appendChild(b);
+    })(n);
+  }
+}
+function renderLearn(){
+  learnN=Math.min(learnN,MAX);if(learnN<2)learnN=2;
+  var chips=el('hhChips').children;
+  for(var i=0;i<chips.length;i++){
+    chips[i].className=(parseInt(chips[i].getAttribute('data-n'),10)===learnN)?'hhchip on':'hhchip';
+  }
+  var fl=floorsOf(learnN);
+  opened=[];
+  for(var k=0;k<fl.length;k++)opened.push(false);
+  el('hhReward').textContent='';
+  el('hhHouse').innerHTML=houseHtml(learnN,'learn',opened);
+  updLearnCnt(false);
+}
+function updLearnCnt(celebrate){
+  var done=0;
+  for(var k=0;k<opened.length;k++)if(opened[k])done++;
+  el('hhCnt').textContent='Открыто этажей: '+done+' из '+opened.length;
+  if(celebrate&&done===opened.length&&opened.length>0&&!el('hhReward').textContent){
+    el('hhReward').textContent=REWARDS[ri(0,REWARDS.length-1)];
+    addStar();ding(1000,.2);confetti(45);
+  }
+}
+el('hhHouse').addEventListener('click',function(e){
+  var t=e.target;
+  while(t&&t!==this&&!t.classList.contains('hhfloor'))t=t.parentNode;
+  if(!t||t===this)return;
+  var kids=this.querySelectorAll('.hhfloor');
+  var i=-1;
+  for(var k=0;k<kids.length;k++){if(kids[k]===t)i=k;}
+  if(i<0||opened[i])return;
+  opened[i]=true;
+  ding(700,.1);
+  el('hhHouse').innerHTML=houseHtml(learnN,'learn',opened);
+  updLearnCnt(true);
+});
+el('hhShow').onclick=function(){
+  for(var k=0;k<opened.length;k++)opened[k]=true;
+  el('hhHouse').innerHTML=houseHtml(learnN,'learn',opened);
+  updLearnCnt(true);
+};
+el('hhHide').onclick=function(){
+  for(var k=0;k<opened.length;k++)opened[k]=false;
+  el('hhReward').textContent='';
+  el('hhHouse').innerHTML=houseHtml(learnN,'learn',opened);
+  updLearnCnt(false);
+};
+
+/* ---------- 2. домики: заселяем окошки ---------- */
+var gN=10,gOpened=[],gDone=false,gPrev=0,houses=0;
+try{houses=parseInt(localStorage.getItem('sostavHouses')||'0',10)||0;}catch(e){}
+function updHouses(){
+  el('hgCnt').textContent='Построено домиков: '+houses;
+  try{localStorage.setItem('sostavHouses',String(houses));}catch(e){}
+}
+function newGameHouse(){
+  var n;
+  do{n=ri(2,MAX);}while(n===gPrev&&MAX>2);
+  gN=n;gPrev=n;gDone=false;
+  var fl=floorsOf(gN);
+  gOpened=[];
+  for(var k=0;k<fl.length;k++)gOpened.push(false);
+  el('hgMsg').textContent='';el('hgMsg').className='msg';
+  renderGame();
+}
+function renderGame(){
+  el('hgHouse').innerHTML=houseHtml(gN,'game',gOpened);
+  var q=el('hgQ'),ch=el('hgChoices');
+  if(gDone){
+    q.innerHTML='<span style="color:#16a34a">🏠 Домик числа '+gN+' готов!</span>';
+    ch.innerHTML='';
+    return;
+  }
+  var idx=-1;
+  for(var k=0;k<gOpened.length;k++){if(!gOpened[k]){idx=k;break;}}
+  var a=floorsOf(gN)[idx],ans=gN-a;
+  q.innerHTML='Засели окошко: <span class="r">'+a+' + ?</span> = <span class="b">'+gN+'</span>';
+  el('hgMsg').textContent='';
+  renderChoices(ch,ans,[ans+1,ans-1,ans+2,ans-2,a,gN],1,gN-1,function(){
+    gOpened[idx]=true;
+    ding(900,.15);addStar();
+    var alldone=true;
+    for(var k2=0;k2<gOpened.length;k2++)if(!gOpened[k2])alldone=false;
+    if(alldone){
+      gDone=true;houses++;updHouses();confetti(40);
+      el('hgMsg').textContent='🏠 Домик готов! Молодец!';
+      el('hgMsg').className='msg ok';
+    }
+    renderGame();
+  });
+}
+el('hgNext').onclick=newGameHouse;
+
+/* ---------- 3. поймай пару ---------- */
+var FISH=['🐟','🐠','🐡','🐬','🦈'];
+var fT=7,fSel=-1,fDeck=[],fLeft=0,fPairs=0;
+try{fPairs=parseInt(localStorage.getItem('sostavPairs')||'0',10)||0;}catch(e){}
+function updFPairs(){
+  el('fCnt').textContent='Поймано пар: '+fPairs;
+  try{localStorage.setItem('sostavPairs',String(fPairs));}catch(e){}
+}
+function makeDeck(t){
+  var pairs=[];
+  for(var a=1;a*2<=t;a++)pairs.push([a,t-a]);
+  pairs=shuffle(pairs);
+  var use=pairs.slice(0,6);
+  var deck=[];
+  for(var i=0;i<use.length;i++){
+    deck.push({n:use[i][0],pair:true});
+    deck.push({n:use[i][1],pair:true});
+  }
+  var want=12-deck.length;
+  if(want>6)want=6;if(want<0)want=0;
+  var onBoard={};
+  for(var d=0;d<deck.length;d++)onBoard[deck[d].n]=true;
+  var fillers=[],cands=[];
+  for(var v=1;v<=MAX;v++)if(!onBoard[v])cands.push(v);
+  cands=shuffle(cands);
+  for(var c=0;c<cands.length&&fillers.length<want;c++){
+    var f=cands[c],ok=true;
+    if(t-f>=1&&t-f<=MAX&&(onBoard[t-f]||fillers.indexOf(t-f)>=0))ok=false;
+    var copies=0;
+    for(var q2=0;q2<fillers.length;q2++)if(fillers[q2]===f)copies++;
+    if(copies>=2)ok=false;
+    if(ok)fillers.push(f);
+  }
+  for(var w=0;w<fillers.length;w++)deck.push({n:fillers[w],pair:false});
+  deck=shuffle(deck);
+  for(var z=0;z<deck.length;z++)deck[z].e=FISH[ri(0,FISH.length-1)];
+  return deck;
+}
+function drawFish(){
+  var pond=el('fPond');pond.innerHTML='';
+  fDeck.forEach(function(c,i){
+    if(c.gone)return;
+    var d=document.createElement('div');
+    d.className='fcard'+(fSel===i?' sel':'')+(c.bad?' bad':'');
+    d.innerHTML='<div class="fe">'+c.e+'</div><div class="fn">'+c.n+'</div>';
+    d.onclick=function(){fishClick(i);};
+    pond.appendChild(d);
+  });
+}
+function newFishRound(){
+  fT=ri(4,MAX);
+  fSel=-1;fDeck=makeDeck(fT);
+  fLeft=0;
+  for(var k=0;k<fDeck.length;k++)if(fDeck[k].pair)fLeft++;
+  el('fTarget').textContent=fT;
+  el('fMsg').textContent='';el('fMsg').className='msg';
+  drawFish();
+}
+function fishClick(i){
+  if(fDeck[i].gone)return;
+  if(fSel===-1){fSel=i;ding(500,.08);drawFish();return;}
+  if(fSel===i){fSel=-1;drawFish();return;}
+  var i1=fSel;fSel=-1;
+  var a=fDeck[i1].n,b=fDeck[i].n;
+  if(a+b===fT){
+    fDeck[i1].gone=true;fDeck[i].gone=true;fLeft-=2;
+    fPairs++;updFPairs();addStar();ding(1000,.2);
+    el('fMsg').textContent='🌟 '+a+' + '+b+' = '+fT+'! Пара поймана!';
+    el('fMsg').className='msg ok';
+    drawFish();
+    if(fLeft<=0){
+      confetti(60);
+      el('fMsg').textContent='🎉 Все пары для числа '+fT+' пойманы!';
+      setTimeout(newFishRound,1500);
+    }
+  }else{
+    fDeck[i1].bad=true;fDeck[i].bad=true;
+    ding(220,.12);
+    el('fMsg').textContent='🤔 '+a+' + '+b+' = '+(a+b)+'. Это не '+fT+' — ищем дальше!';
+    el('fMsg').className='msg err';
+    drawFish();
+    setTimeout(function(){fDeck[i1].bad=false;fDeck[i].bad=false;drawFish();},500);
+  }
+}
+
+/* ---------- 4. накорми зверят ---------- */
+var ANIMALS=['🐿️','🐰','🐹','🦔','🐻','🐨','🦊','🐼'];
+var TREATS=['🍪','🍎','🥕','🌰','🍓','🍒','🫐','🍯'];
+var nM=9,nK=4,nTr='🍪',nAn='🐿️',feeds=0;
+try{feeds=parseInt(localStorage.getItem('sostavFeeds')||'0',10)||0;}catch(e){}
+function updFeeds(){
+  el('nCnt').textContent='Кормлений: '+feeds;
+  try{localStorage.setItem('sostavFeeds',String(feeds));}catch(e){}
+}
+function treatsHtml(n){
+  var s='';
+  for(var k=0;k<n;k++)s+='<span class="tr">'+nTr+'</span>';
+  return s;
+}
+function newFeedRound(){
+  nAn=ANIMALS[ri(0,ANIMALS.length-1)];
+  nTr=TREATS[ri(0,TREATS.length-1)];
+  var lo=Math.min(5,MAX);if(lo<3)lo=3;
+  nM=ri(lo,MAX);
+  nK=ri(1,nM-1);
+  renderFeed();
+}
+function renderFeed(){
+  el('nAnimal').textContent=nAn;
+  el('nWant').innerHTML='Дай мне <b>'+nM+'</b> '+nTr+'!';
+  el('nPlate').innerHTML=treatsHtml(nK);
+  var need=nM-nK;
+  el('nQ').innerHTML='На тарелке <b>'+nK+'</b> '+nTr+', а нужно <b>'+nM+'</b>. Сколько ещё добавить?';
+  el('nReward').textContent='';
+  el('nMsg').textContent='';el('nMsg').className='msg';
+  renderChoices(el('nChoices'),need,[need+1,need-1,need+2,need-2,nK,nM],1,nM-1,function(){
+    el('nPlate').innerHTML=treatsHtml(nM);
+    el('nReward').textContent='😋';
+    el('nMsg').textContent='✨ '+nK+' + '+need+' = '+nM+'. '+nAn+' доволен!';
+    el('nMsg').className='msg ok';
+    feeds++;updFeeds();addStar();confetti(30);
+  });
+}
+el('nNext').onclick=newFeedRound;
+
+/* ---------- 5. проверка ---------- */
+var QUIZ=[],qi=0,qCelebrated=false;
+function newQuiz(){
+  QUIZ=[];
+  for(var k=0;k<10;k++){
+    var n=ri(2,MAX),a=ri(1,n-1);
+    QUIZ.push({n:n,a:a,ans:n-a});
+  }
+  qi=0;qCelebrated=false;
+  renderQuiz();
+}
+function renderQuiz(){
+  if(qi>=QUIZ.length){
+    el('qEx').textContent='🏆';
+    el('qChoices').innerHTML='';
+    el('qCnt').textContent='Все примеры решены!';
+    el('qMsg').textContent='Состав чисел до '+MAX+' — покорён!';
+    el('qMsg').className='msg ok';
+    el('finTitle').textContent='Состав чисел до '+MAX+' — покорён!';
+    if(!qCelebrated){
+      qCelebrated=true;
+      confetti(90);
+      setTimeout(function(){el('finale').classList.add('show');},900);
+    }
+    return;
+  }
+  var q=QUIZ[qi];
+  el('qEx').innerHTML='<span class="pA">'+q.n+'</span> = <span class="pA">'+q.a+'</span> + <span class="pQ">?</span>';
+  el('qCnt').textContent='Пример '+(qi+1)+' из '+QUIZ.length;
+  el('qMsg').textContent='';el('qMsg').className='msg';
+  renderChoices(el('qChoices'),q.ans,[q.ans+1,q.ans-1,q.ans+2,q.ans-2,q.a,q.n],1,q.n-1,function(){
+    ding(1100,.2);addStar();
+    el('qMsg').textContent='✅ Верно! '+q.a+' + '+q.ans+' = '+q.n;
+    el('qMsg').className='msg ok';
+    qi++;
+    setTimeout(renderQuiz,700);
+  });
+}
+el('finAgain').onclick=function(){el('finale').classList.remove('show');newQuiz();};
+
+/* ---------- запуск ---------- */
+function initAll(){
+  buildHouseChips();
+  learnN=Math.min(10,MAX);if(learnN<2)learnN=2;
+  renderLearn();
+  newGameHouse();
+  newFishRound();
+  newFeedRound();
+  newQuiz();
+  updHouses();updFPairs();updFeeds();
+}
+buildLvlButtons();
+el('lvlBtn').textContent='🎯 До '+MAX;
+initAll();
+showTab('t1');
+showOverlay();
+</script>
+<a href="index.html" title="Вернуться к списку уроков" style="position:fixed;right:14px;bottom:14px;z-index:9999;padding:10px 18px;border-radius:999px;background:#7c3aed;color:#fff;font-size:16px;font-weight:bold;font-family:Verdana,Arial,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);">🏠 Все уроки</a>
+</body>
+</html>
