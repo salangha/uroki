@@ -9,8 +9,8 @@
 <meta property="og:image" content="https://salangha.github.io/uroki/logo.jpg">
 <meta property="og:type" content="website">
 <!--
-Урок: вычитание двузначных по частям (вычитаемое раскладываем на разрядные слагаемые).
-85 − 47 → 47 = 40 и 7 → 85 − 40 = 45 → 45 − 7 = 38.
+Урок: названия компонентов вычитания + вычитание двузначных по частям.
+Шаги: назови уменьшаемое → назови вычитаемое → результат — разность → раскладываем вычитаемое (47 = 40 и 7) → сколько десятков и единиц → 85 − 40 = 45 → 45 − 7 = 38.
 Если единиц в остатке не хватает — доводим до круглого: 45 − 7 → 45 − 5 = 40 → 40 − 2 = 38.
 Вкладки: 1) ➖ Минус по частям  2) 🎨 Домик-рисовашка (цвета палитры Зума)  3) 🏁 Проверка
 -->
@@ -102,7 +102,7 @@ svg{width:100%;height:auto;display:block}
 <!-- ================= 1. МИНУС ПО ЧАСТЯМ ================= -->
 <section id="t1" class="active">
   <h2>➖ Раскладываем вычитаемое — и вычитаем по частям</h2>
-  <p class="lead">Например: <b>85 − 47</b>. Раскладываем: <b>47 = 40 и 7</b>. Сначала вычитаем десятки: <b>85 − 40 = 45</b>. Потом единицы: <b>45 − 7 = 38</b>. Если единиц не хватает — сначала доводим до круглого!</p>
+  <p class="lead">Уменьшаемое − вычитаемое = разность. Считаем шаг за шагом: называем уменьшаемое и вычитаемое, раскладываем вычитаемое на разрядные слагаемые — и вычитаем по частям!</p>
   <div class="example" id="mEx"></div>
   <div id="mSteps"></div>
   <div class="msg" id="mMsg"></div>
@@ -233,20 +233,43 @@ function ding(f,dur){try{var c=new (window.AudioContext||window.webkitAudioConte
   g.gain.exponentialRampToValueAtTime(.001,c.currentTime+(dur||.2));
   o.start();o.stop(c.currentTime+(dur||.2));}catch(e){}}
 
-/* ---------- генератор шагов: вычитание по частям ---------- */
-function partsSteps(a,b){
+/* ---------- генератор шагов: названия компонентов + вычитание по частям ---------- */
+function pluralRu(n,one,few,many){var m=n%10,h=n%100;if(m===1&&h!==11)return one;if(m>=2&&m<=4&&(h<10||h>=20))return few;return many;}
+function dz(n){return n+' '+pluralRu(n,'десяток','десятка','десятков');}
+function ed(n){return n+' '+pluralRu(n,'единица','единицы','единиц');}
+function partsSteps(a,b,terms){
   var bd=b-b%10, bu=b%10, r=a-bd, fin=a-b, steps=[];
-  steps.push({t:'Шаг 1. Раскладываем вычитаемое: '+b+' = ?', ans:bd+' и '+bu,
-    opts:[bd+' и '+bu, (bd/10)+' и '+bu, (bd+10)+' и '+(10-bu)]});
-  steps.push({t:'Шаг 2. Вычитаем десятки: '+a+' − '+bd+' = ?', ans:r, opts:[r-10,r,r+10]});
+  if(terms){
+    steps.push({t:'Назови уменьшаемое — то, что уменьшаем: '+a+' − '+b+' = ?', ans:a, opts:[a,b,a-b],
+      hint:'Уменьшаемое — первое число, то, что мы уменьшаем 🙂'});
+    steps.push({t:'Назови вычитаемое — то, что вычитаем: '+a+' − '+b+' = ?', ans:b, opts:[b,a,a-b],
+      hint:'Вычитаемое — второе число, то, что мы вычитаем 🙂'});
+    steps.push({t:'Что получаем, когда посчитаем? Результат вычитания — это …', ans:'разность',
+      opts:['сумма','разность','произведение','частное'],
+      hint:'Сумма — это сложение. А у вычитания своё название 🙂'});
+  }
+  steps.push({t:'Раскладываем вычитаемое на разрядные слагаемые: '+b+' = ?', ans:bd+' и '+bu,
+    opts:[bd+' и '+bu, (bd/10)+' и '+bu, (bd+10)+' и '+(10-bu)],
+    hint:'Это не разрядные слагаемые — проверь десятки и единицы 🙂'});
+  if(terms){
+    steps.push({t:'Сколько в '+b+' десятков? А сколько единиц?', ans:dz(bd/10)+' и '+ed(bu),
+      opts:[dz(bd/10)+' и '+ed(bu), dz(bu)+' и '+ed(bd/10), dz(bd)+' и '+ed(bu)],
+      hint:'Не так — вспомни: сколько десятков, а сколько отдельных единиц 🙂'});
+  }
+  steps.push({t:'Сначала из уменьшаемого вычитаем десятки: '+a+' − '+bd+' = ?', ans:r, opts:[r-10,r,r+10],
+    hint:'Вычитаем круглые десятки — пересчитай 🙂'});
   var ru=r%10;
   if(ru>=bu || ru===0){
-    steps.push({t:'Шаг 3. Вычитаем единицы: '+r+' − '+bu+' = ?', ans:fin, opts:[fin-1,fin,fin+1]});
+    steps.push({t:'Теперь из этого числа вычитаем единицы: '+r+' − '+bu+' = ? Посчитай!', ans:fin, opts:[fin-1,fin,fin+1],
+      hint:'Вычитаем оставшиеся единицы — пересчитай 🙂'});
   } else {
     var su=ru, R10=r-su, rest=bu-su;
-    steps.push({t:'Шаг 3. '+bu+' — это '+su+' и '+rest+'. Сначала до круглого: '+r+' − '+su+' = ?', ans:R10, opts:[R10-10,R10,R10+10]});
-    steps.push({t:'Шаг 4. Осталось: '+R10+' − '+rest+' = ?', ans:fin, opts:[fin-1,fin,fin+1]});
+    steps.push({t:'Единиц не хватает — доводим до круглого: '+bu+' — это '+su+' и '+rest+'. '+r+' − '+su+' = ?', ans:R10, opts:[R10-10,R10,R10+10],
+      hint:'Сначала вычитаем столько единиц, чтобы получилось круглое число 🙂'});
+    steps.push({t:'Осталось: '+R10+' − '+rest+' = ?', ans:fin, opts:[fin-1,fin,fin+1],
+      hint:'Теперь вычитаем оставшиеся единицы 🙂'});
   }
+  for(var i=0;i<steps.length;i++)steps[i].t='Шаг '+(i+1)+'. '+steps[i].t;
   return {title:a+' − '+b+' = ?', steps:steps, fin:fin};
 }
 
@@ -286,7 +309,7 @@ function runMachine(exs,prefix){
               ding(1000);
               step++;
               if(step>=cur.steps.length){
-                msgEl.textContent='✅ '+cur.title.replace(' = ?','')+' = '+cur.fin+'. Расложила — и вычла по частям!';
+                msgEl.textContent='✅ '+cur.title.replace(' = ?','')+' = '+cur.fin+'. Уменьшаемое − вычитаемое = разность!';
                 msgEl.className='msg ok';
                 nextBtn.disabled=false;
                 addStar();
@@ -294,9 +317,7 @@ function runMachine(exs,prefix){
               }else render();
             }else{
               ding(220,.12);
-              msgEl.textContent=(typeof st.ans==='string')
-                ?'Это не разрядные слагаемые — проверь десятки и единицы 🙂'
-                :'Пересчитай: вычитаем по частям, шаг за шагом 🙂';
+              msgEl.textContent=st.hint||'Пересчитай: вычитаем по частям, шаг за шагом 🙂';
               msgEl.className='msg err';
               b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
             }
@@ -315,7 +336,7 @@ function runMachine(exs,prefix){
 
 var MINUS=[
   {a:85,b:47},{a:92,b:56},{a:74,b:39},{a:76,b:43},{a:51,b:35},{a:46,b:18}
-].map(function(x){return partsSteps(x.a,x.b);});
+].map(function(x){return partsSteps(x.a,x.b,true);});
 runMachine(MINUS,'m');
 
 /* ---------- 2. домовик-рисовашка ---------- */
@@ -330,7 +351,7 @@ var PIC=[
   {id:'grass',  name:'Трава',  a:87,b:29, c:ZOOM.green},
   {id:'cat',    name:'Котик',  a:95,b:67, c:ZOOM.black}
 ];
-PIC.forEach(function(z){z.steps=partsSteps(z.a,z.b).steps;});
+PIC.forEach(function(z){z.steps=partsSteps(z.a,z.b,false).steps;});
 var picSel=null,picDone=0,picStep=0;
 var panelTitle=el('panelTitle'),panelBody=el('panelBody'),panelLog=el('panelLog');
 document.querySelectorAll('.zone').forEach(function(zn){
@@ -371,9 +392,7 @@ function renderPic(){
         }else renderPic();
       }else{
         ding(220,.12);
-        panelLog.textContent=(typeof st.ans==='string')
-          ?'Это не разрядные слагаемые 🙂'
-          :'По частям: сначала десятки, потом единицы 🙂';
+        panelLog.textContent=st.hint||'По частям: сначала десятки, потом единицы 🙂';
         b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
       }
     };
