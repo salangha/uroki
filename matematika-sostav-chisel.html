@@ -10,9 +10,12 @@
 <meta property="og:type" content="website">
 <!--
 Урок «Состав чисел от 1 до 20».
-Перед стартом — экран выбора уровня (до 5 / 8 / 10 / 15 / 20), уровень меняется кнопкой 🎯.
-Вкладки: 1) 🏠 Учим — домик состава числа с точками  2) 🏡 Домики — заселяем окошки
-3) 🐟 Поймай пару  4) 🐿️ Накорми зверят  5) 🏁 Проверка — 10 примеров и финал.
+Перед стартом — экран выбора уровня (до 5 / 8 / 10 / 15 / 20); посреди игры уровень
+заблокирован: чтобы поменять, нужно «Выйти из игры» (прогресс-счётчики сохраняются).
+Вкладки: 1) 🏠 Учим — домик состава числа с точками, этажи прямые и обратные (1+4 и 4+1)
+2) 🏡 Домики — заселяем окошки  3) 🐟 Поймай пару — рыбки медленно падают сверху вниз,
+пойманная рыбка остаётся в сачке, игра подсказывает, какую ловить дальше
+4) 🐿️ Накорми зверят  5) 🏁 Проверка — 10 примеров и финал.
 Уровень и прогресс (домики, пары, кормления) хранятся в localStorage.
 -->
 <style>
@@ -78,20 +81,22 @@ main>section.active{display:flex;flex-direction:column;align-items:center;justif
 .hhreward{font-size:clamp(44px,7vw,70px);min-height:1.2em}
 /* ---------- 2. стройка ---------- */
 .deco{font-size:clamp(22px,3vw,30px);letter-spacing:10px}
-/* ---------- 3. рыбки ---------- */
-.ftask{font-size:clamp(22px,3vw,30px);font-weight:bold;color:#0c4a6e}
-.tnum{display:inline-block;background:#ccfbf1;border:3px solid #0d9488;border-radius:16px;padding:2px 20px;color:#0f766e;font-size:clamp(30px,4.5vw,44px);margin:0 6px}
-#fPond{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;max-width:720px;background:linear-gradient(180deg,#e0f2fe,#bae6fd);border:3px solid #7dd3fc;border-radius:20px;padding:14px}
-@media(max-width:640px){#fPond{grid-template-columns:repeat(3,1fr)}}
-.fcard{background:#fff;border:3px solid #7dd3fc;border-radius:16px;padding:8px 4px;cursor:pointer;transition:border-color .15s,background .15s;animation:bob 3.2s ease-in-out infinite}
-.fcard:nth-child(2n){animation-delay:-1.6s}
-.fcard .fe{font-size:clamp(30px,4.6vw,42px);line-height:1.2}
-.fcard .fn{font-size:clamp(24px,3.6vw,34px);font-weight:bold;color:#0c4a6e}
-.fcard.sel{border-color:#0d9488;background:#ccfbf1}
-.fcard.bad{animation:shake .4s}
-.fcard.gone{animation:swim .7s forwards;pointer-events:none}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@keyframes swim{to{transform:translateY(-50px) scale(.5);opacity:0}}
+/* ---------- 3. рыбки: медленно падают сверху вниз ---------- */
+.ftask{font-size:clamp(22px,3vw,30px);font-weight:bold;color:#0c4a6e;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+.tnum{display:inline-block;background:#ccfbf1;border:3px solid #0d9488;border-radius:16px;padding:2px 22px;color:#0f766e;font-size:clamp(32px,5vw,48px)}
+#fStatus{font-size:clamp(17px,2.4vw,23px);font-weight:bold;color:#b45309;background:#fef9c3;border:2px solid #f1d27a;border-radius:14px;padding:6px 14px}
+#fSea{position:relative;width:100%;max-width:760px;height:440px;background:linear-gradient(180deg,#dbeeff,#a5ddf5);border:3px solid #7dd3fc;border-radius:20px;overflow:hidden}
+@media(max-width:640px){#fSea{height:380px}}
+#fSea::after{content:"🌊 🌊 🌊";position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:22px;letter-spacing:14px;opacity:.85;pointer-events:none}
+.ffish{position:absolute;top:-90px;width:88px;margin-left:-44px;will-change:transform;cursor:pointer;z-index:2}
+.fcardIn{background:#fff;border:3px solid #7dd3fc;border-radius:16px;padding:6px 4px;text-align:center;animation:sway 3s ease-in-out infinite}
+.fcardIn .fe{font-size:30px;line-height:1.15}
+.fcardIn .fn{font-size:26px;font-weight:bold;color:#0c4a6e}
+.fcardIn.held{border-color:#f59e0b;background:#fef9c3;box-shadow:0 0 0 4px rgba(245,158,11,.45)}
+.fcardIn.bad{animation:shake .4s}
+.fcardIn.away{animation:swim .6s forwards}
+@keyframes sway{0%,100%{transform:translateX(-7px) rotate(-4deg)}50%{transform:translateX(7px) rotate(4deg)}}
+@keyframes swim{to{transform:translateY(-46px) scale(.5);opacity:0}}
 /* ---------- 4. кормим ---------- */
 .nrow{display:flex;align-items:center;justify-content:center;gap:10px}
 #nAnimal{font-size:clamp(64px,11vw,120px);line-height:1}
@@ -126,6 +131,10 @@ main>section.active{display:flex;flex-direction:column;align-items:center;justif
 .lvlb .lh{font-size:14px;opacity:.92;font-weight:600}
 #lvlClose{position:absolute;top:10px;right:12px;font-size:20px;border:none;background:#eef2f7;border-radius:10px;width:36px;height:36px;cursor:pointer;color:#64748b}
 #lvlContinue{margin-top:16px}
+.lvlb.off{filter:grayscale(.7) brightness(.75);pointer-events:none}
+#lvlNote{font-size:15px;color:#92400e;background:#fff7e6;border:2px solid #f1d27a;border-radius:12px;padding:9px 12px;margin:14px 0 0;line-height:1.45}
+#lvlExit{margin-top:12px;font-size:19px;font-weight:bold;padding:11px 22px;border-radius:12px;border:2px solid #fca5a5;background:#fee2e2;color:#b91c1c;cursor:pointer}
+#lvlExit:hover{background:#fecaca}
 </style>
 <!-- Yandex.Metrika counter -->
 <script type="text/javascript">
@@ -186,10 +195,10 @@ main>section.active{display:flex;flex-direction:column;align-items:center;justif
   </div>
 </section>
 
-<!-- ================= 3. ПОЙМАЙ ПАРУ ================= -->
+<!-- ================= 3. ПОЙМАЙ ПАРУ: РЫБКИ ПАДАЮТ СВЕРХУ ВНИЗ ================= -->
 <section id="t3">
-  <div class="ftask">Ищем пары для числа <span class="tnum" id="fTarget">7</span></div>
-  <div id="fPond"></div>
+  <div class="ftask">Сумма: <span class="tnum" id="fTarget">7</span><span id="fStatus"></span></div>
+  <div id="fSea"></div>
   <div id="fMsg" class="msg"></div>
   <div class="streak" id="fCnt"></div>
 </section>
@@ -234,8 +243,10 @@ main>section.active{display:flex;flex-direction:column;align-items:center;justif
 <div id="lvlOverlay">
   <div class="lvlCard">
     <div class="lvlTitle">🎯 До какого числа учим состав?</div>
-    <div class="lvlSub">Выбери уровень — и вперёд! Поменять можно в любой момент кнопкой 🎯</div>
+    <div class="lvlSub">Выбери уровень — и вперёд!</div>
     <div class="lvlBtns" id="lvlBtns"></div>
+    <div id="lvlNote" style="display:none">Игра уже идёт! Чтобы выбрать другой уровень, сначала нажми «Выйти из игры» — тогда уровень можно поменять. Домики, пары и звёзды сохранятся.</div>
+    <button id="lvlExit" style="display:none">🚪 Выйти из игры</button>
     <button id="lvlContinue" class="bigbtn" style="display:none">▶ Продолжить</button>
     <button id="lvlClose" title="Закрыть" style="display:none">✕</button>
   </div>
@@ -257,6 +268,7 @@ function renderChoices(container,correct,cands,lo,hi,onOk){
     var b=document.createElement('button');
     b.className='choice';b.textContent=v;
     b.onclick=function(){
+      markLive();
       if(v===correct){onOk();}
       else{ding(220,.12);b.className='choice shake';setTimeout(function(){if(b.parentNode){b.className='choice';}},450);}
     };
@@ -287,6 +299,7 @@ function showTab(id){
   for(var m=0;m<secs.length;m++){
     secs[m].className=(secs[m].id===id)?'active':'';
   }
+  if(id==='t3'&&!fStarted){fStarted=true;newFishRound();}
   if(document.activeElement&&document.activeElement.blur){document.activeElement.blur();}
 }
 
@@ -298,7 +311,8 @@ var LEVELS=[
   {max:15,icon:'🌳', title:'До 15', hint:'12 = 5 + 7', g1:'#60a5fa',g2:'#2563eb'},
   {max:20,icon:'🚀', title:'До 20', hint:'14 = 6 + 8', g1:'#a78bfa',g2:'#7c3aed'}
 ];
-var MAX=10,curLevel=null;
+var MAX=10,curLevel=null,gameLive=false;
+function markLive(){gameLive=true;}
 try{
   var savedMax=parseInt(localStorage.getItem('sostavLevel')||'0',10)||0;
   if(savedMax)MAX=savedMax;
@@ -306,7 +320,7 @@ try{
 for(var li=0;li<LEVELS.length;li++){if(LEVELS[li].max===MAX)curLevel=LEVELS[li];}
 if(!curLevel){curLevel=LEVELS[2];MAX=10;}
 function setLevel(m){
-  MAX=m;curLevel=null;
+  MAX=m;curLevel=null;gameLive=false;
   for(var k=0;k<LEVELS.length;k++){if(LEVELS[k].max===m)curLevel=LEVELS[k];}
   try{localStorage.setItem('sostavLevel',String(m));}catch(e){}
   el('lvlBtn').textContent='🎯 До '+MAX;
@@ -324,9 +338,17 @@ function buildLvlButtons(){
     box.appendChild(b);
   });
 }
+function setLvlButtonsEnabled(on){
+  var bs=el('lvlBtns').children;
+  for(var i=0;i<bs.length;i++)bs[i].classList.toggle('off',!on);
+}
 function showOverlay(){
+  var locked=gameLive;
+  el('lvlNote').style.display=locked?'':'none';
+  el('lvlExit').style.display=locked?'':'none';
+  setLvlButtonsEnabled(!locked);
   var cont=el('lvlContinue');
-  if(curLevel){cont.style.display='';cont.textContent='▶ Продолжить: до '+MAX;}
+  if(curLevel&&!locked){cont.style.display='';cont.textContent='▶ Продолжить: до '+MAX;}
   else{cont.style.display='none';}
   el('lvlClose').style.display=curLevel?'':'none';
   el('lvlOverlay').classList.add('show');
@@ -335,6 +357,11 @@ function hideOverlay(){el('lvlOverlay').classList.remove('show');}
 el('lvlBtn').onclick=showOverlay;
 el('lvlClose').onclick=hideOverlay;
 el('lvlContinue').onclick=hideOverlay;
+el('lvlExit').onclick=function(){
+  gameLive=false;
+  initAll();
+  showOverlay();
+};
 el('finLevel').onclick=function(){el('finale').classList.remove('show');showOverlay();};
 
 /* ---------- конфетти и звук ---------- */
@@ -358,7 +385,7 @@ function ding(f,dur){try{var c=new (window.AudioContext||window.webkitAudioConte
 /* ---------- домик: общая отрисовка ---------- */
 var HOUSECOL=['#ef4444','#f97316','#10b981','#06b6d4','#3b82f6','#8b5cf6','#ec4899'];
 var REWARDS=['🎉','🥳','🌟','🎈','🏆','🦄','🐱','🐶','🐬'];
-function floorsOf(n){var r=[];for(var a=1;a*2<=n;a++)r.push(a);return r;}
+function floorsOf(n){var r=[];for(var a=1;a<n;a++)r.push(a);return r;}
 function dots(n,cool){var s='';for(var k=0;k<n;k++)s+='<span class="ddot '+(cool?'dC':'dW')+'"></span>';return s;}
 function winHtml(v,lit,cool){
   if(lit){return '<div class="hhwin lit"><span class="wv">'+v+'</span><span class="ddots">'+dots(v,cool)+'</span></div>';}
@@ -367,7 +394,7 @@ function winHtml(v,lit,cool){
 function houseHtml(n,mode,openedArr){
   var fl=floorsOf(n);
   var col=HOUSECOL[n%HOUSECOL.length];
-  var tall=fl.length>6?' tall':'';
+  var tall=fl.length>9?' tall':'';
   var h='<div class="hhwrap'+tall+'"><div class="hhroof" style="background:'+col+'"><div class="hhroofnum">🏠 '+n+'</div></div><div class="hhfloors">';
   for(var i=0;i<fl.length;i++){
     var a=fl[i],o=openedArr[i];
@@ -426,12 +453,14 @@ el('hhHouse').addEventListener('click',function(e){
   var i=-1;
   for(var k=0;k<kids.length;k++){if(kids[k]===t)i=k;}
   if(i<0||opened[i])return;
+  markLive();
   opened[i]=true;
   ding(700,.1);
   el('hhHouse').innerHTML=houseHtml(learnN,'learn',opened);
   updLearnCnt(true);
 });
 el('hhShow').onclick=function(){
+  markLive();
   for(var k=0;k<opened.length;k++)opened[k]=true;
   el('hhHouse').innerHTML=houseHtml(learnN,'learn',opened);
   updLearnCnt(true);
@@ -488,89 +517,173 @@ function renderGame(){
 }
 el('hgNext').onclick=newGameHouse;
 
-/* ---------- 3. поймай пару ---------- */
+/* ---------- 3. поймай пару: рыбки медленно падают сверху вниз ---------- */
 var FISH=['🐟','🐠','🐡','🐬','🦈'];
-var fT=7,fSel=-1,fDeck=[],fLeft=0,fPairs=0;
+var fT=7,fish=[],held=null,fPairs=0,fPairsRound=0,fRoundPairs=0,fSpawnTimer=null,fRoundOver=false,fStarted=false,fCaughtPairs={};
+function pairKey(a,b){return a<=b?(a+'-'+b):(b+'-'+a);}
+function uncaughtPool(){
+  var cands=[];
+  for(var a=1;a*2<=fT;a++){
+    if(!fCaughtPairs[pairKey(a,fT-a)]){cands.push(a);if(fT-a!==a)cands.push(fT-a);}
+  }
+  return cands;
+}
 try{fPairs=parseInt(localStorage.getItem('sostavPairs')||'0',10)||0;}catch(e){}
 function updFPairs(){
-  el('fCnt').textContent='Поймано пар: '+fPairs;
+  el('fCnt').textContent='Поймано пар: '+fPairs+' · раунд: '+fPairsRound+' из '+fRoundPairs;
   try{localStorage.setItem('sostavPairs',String(fPairs));}catch(e){}
 }
-function makeDeck(t){
-  var pairs=[];
-  for(var a=1;a*2<=t;a++)pairs.push([a,t-a]);
-  pairs=shuffle(pairs);
-  var use=pairs.slice(0,6);
-  var deck=[];
-  for(var i=0;i<use.length;i++){
-    deck.push({n:use[i][0],pair:true});
-    deck.push({n:use[i][1],pair:true});
+function updFStatus(){
+  el('fStatus').textContent=held
+    ?('В сачке: '+held.n+' — ловим '+(fT-held.n)+'!')
+    :'Нажми рыбку — она останется в сачке, потом лови к ней пару!';
+}
+function onSeaFalling(n){
+  for(var i=0;i<fish.length;i++){
+    if(fish[i]!==held&&fish[i].state==='fall'&&fish[i].n===n)return true;
   }
-  var want=12-deck.length;
-  if(want>6)want=6;if(want<0)want=0;
-  var onBoard={};
-  for(var d=0;d<deck.length;d++)onBoard[deck[d].n]=true;
-  var fillers=[],cands=[];
-  for(var v=1;v<=MAX;v++)if(!onBoard[v])cands.push(v);
-  cands=shuffle(cands);
-  for(var c=0;c<cands.length&&fillers.length<want;c++){
-    var f=cands[c],ok=true;
-    if(t-f>=1&&t-f<=MAX&&(onBoard[t-f]||fillers.indexOf(t-f)>=0))ok=false;
-    var copies=0;
-    for(var q2=0;q2<fillers.length;q2++)if(fillers[q2]===f)copies++;
-    if(copies>=2)ok=false;
-    if(ok)fillers.push(f);
+  return false;
+}
+function curY(elx){
+  var t=getComputedStyle(elx).transform;
+  if(!t||t==='none')return 0;
+  var m=t.match(/matrix\(([^)]+)\)/);
+  if(!m)return 0;
+  var parts=m[1].split(',');
+  return parseFloat(parts[parts.length-1])||0;
+}
+function fallSpeed(){
+  var h=el('fSea').clientHeight||440;
+  return h/16;
+}
+function spawnFish(forceN){
+  if(fRoundOver)return;
+  var sea=el('fSea');
+  if(sea.clientWidth<60)return;
+  var falling=0;
+  for(var i=0;i<fish.length;i++)if(fish[i].state==='fall')falling++;
+  if(falling>=4)return;
+  var n=forceN||0;
+  if(!n){
+    if(held&&!onSeaFalling(fT-held.n)){n=fT-held.n;}
+    else{
+      var pool=uncaughtPool(),tries=0;
+      do{n=pool.length?pool[ri(0,pool.length-1)]:ri(1,fT-1);tries++;}while(onSeaFalling(n)&&tries<10);
+    }
   }
-  for(var w=0;w<fillers.length;w++)deck.push({n:fillers[w],pair:false});
-  deck=shuffle(deck);
-  for(var z=0;z<deck.length;z++)deck[z].e=FISH[ri(0,FISH.length-1)];
-  return deck;
+  var elx=document.createElement('div');
+  elx.className='ffish';
+  elx.style.left=ri(52,Math.max(53,sea.clientWidth-52))+'px';
+  var inner=document.createElement('div');
+  inner.className='fcardIn';
+  inner.innerHTML='<div class="fe">'+FISH[ri(0,FISH.length-1)]+'</div><div class="fn">'+n+'</div>';
+  elx.appendChild(inner);
+  sea.appendChild(elx);
+  var f={n:n,el:elx,inner:inner,state:'fall',dist:sea.clientHeight+200};
+  fish.push(f);
+  elx.addEventListener('click',function(){fishTap(f);});
+  elx.addEventListener('transitionend',function(){if(f.state==='fall')escapeFish(f);});
+  var dur=f.dist/fallSpeed();
+  elx.style.transition='transform '+dur.toFixed(2)+'s linear';
+  setTimeout(function(){if(f.state==='fall')elx.style.transform='translateY('+f.dist+'px)';},40);
+  setTimeout(function(){if(f.state==='fall')escapeFish(f);},dur*1000+700);
 }
-function drawFish(){
-  var pond=el('fPond');pond.innerHTML='';
-  fDeck.forEach(function(c,i){
-    if(c.gone)return;
-    var d=document.createElement('div');
-    d.className='fcard'+(fSel===i?' sel':'')+(c.bad?' bad':'');
-    d.innerHTML='<div class="fe">'+c.e+'</div><div class="fn">'+c.n+'</div>';
-    d.onclick=function(){fishClick(i);};
-    pond.appendChild(d);
-  });
+function escapeFish(f){
+  if(f.state!=='fall')return;
+  f.state='gone';
+  f.inner.classList.add('away');
+  setTimeout(function(){removeFish(f);},640);
 }
-function newFishRound(){
-  fT=ri(4,MAX);
-  fSel=-1;fDeck=makeDeck(fT);
-  fLeft=0;
-  for(var k=0;k<fDeck.length;k++)if(fDeck[k].pair)fLeft++;
-  el('fTarget').textContent=fT;
-  el('fMsg').textContent='';el('fMsg').className='msg';
-  drawFish();
+function freezeFish(f){
+  var y=curY(f.el);
+  f.el.style.transition='none';
+  f.el.style.transform='translateY('+y+'px)';
 }
-function fishClick(i){
-  if(fDeck[i].gone)return;
-  if(fSel===-1){fSel=i;ding(500,.08);drawFish();return;}
-  if(fSel===i){fSel=-1;drawFish();return;}
-  var i1=fSel;fSel=-1;
-  var a=fDeck[i1].n,b=fDeck[i].n;
+function resumeFish(f){
+  var y=curY(f.el);
+  var left=f.dist-y;
+  if(left<50){escapeFish(f);return;}
+  var dur=left/fallSpeed();
+  void f.el.offsetWidth;
+  f.el.style.transition='transform '+dur.toFixed(2)+'s linear';
+  f.el.style.transform='translateY('+f.dist+'px)';
+}
+function removeFish(f){
+  if(f.el.parentNode)f.el.parentNode.removeChild(f.el);
+  var k=fish.indexOf(f);
+  if(k>=0)fish.splice(k,1);
+}
+function fishTap(f){
+  markLive();
+  if(fRoundOver)return;
+  if(f.state==='caught'||f.state==='gone')return;
+  if(held===f){
+    f.state='fall';f.inner.classList.remove('held');held=null;
+    resumeFish(f);updFStatus();return;
+  }
+  if(!held){
+    freezeFish(f);
+    f.state='held';held=f;f.inner.classList.add('held');
+    ding(600,.1);updFStatus();
+    setTimeout(function(){
+      if(held&&!onSeaFalling(fT-held.n)&&!fRoundOver)spawnFish(fT-held.n);
+    },900);
+    return;
+  }
+  var a=held.n,b=f.n;
   if(a+b===fT){
-    fDeck[i1].gone=true;fDeck[i].gone=true;fLeft-=2;
+    freezeFish(f);
+    var f1=held,f2=f;
+    f1.state='caught';f2.state='caught';held=null;
+    f1.inner.classList.remove('held');
+    f1.inner.classList.add('away');f2.inner.classList.add('away');
+    setTimeout(function(){removeFish(f1);removeFish(f2);},660);
+    var pk=pairKey(a,b);
+    if(!fCaughtPairs[pk]){fCaughtPairs[pk]=true;fPairsRound++;}
     fPairs++;updFPairs();addStar();ding(1000,.2);
     el('fMsg').textContent='🌟 '+a+' + '+b+' = '+fT+'! Пара поймана!';
     el('fMsg').className='msg ok';
-    drawFish();
-    if(fLeft<=0){
-      confetti(60);
-      el('fMsg').textContent='🎉 Все пары для числа '+fT+' пойманы!';
-      setTimeout(newFishRound,1500);
-    }
+    updFStatus();
+    if(fPairsRound>=fRoundPairs)roundComplete();
   }else{
-    fDeck[i1].bad=true;fDeck[i].bad=true;
+    freezeFish(f);
+    f.state='frozen';
+    var f1w=held;
+    f.inner.classList.add('bad');f1w.inner.classList.add('bad');
     ding(220,.12);
-    el('fMsg').textContent='🤔 '+a+' + '+b+' = '+(a+b)+'. Это не '+fT+' — ищем дальше!';
+    el('fMsg').textContent='🤔 '+a+' + '+b+' = '+(a+b)+'. Это не '+fT+'!';
     el('fMsg').className='msg err';
-    drawFish();
-    setTimeout(function(){fDeck[i1].bad=false;fDeck[i].bad=false;drawFish();},500);
+    setTimeout(function(){
+      f.inner.classList.remove('bad');f1w.inner.classList.remove('bad');
+      if(held===f1w){
+        f1w.state='fall';f1w.inner.classList.remove('held');held=null;
+        resumeFish(f1w);updFStatus();
+      }
+      if(f.state==='frozen'){f.state='fall';resumeFish(f);}
+    },520);
   }
+}
+function roundComplete(){
+  fRoundOver=true;
+  if(fSpawnTimer){clearInterval(fSpawnTimer);fSpawnTimer=null;}
+  confetti(70);
+  el('fMsg').textContent='🎉 Все пары для числа '+fT+' собраны! Забрасываем сети снова...';
+  el('fMsg').className='msg ok';
+  setTimeout(newFishRound,1900);
+}
+function newFishRound(){
+  if(fSpawnTimer){clearInterval(fSpawnTimer);fSpawnTimer=null;}
+  el('fSea').innerHTML='';
+  fish=[];held=null;fRoundOver=false;fCaughtPairs={};
+  fT=ri(4,MAX);
+  fRoundPairs=Math.floor(fT/2);
+  fPairsRound=0;
+  el('fTarget').textContent=fT;
+  el('fMsg').textContent='';el('fMsg').className='msg';
+  updFStatus();updFPairs();
+  spawnFish();
+  spawnFish();
+  fSpawnTimer=setInterval(function(){if(!fRoundOver)spawnFish();},2600);
 }
 
 /* ---------- 4. накорми зверят ---------- */
@@ -659,7 +772,11 @@ function initAll(){
   learnN=Math.min(10,MAX);if(learnN<2)learnN=2;
   renderLearn();
   newGameHouse();
-  newFishRound();
+  if(fStarted)newFishRound();
+  else{
+    fT=ri(4,MAX);fRoundPairs=Math.floor(fT/2);fPairsRound=0;held=null;
+    el('fTarget').textContent=fT;updFStatus();updFPairs();
+  }
   newFeedRound();
   newQuiz();
   updHouses();updFPairs();updFeeds();
