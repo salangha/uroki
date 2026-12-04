@@ -11,7 +11,7 @@
 <!--
 Урок по переходу через десяток (сложение и вычитание).
 Вкладки: 1) ➕ Плюс по шагам  2) ➖ Минус по шагам  3) 🎨 Торт-рисовашка  4) 🏁 Проверка
-Ключевая идея: шаг «пучок-десяток переходит» выделен отдельно, с картинкой из точек.
+Ключевая идея: шаг «десяток из единиц переходит к десяткам» выделен отдельно, с картинкой из точек.
 -->
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none}
@@ -59,14 +59,14 @@ h2{margin:0;font-size:26px;color:#a21caf}
   display:inline-flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;
   border:4px solid #f5b301;border-radius:14px;padding:6px;background:#fffbeb;margin:14px 8px 0;position:relative
 }
-.bundle::after{content:"10 → в пучок!";position:absolute;top:-24px;left:50%;transform:translateX(-50%);
+.bundle::after{content:"10 → десяток!";position:absolute;top:-24px;left:50%;transform:translateX(-50%);
   font-size:15px;font-weight:bold;color:#b45309;white-space:nowrap}
 .dot{width:18px;height:18px;border-radius:50%;display:inline-block}
 .dot.o{background:#fb923c}
 .dot.b{background:#60a5fa}
 .dot.g{background:#fbbf24;border:2px solid #d97706}
 .dashbox{display:inline-flex;flex-wrap:wrap;gap:4px;justify-content:center;border:3px dashed #c026d3;border-radius:14px;padding:6px;margin:14px 8px 0;position:relative}
-.dashbox::after{content:"занятый пучок";position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:15px;font-weight:bold;color:#a21caf;white-space:nowrap}
+.dashbox::after{content:"занятый десяток";position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:15px;font-weight:bold;color:#a21caf;white-space:nowrap}
 .navrow{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
 .bigbtn{font-size:23px;padding:13px 30px;border-radius:14px;border:none;background:#c026d3;color:#fff;font-weight:bold;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.18)}
 .bigbtn:disabled{background:#dfc3da;cursor:default;box-shadow:none}
@@ -122,8 +122,8 @@ svg{width:100%;height:auto;display:block}
 
 <!-- ================= 1. ПЛЮС ПО ШАГАМ ================= -->
 <section id="t1" class="active">
-  <h2>➕ Плюс: где прячется пучок</h2>
-  <p class="lead">Идём по шагам. Самое важное — шаг 3: пучок из 10 единиц <b>переходит к десяткам</b>. Не теряем его!</p>
+  <h2>➕ Плюс: где прячется десяток</h2>
+  <p class="lead">Идём по шагам. Самое важное — шаг 3: 10 единиц дают <b>новый десяток</b>, и он переходит к десяткам. Не теряем его!</p>
   <div class="example" id="plusEx"></div>
   <div id="plusSteps"></div>
   <div class="dotsbox" id="plusDots" style="display:none"></div>
@@ -136,8 +136,8 @@ svg{width:100%;height:auto;display:block}
 
 <!-- ================= 2. МИНУС ПО ШАГАМ ================= -->
 <section id="t2">
-  <h2>➖ Минус: занимаем пучок</h2>
-  <p class="lead">Если единиц не хватает — открываем один пучок-десяток. Тогда десятков становится на один меньше!</p>
+  <h2>➖ Минус: занимаем десяток</h2>
+  <p class="lead">Если единиц не хватает — занимаем один десяток. Тогда десятков становится на один меньше!</p>
   <div class="example" id="minusEx"></div>
   <div id="minusSteps"></div>
   <div class="dotsbox" id="minusDots" style="display:none"></div>
@@ -169,7 +169,7 @@ svg{width:100%;height:auto;display:block}
     <div class="panel">
       <h3 id="panelTitle">✏️ Выбери часть торта</h3>
       <div class="stepslog" id="panelLog"></div>
-      <div id="panelBody"><p style="font-size:17px;color:#6b4a63">Нажми на картинку — появится пример. Решаем по шагам, пучок не теряем!</p></div>
+      <div id="panelBody"><p style="font-size:17px;color:#6b4a63">Нажми на картинку — появится пример. Решаем по шагам, десяток не теряем!</p></div>
       <div class="msg ok" id="panelDone" style="min-height:26px"></div>
       <div class="cnt" id="cakeCnt" style="margin-top:8px">Раскрашено: 0 / 9</div>
     </div>
@@ -179,7 +179,7 @@ svg{width:100%;height:auto;display:block}
 <!-- ================= 4. ПРОВЕРКА ================= -->
 <section id="t4">
   <h2>🏁 Проверка: считаем сразу!</h2>
-  <p class="lead">Теперь без подсказок. Держи пучок в голове!</p>
+  <p class="lead">Теперь без подсказок. Держи десяток в голове!</p>
   <div class="example" id="qEx"></div>
   <div class="opts" id="qOpts" style="margin-top:10px"></div>
   <div class="msg" id="qMsg"></div>
@@ -194,7 +194,7 @@ svg{width:100%;height:auto;display:block}
   <div class="finCard">
     <div class="e">🎉🐱⭐</div>
     <div class="t">Переход через десяток — покорён!</div>
-    <div class="d">Пучок больше не потеряется. Мурчик в восторге!</div>
+    <div class="d">Десяток больше не потеряется. Мурчик в восторге!</div>
     <button class="bigbtn" onclick="document.getElementById('finale').classList.remove('show')">Ура!</button>
   </div>
 </div>
@@ -241,16 +241,16 @@ function plusSteps4(a,b){
   return {title:a+' + '+b+' = ?',dots:u,steps:[
     {t:'Шаг 1. Десятки: '+ta+' + '+tb+' = ?',ans:t,opts:[t-10,t,t+10]},
     {t:'Шаг 2. Единицы: '+ua+' + '+ub+' = ?',ans:u,opts:[u-1,u,u+1],dots:true},
-    {t:'Шаг 3. '+u+' — это 10 и '+(u-10)+'. ПУЧОК ПЕРЕХОДИТ: '+t+' + 10 = ?',ans:t10,opts:[t,t10,t+(u-10)]},
+    {t:'Шаг 3. '+u+' — это 10 и '+(u-10)+'. ДЕСЯТОК — К ДЕСЯТКАМ: '+t+' + 10 = ?',ans:t10,opts:[t,t10,t+(u-10)]},
     {t:'Шаг 4. Ответ: '+t10+' + '+(u-10)+' = ?',ans:fin,opts:[t+(u-10),fin,fin+10]}
   ]};
 }
 function minusSteps(a,b){
   var ua=a%10,ub=b%10,ta=a-ua,tb=b-b%10,u=ua+10-ub,t=ta-10-tb,fin=t+u;
   return {title:a+' − '+b+' = ?',borrow:{ua:ua,ub:ub},steps:[
-    {t:'Единиц не хватает: '+ua+' − '+ub+' — не вычесть. Открываем пучок-десяток!',info:true},
-    {t:'Шаг 1. К '+ua+' единицам добавили пучок: '+(ua+10)+' − '+ub+' = ?',ans:u,opts:[u-1,u,u+1],dots:true},
-    {t:'Шаг 2. Пучок отдали — десятков меньше: '+(ta-10)+' − '+tb+' = ?',ans:t,opts:[t-10,t,t+10]},
+    {t:'Единиц не хватает: '+ua+' − '+ub+' — не вычесть. Занимаем десяток!',info:true},
+    {t:'Шаг 1. К '+ua+' единицам добавили десяток: '+(ua+10)+' − '+ub+' = ?',ans:u,opts:[u-1,u,u+1],dots:true},
+    {t:'Шаг 2. Десяток отдали — десятков меньше: '+(ta-10)+' − '+tb+' = ?',ans:t,opts:[t-10,t,t+10]},
     {t:'Шаг 3. Ответ: '+t+' + '+u+' = ?',ans:fin,opts:[fin-10,fin,fin+10]}
   ]};
 }
@@ -258,14 +258,14 @@ function plusSteps3(a,b){
   var ua=a%10,ub=b%10,ta=a-ua,tb=b-ub,u=ua+ub;
   return [
     {t:'Единицы: '+ua+' + '+ub+' = ?',ans:u,opts:[u-1,u,u+1]},
-    {t:'Пучок переходит: '+(ta+tb)+' + 10 = ?',ans:ta+tb+10,opts:[ta+tb,ta+tb+10,ta+tb+20]},
+    {t:'Десяток — к десяткам: '+(ta+tb)+' + 10 = ?',ans:ta+tb+10,opts:[ta+tb,ta+tb+10,ta+tb+20]},
     {t:'Ответ: '+(ta+tb+10)+' + '+(u-10)+' = ?',ans:a+b,opts:[a+b-10,a+b,a+b+10]}
   ];
 }
 function minusSteps3(a,b){
   var ua=a%10,ub=b%10,ta=a-ua,tb=b-b%10;
   return [
-    {t:'Заняли пучок: '+(ua+10)+' − '+ub+' = ?',ans:ua+10-ub,opts:[ua+10-ub-1,ua+10-ub,ua+10-ub+1]},
+    {t:'Заняли десяток: '+(ua+10)+' − '+ub+' = ?',ans:ua+10-ub,opts:[ua+10-ub-1,ua+10-ub,ua+10-ub+1]},
     {t:'Десятков меньше: '+(ta-10)+' − '+tb+' = ?',ans:ta-10-tb,opts:[ta-10-tb-10,ta-10-tb,ta-10-tb+10]},
     {t:'Ответ: '+(ta-10-tb)+' + '+(ua+10-ub)+' = ?',ans:a-b,opts:[a-b-10,a-b,a-b+10]}
   ];
@@ -305,7 +305,7 @@ function runMachine(exs,prefix){
           stepsEl.appendChild(box);
         if(cur.borrow){
           dotsEl.style.display='';
-          var html='<div style="font-size:19px">Было единиц: <b>'+cur.borrow.ua+'</b>, а вычесть надо <b>'+cur.borrow.ub+'</b>. Открываем пучок!</div>'+
+          var html='<div style="font-size:19px">Было единиц: <b>'+cur.borrow.ua+'</b>, а вычесть надо <b>'+cur.borrow.ub+'</b>. Занимаем десяток!</div>'+
               '<div style="margin-top:12px"><span class="dot o"></span><span class="dot o"></span> + <span class="dashbox">';
             for(var d3=0;d3<10;d3++)html+='<span class="dot g"></span>';
             html+='</span> <b style="margin-left:8px">= '+(cur.borrow.ua+10)+' единиц</b></div>';
@@ -324,7 +324,7 @@ function runMachine(exs,prefix){
               if(st.dots&&cur.dots)showDots(cur.dots);
               step++;
               if(step>=cur.steps.length){
-                msgEl.textContent='✅ '+cur.title.replace(' = ?','')+' = '+cur.steps[cur.steps.length-1].ans+'. Пучок на месте!';
+                msgEl.textContent='✅ '+cur.title.replace(' = ?','')+' = '+cur.steps[cur.steps.length-1].ans+'. Десяток на месте!';
                 msgEl.className='msg ok';
                 nextBtn.disabled=false;
                 addStar();
@@ -332,7 +332,7 @@ function runMachine(exs,prefix){
               }else render();
             }else{
               ding(220,.12);
-              msgEl.textContent='Почти! А куда пошёл пучок-десяток? 🙂';
+              msgEl.textContent='Почти! А куда пошёл десяток? 🙂';
               msgEl.className='msg err';
               b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
             }
@@ -351,12 +351,12 @@ function runMachine(exs,prefix){
   }
   function showDots(u){
     dotsEl.style.display='';
-    var html='<div style="font-size:18px;margin-bottom:6px">Единицы складываются — и 10 из них уходит в пучок:</div>';
+    var html='<div style="font-size:18px;margin-bottom:6px">Единицы складываются — и 10 из них дают десяток:</div>';
     html+='<span class="bundle">';
     for(var d=0;d<10;d++)html+='<span class="dot g"></span>';
     html+='</span>';
     for(var e=0;e<u-10;e++)html+='<span class="dot b" style="margin:0 3px"></span>';
-    html+='<div style="font-size:17px;margin-top:8px;color:#b45309"><b>'+u+' = 10 + '+(u-10)+'</b> — пучок идёт к десяткам, '+
+    html+='<div style="font-size:17px;margin-top:8px;color:#b45309"><b>'+u+' = 10 + '+(u-10)+'</b> — десяток идёт к десяткам, '+
       'а '+(u-10)+' единицы остаются!</div>';
     dotsEl.innerHTML=html;
   }
@@ -425,7 +425,7 @@ function renderCake(){
         }else renderCake();
       }else{
         ding(220,.12);
-        panelLog.textContent='Пучок не потеряй 🙂';
+        panelLog.textContent='Десяток не потеряй 🙂';
         b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
       }
     };
@@ -470,7 +470,7 @@ function renderQuick(){
         }else setTimeout(renderQuick,600);
       }else{
         ding(220,.12);
-        el('qMsg').textContent='А пучок-десяток не потерялся? Посчитай ещё 🙂';
+        el('qMsg').textContent='А новый десяток не потерялся? Посчитай ещё 🙂';
         el('qMsg').className='msg err';
         b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
       }

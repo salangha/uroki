@@ -422,15 +422,17 @@ function renderAdd(){
       renderAdd();
     });
   }else if(A.step==='split'){
-    q.innerHTML='<span class="r">'+A.unitsSum+'</span> — это много! Свяжи новый десяток!';
+    q.innerHTML=(A.unitsLeft===0)
+      ?('<span class="r">'+A.unitsSum+'</span> — это ровно 1 десяток! Прибавим его к десяткам!')
+      :('<span class="r">'+A.unitsSum+'</span> — это 1 десяток и <span class="r">'+A.unitsLeft+'</span> '+unitWord(A.unitsLeft)+'. Десяток прибавим к десяткам!');
     ch.innerHTML='';
     var tie=document.createElement('button');
-    tie.className='bigbtn';tie.textContent='🔗 Связать десяток!';
+    tie.className='bigbtn';tie.textContent='➕ Десяток — к десяткам!';
     tie.onclick=function(){A.split=true;A.step='tens';renderAdd();};
     ch.appendChild(tie);
   }else if(A.step==='tens'){
     if(A.carry&&A.split){
-      pl.appendChild(plateHtml('blue','1','новый десяток',function(){A.step='units';A.split=false;renderAdd();}));
+      pl.appendChild(plateHtml('blue','1','десяток из единиц',function(){A.step='units';A.split=false;renderAdd();}));
       pl.appendChild(plateHtml('red',A.unitsLeft,unitWord(A.unitsLeft),function(){A.step='units';A.split=false;renderAdd();}));
     }else{
       pl.appendChild(plateHtml('red',A.unitsSum,unitWord(A.unitsSum),function(){A.step='units';renderAdd();}));
@@ -443,7 +445,7 @@ function renderAdd(){
     var final=A.tensTotal*10+A.unitsLeft;
     if(A.carry&&A.split){
       pl.appendChild(plateHtml('blue',A.tensSum,tenWord(A.tensSum),function(){A.step='tens';renderAdd();}));
-      pl.appendChild(plateHtml('blue','+1','новый десяток',function(){A.step='tens';renderAdd();}));
+      pl.appendChild(plateHtml('blue','+1','десяток из единиц',function(){A.step='tens';renderAdd();}));
       pl.appendChild(plateHtml('red',A.unitsLeft,unitWord(A.unitsLeft),function(){A.step='units';A.split=false;renderAdd();}));
     }else{
       pl.appendChild(plateHtml('blue',A.tensSum,tenWord(A.tensSum),function(){A.step='tens';renderAdd();}));
@@ -541,15 +543,17 @@ function renderShop(){
       S.step=(S.carry)?'split':'tens';renderShop();
     });
   }else if(S.step==='split'){
-    q.innerHTML='<span class="r">'+S.unitsSum+'</span> — это много! Свяжи новый десяток!';
+    q.innerHTML=(S.unitsLeft===0)
+      ?('<span class="r">'+S.unitsSum+'</span> — это ровно 1 десяток! Прибавим его к десяткам!')
+      :('<span class="r">'+S.unitsSum+'</span> — это 1 десяток и <span class="r">'+S.unitsLeft+'</span> '+unitWord(S.unitsLeft)+'. Десяток прибавим к десяткам!');
     ch.innerHTML='';
     var tie=document.createElement('button');
-    tie.className='bigbtn';tie.textContent='🔗 Связать десяток!';
+    tie.className='bigbtn';tie.textContent='➕ Десяток — к десяткам!';
     tie.onclick=function(){S.step='tens';renderShop();};
     ch.appendChild(tie);
   }else if(S.step==='tens'){
     if(S.carry){
-      pl.appendChild(plateHtml('blue','1','новый десяток',function(){S.step='units';renderShop();}));
+      pl.appendChild(plateHtml('blue','1','десяток из единиц',function(){S.step='units';renderShop();}));
       pl.appendChild(plateHtml('red',S.unitsLeft,'₽ '+unitWord(S.unitsLeft),function(){S.step='units';renderShop();}));
     }else{
       pl.appendChild(plateHtml('red',S.unitsSum,'₽ '+unitWord(S.unitsSum),function(){S.step='units';renderShop();}));
@@ -561,7 +565,7 @@ function renderShop(){
   }else if(S.step==='combine'){
     if(S.carry){
       pl.appendChild(plateHtml('blue',S.tensSum,'₽ '+tenWord(S.tensSum),function(){S.step='tens';renderShop();}));
-      pl.appendChild(plateHtml('blue','+1','новый десяток',function(){S.step='tens';renderShop();}));
+      pl.appendChild(plateHtml('blue','+1','десяток из единиц',function(){S.step='tens';renderShop();}));
       pl.appendChild(plateHtml('red',S.unitsLeft,'₽ '+unitWord(S.unitsLeft),function(){S.step='units';renderShop();}));
     }else{
       pl.appendChild(plateHtml('blue',S.tensSum,'₽ '+tenWord(S.tensSum),function(){S.step='tens';renderShop();}));
