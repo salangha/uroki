@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Начальная школа · 1–4 класс — Репетитор Иванова</title>
+<meta name="description" content="Интерактивные уроки и игры для 1–4 класса: математика, русский язык, чтение, окружающий мир, раскраски и сольфеджио. Открываются прямо в браузере — с телефона или компьютера.">
+<meta property="og:title" content="Начальная школа · 1–4 класс — Репетитор Иванова">
+<meta property="og:description" content="Математика, русский, чтение и окружающий мир: уроки-квесты и тренажёры для 1–4 класса. Открываются прямо в браузере — с телефона или компьютера.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://salangha.github.io/uroki/logo.jpg">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Verdana,Arial,sans-serif;background:#f0f4fa;color:#1c2a3a;line-height:1.5}
+.hero{background:linear-gradient(135deg,#16a34a,#3b82f6 60%,#7c3aed);color:#fff;padding:38px 18px 30px;text-align:center}
+.hero h1{font-size:clamp(28px,5vw,44px);letter-spacing:.5px;text-shadow:0 2px 8px rgba(0,0,0,.25)}
+.hero p{margin-top:10px;font-size:clamp(15px,2.4vw,19px);opacity:.95}
+.hero .note{margin-top:6px;font-size:14px;opacity:.85}
+.hero .logo{width:min(150px,36vw);border-radius:22px;display:block;margin:0 auto 16px;box-shadow:0 10px 28px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.25)}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+nav a{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px;transition:background .15s}
+nav a:hover{background:rgba(255,255,255,.32)}
+nav a.cross{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.6)}
+.backrow{text-align:center;margin-top:14px}
+.backrow a{color:#fff;text-decoration:none;font-size:14px;opacity:.85}
+.backrow a:hover{opacity:1;text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:10px 16px 40px}
+section{margin-top:30px}
+.sec-head{display:flex;align-items:center;gap:10px;font-size:clamp(20px,3.4vw,26px);font-weight:bold;color:#243b55;margin-bottom:14px;padding-left:12px;border-left:6px solid #7c3aed}
+.sec-math{border-color:#3b82f6}.sec-ru{border-color:#ef4444}.sec-read{border-color:#16a34a}
+.sec-en{border-color:#f59e0b}.sec-print{border-color:#64748b}.sec-emo{border-color:#ec4899}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:#fff;border-radius:16px;padding:16px;text-decoration:none;color:#1c2a3a;box-shadow:0 2px 10px rgba(20,40,80,.08);border:1px solid #e4ebf5;transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;gap:6px}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(20,40,80,.16)}
+.card .em{font-size:34px;line-height:1.2}
+.card .shot{display:block;width:calc(100% + 32px);margin:-16px -16px 4px;aspect-ratio:16/9;object-fit:cover;border-radius:15px 15px 8px 8px}
+.card h3{font-size:17px;line-height:1.3}
+.card p{font-size:13.5px;color:#5a6b80}
+.card .go{margin-top:auto;font-size:13px;font-weight:bold;color:#7c3aed}
+.series{background:#fff;border:1px solid #e4ebf5;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(20,40,80,.08)}
+.series h3{font-size:17px;margin-bottom:4px}
+.series p{font-size:13.5px;color:#5a6b80;margin-bottom:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips a{font-size:14px;font-weight:600;color:#243b55;text-decoration:none;background:#eef3fb;border:1.5px solid #d3e0f2;border-radius:999px;padding:7px 13px;transition:all .15s}
+.chips a:hover{background:#7c3aed;border-color:#7c3aed;color:#fff}
+footer{text-align:center;color:#7a8aa0;font-size:14px;padding:26px 16px 40px}
+footer b{color:#7c3aed}
+.socials{margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+.socials span{font-size:14px}
+.socials a{display:inline-block;background:#fff;border:1.5px solid #d3e0f2;color:#243b55;text-decoration:none;font-weight:600;font-size:14px;padding:7px 14px;border-radius:999px;transition:all .15s}
+.socials a:hover{background:#7c3aed;border-color:#7c3aed;color:#fff}
+@media (max-width:560px){.grid{grid-template-columns:1fr 1fr}.card{padding:12px}.card .shot{width:calc(100% + 24px);margin:-12px -12px 3px}.card .em{font-size:28px}.card p{font-size:12.5px}}
+</style>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+   m[i].l=1*new Date();
+   for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+   k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+   (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+   ym(114071811, "init", {
+        clickmap:true,
+        trackLinks:true,
+        accurateTrackBounce:true,
+        webvisor:false
+   });
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114071811" style="position:absolute; left:-9999px;" alt=""></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</head>
+<body>
+
+<div class="hero">
+  <img class="logo" src="logo.jpg" alt="Логотип «Репетитор Иванова»">
+  <h1>Начальная школа · 1–4 класс</h1>
+  <p>Интерактивные уроки и игры для младших школьников</p>
+  <div class="note">Нажми на урок — он откроется прямо в браузере, с телефона или компьютера</div>
+  <nav>
+    <a href="#math">📐 Математика</a>
+    <a href="#paint">🎨 Раскраски</a>
+    <a href="#ru">✍️ Русский</a>
+    <a href="#read">📖 Чтение</a>
+    <a href="#okr">🌍 Окружающий мир</a>
+    <a href="#solf">🎵 Сольфеджио</a>
+    <a href="#print">📋 Для печати</a>
+    <a href="#emo">🧠 Эмоции</a>
+    <a href="courses/index.html" target="_blank" rel="noopener" style="background:#7c3aed;border-color:#7c3aed">🎓 Курсы</a>
+    <a href="srednyaya-shkola.html" class="cross">🧪 Средняя школа · 5–11</a>
+  </nav>
+  <div class="backrow"><a href="index.html">← На главную</a></div>
+</div>
+
+<div class="wrap">
+
+<section id="math">
+  <div class="sec-head sec-math">📐 Математика</div>
+  <div class="grid">
+    <a class="card" href="matematika-sostav-chisel.html" target="_blank" rel="noopener"><img class="shot" src="shots/matematika-sostav-chisel.png" alt="Домик состава числа 5: этажи 1+4 и 2+3"><div class="em">🏠</div><h3>Состав чисел 1–20</h3><p>Домики состава числа, «поймай пару», накорми зверят и проверка. Выбор уровня: до 5, 8, 10, 15 или 20</p><div class="go">Открыть →</div></a>
+    <a class="card" href="matematika-desyatki-i-edinicy.html" target="_blank" rel="noopener"><img class="shot" src="shots/matematika-desyatki-i-edinicy.png" alt="Число 14 разложено на 1 десяток и 4 единицы"><div class="em">🔢</div><h3>Десятки и единицы</h3><p>Тренажёр для тех, кто пока затрудняется со сложением двузначных чисел: единицы → десятки → ответ</p><div class="go">Открыть →</div></a>
+    <a class="card" href="matematika-vychitanie-po-chastyam.html" target="_blank" rel="noopener"><img class="shot" src="shots/matematika-vychitanie-po-chastyam.png" alt="85 − 47 по шагам: называем уменьшаемое и вычитаемое"><div class="em">🧮</div><h3>Вычитание по частям</h3><p>Раскладываем вычитание на удобные шаги</p><div class="go">Открыть →</div></a>
+    <a class="card" href="matematika-perehod-cherez-desyatok.html" target="_blank" rel="noopener"><img class="shot" src="shots/matematika-perehod-cherez-desyatok.png" alt="47 + 38 по шагам: десятки, единицы и новый десяток"><div class="em">➕</div><h3>Переход через десяток</h3><p>Сложение с переходом: связываем новый десяток</p><div class="go">Открыть →</div></a>
+    <a class="card" href="labirint-sunduk.html" target="_blank" rel="noopener"><img class="shot" src="shots/labirint-sunduk.png" alt="Лабиринт: решаем примеры и задачки, золотая дорожка ведёт к сундуку"><div class="em">🧭💰</div><h3>Лабиринт: сундук с сокровищами</h3><p>Устный счёт: примеры и задачки шаг за шагом ведут по дорожке к сундуку. 8 уровней — от «в пределах 10» до умножения, 2 класс</p><div class="go">Открыть →</div></a>
+    <a class="card" href="magazin-kafe.html" target="_blank" rel="noopener"><img class="shot" src="shots/magazin-kafe.png" alt="Магазин игрушек: считаем сдачу за мишку"><div class="em">🛍</div><h3>День покупок: магазин, кафе, парк, зоопарк и цирк</h3><p>Считаем в пределах 100: игрушки, обед в кафе, аттракционы, зверята, цирк и подарок маме; поездки на автобусе и проездной, 2 класс</p><div class="go">Открыть →</div></a>
+    <a class="card" href="matematika-delo-o-propavshem-detektive.html" target="_blank" rel="noopener"><img class="shot" src="shots/matematika-delo-o-propavshem-detektive.png" alt="Холл бюро расследований с двенадцатью дверями-отделами"><div class="em">🕵️</div><h3>Дело о пропавшем детективе</h3><p>Большое дело бюро расследований: 12 дверей и 34 задания по всей математике 4 класса. Подсказки ведут за руку, а числа каждый раз новые!</p><div class="go">Открыть →</div></a>
+    <a class="card" href="courses/kosmos/index.html" target="_blank" rel="noopener" style="border:1.5px solid #e9d8ff"><div class="em">🚀</div><h3>Космический курс 🔒</h3><p>Олимпиадные задачи, 4 класс: 6 космических миссий. Доступ по коду — см. раздел «Курсы»</p><div class="go">Подробнее в «Курсах» →</div></a>
+  </div>
+</section>
+
+<section id="paint">
+  <div class="sec-head" style="border-color:#ec4899">🎨 Математические раскраски</div>
+  <div class="grid">
+    <a class="card" href="raskraska-medvezhata.html" target="_blank" rel="noopener"><img class="shot" src="shots/raskraska-medvezhata.png" alt="Нераскрашенный контур: медвежата, лиса и цыплёнок играют с мячом"><div class="em">🐻</div><h3>Раскраска: Медвежата, лиса и цыплёнок</h3><p>Считаем до 30 и раскрашиваем. Выбор уровня сложности</p><div class="go">Открыть →</div></a>
+    <a class="card" href="raskraska-drakonchik.html" target="_blank" rel="noopener"><img class="shot" src="shots/raskraska-drakonchik.png" alt="Нераскрашенный контур: дракончик с мечом на фоне замка"><div class="em">🐉</div><h3>Раскраска: Дракончик и замок</h3><p>Устный счёт в пределах 100 и раскрашивание картинки. Выбор уровня сложности</p><div class="go">Открыть →</div></a>
+    <a class="card" href="raskraska-stich.html" target="_blank" rel="noopener"><img class="shot" src="shots/raskraska-stich.png" alt="Нераскрашенный контур: Стич держит большое сердечко"><div class="em">🛸</div><h3>Раскраска: Стич и сердечки</h3><p>Устный счёт и раскрашивание картинки. Выбор уровня сложности</p><div class="go">Открыть →</div></a>
+    <a class="card" href="raskraska-edinorog.html" target="_blank" rel="noopener"><img class="shot" src="shots/raskraska-edinorog.png" alt="Нераскрашенный контур: единорог с жеребёнком на поляне"><div class="em">🦄</div><h3>Раскраска: Единорог и жеребёнок</h3><p>Устный счёт и раскрашивание картинки. Выбор уровня сложности</p><div class="go">Открыть →</div></a>
+    <a class="card" href="raskraska-rusalka.html" target="_blank" rel="noopener"><img class="shot" src="shots/raskraska-rusalka.png" alt="Нераскрашенный контур: русалка плывёт верхом на рыбе"><div class="em">🧜‍♀️</div><h3>Раскраска: Русалка и рыбы</h3><p>Устный счёт и раскрашивание картинки. Выбор уровня сложности</p><div class="go">Открыть →</div></a>
+    <a class="card" href="raskraska-konki.html" target="_blank" rel="noopener"><img class="shot" src="shots/raskraska-konki.png" alt="Нераскрашенный контур: девочка на коньках с котёнком на катке"><div class="em">⛸️</div><h3>Раскраска: Девочка на коньках</h3><p>Устный счёт и раскрашивание картинки. Выбор уровня сложности</p><div class="go">Открыть →</div></a>
+    <a class="card" href="raskraska-mishka.html" target="_blank" rel="noopener"><img class="shot" src="shots/raskraska-mishka.png" alt="Нераскрашенный контур: мишка читает книжку у камина, рядом котик"><div class="em">📖</div><h3>Раскраска: Мишка у камина</h3><p>Устный счёт и раскрашивание картинки. Выбор уровня сложности</p><div class="go">Открыть →</div></a>
+    <a class="card" href="raskraska-prizrak.html" target="_blank" rel="noopener"><img class="shot" src="shots/raskraska-prizrak.png" alt="Нераскрашенный контур: призрак читает книжку на диване среди тыкв"><div class="em">👻</div><h3>Раскраска: Призрак читает книжку</h3><p>Устный счёт и раскрашивание картинки. Выбор уровня сложности</p><div class="go">Открыть →</div></a>
+  </div>
+</section>
+
+<section id="ru">
+  <div class="sec-head sec-ru">✍️ Русский язык</div>
+  <div class="grid">
+    <a class="card" href="russkiy-skloneniya-minecraft.html" target="_blank" rel="noopener"><div class="em">⛏</div><h3>Склонения существительных</h3><p>Minecraft: разложи блоки по трём сундукам склонений. Мышкой или на телефоне</p><div class="go">Открыть →</div></a>
+    <a class="card" href="russkiy-prilagatelnoe-minecraft.html" target="_blank" rel="noopener"><div class="em">🎨</div><h3>Прилагательное</h3><p>Minecraft, этап 2: текстуры и характеристики предметов</p><div class="go">Открыть →</div></a>
+    <a class="card" href="russkiy-standoff/index.html" target="_blank" rel="noopener"><div class="em">🎯</div><h3>Имя существительное</h3><p>Тренировка «Миссия выполнима»</p><div class="go">Открыть →</div></a>
+    <a class="card" href="russkiy-chasti-rechi-minecraft.html" target="_blank" rel="noopener"><div class="em">⛏</div><h3>Части речи</h3><p>Minecraft Edition: определяем части речи</p><div class="go">Открыть →</div></a>
+    <a class="card" href="russkiy-chasti-rechi-2klass.html" target="_blank" rel="noopener"><div class="em">📚</div><h3>Части речи · 2 класс</h3><p>Расширенный урок-тренажёр</p><div class="go">Открыть →</div></a>
+    <a class="card" href="russkiy-slovarnye-slova-slogi.html" target="_blank" rel="noopener"><div class="em">🧩</div><h3>Собери слово из слогов</h3><p>Словарные слова: собери слово, слушая слоги</p><div class="go">Открыть →</div></a>
+    <a class="card" href="russkiy-chk-chn.html" target="_blank" rel="noopener"><div class="em">👻</div><h3>«Оно» · чк-чн</h3><p>Правописание сочетаний в стиле «Очень странных дел»</p><div class="go">Открыть →</div></a>
+    <a class="card" href="russkiy-stranny-urok-zvuk-bukva.html" target="_blank" rel="noopener"><div class="em">⚡</div><h3>Странный урок · 1</h3><p>Звукобуквенный анализ</p><div class="go">Открыть →</div></a>
+    <a class="card" href="russkiy-stranny-urok-sinonimy.html" target="_blank" rel="noopener"><div class="em">⚡</div><h3>Странный урок · 2</h3><p>Синонимы и антонимы</p><div class="go">Открыть →</div></a>
+    <a class="card" href="russkiy-stranny-urok-razbor.html" target="_blank" rel="noopener"><div class="em">⚡</div><h3>Странный урок · 3</h3><p>Разбор слова по составу</p><div class="go">Открыть →</div></a>
+    <a class="card" href="russkiy-stranny-urok-morfologiya.html" target="_blank" rel="noopener"><div class="em">⚡</div><h3>Странный урок · 4</h3><p>Морфология</p><div class="go">Открыть →</div></a>
+  </div>
+</section>
+
+<section id="read">
+  <div class="sec-head sec-read">📖 Чтение</div>
+  <div class="grid">
+    <a class="card" href="chtenie-skazka-alenushka.html" target="_blank" rel="noopener"><div class="em">🐐</div><h3>Алёнушка и Иванушка</h3><p>Сказка-квест: читаем, отвечаем, спасаем сестрицу</p><div class="go">Открыть →</div></a>
+    <a class="card" href="chtenie-zhaba-i-roza.html" target="_blank" rel="noopener"><div class="em">🐸</div><h3>Жаба и роза</h3><p>Квест по рассказу Гаршина</p><div class="go">Открыть →</div></a>
+    <a class="card" href="chtenie-ivan-carevich.html" target="_blank" rel="noopener"><div class="em">🐺</div><h3>Иван-царевич и серый волк</h3><p>Сказка-квест с боссом и судом над сказкой</p><div class="go">Открыть →</div></a>
+    <a class="card" href="chtenie-vpr-folklor.html" target="_blank" rel="noopener"><div class="em">🛡</div><h3>Фольклор · тест-квест</h3><p>Подготовка к ВПР по литературному чтению</p><div class="go">Открыть →</div></a>
+    <a class="card" href="chtenie-knizhnye-miry.html" target="_blank" rel="noopener"><div class="em">🌍</div><h3>Книжные Миры</h3><p>Игра по произведениям школьной программы 1–4 класса</p><div class="go">Открыть →</div></a>
+    <a class="card" href="spisok-proizvedeniy-1-4.html" target="_blank" rel="noopener"><div class="em">📋</div><h3>Что читаем в начальной школе</h3><p>Список произведений · Школа России, 1–4 класс</p><div class="go">Открыть →</div></a>
+  </div>
+</section>
+
+<section id="okr">
+  <div class="sec-head" style="border-color:#0d9488">🌍 Окружающий мир</div>
+  <div class="grid">
+    <a class="card" href="okruzhayka-muzey-kvest.html" target="_blank" rel="noopener"><div class="em">🏛</div><h3>Квест «Твой музей»</h3><p>Игра-экспедиция по программе 1–4 класса: природа, группы животных, части растений, вода, материки. Открывается в браузере</p><div class="go">Открыть →</div></a>
+  </div>
+</section>
+
+<section id="courses">
+  <div class="sec-head" style="border-color:#7c3aed">🎓 Курсы · доступ по коду</div>
+  <div class="grid">
+    <a class="card" href="courses/kosmos/index.html" target="_blank" rel="noopener"><div class="em">🚀</div><h3>Космический курс 🔒</h3><p>Олимпиадная математика, 4 класс: 6 миссий — от «Селены» до орбитальной теплицы</p><div class="go">Открыть курс →</div></a>
+    <a class="card" href="courses/index.html" target="_blank" rel="noopener"><div class="em">📚</div><h3>Все курсы и доступ</h3><p>Каталог курсов, цены и как получить персональный код доступа</p><div class="go">Открыть →</div></a>
+  </div>
+</section>
+
+<section id="solf">
+  <div class="sec-head" style="border-color:#7a4b9d">🎵 Сольфеджио · курс и тренажёры</div>
+  <div class="grid">
+    <a class="card" href="kurs-index.html" target="_blank" rel="noopener"><div class="em">🎓</div><h3>Курс сольфеджио — оглавление</h3><p>Шесть разделов: теория, словарик и упражнения-вкладки в каждом. Прогресс и журнал ошибок.</p><div class="go">Открыть →</div></a>
+    <a class="card" href="kurs-razdel-1-mazhor.html" target="_blank" rel="noopener"><div class="em">🏛</div><h3>Раздел 1. Мажорные тональности</h3><p>Гаммы, ключевые знаки, ступени, главные трезвучия. 23 упражнения.</p><div class="go">Открыть →</div></a>
+    <a class="card" href="kurs-razdel-2-minor.html" target="_blank" rel="noopener"><div class="em">🌙</div><h3>Раздел 2. Минорные тональности</h3><p>Три вида минора, параллельные и одноимённые тональности, трезвучия t⁵₃ s⁵₃ D⁵₃. 34 упражнения.</p><div class="go">Открыть →</div></a>
+    <a class="card" href="kurs-razdel-3-intervaly.html" target="_blank" rel="noopener"><div class="em">📏</div><h3>Раздел 3. Интервалы</h3><p>Шифровки, построение вверх и вниз, консонансы и диссонансы, музыкальная математика. 40 упражнений.</p><div class="go">Открыть →</div></a>
+    <a class="card" href="kurs-razdel-4-akkordy.html" target="_blank" rel="noopener"><div class="em">🎼</div><h3>Раздел 4. Аккорды</h3><p>Обращения трезвучий, ступени аккордов, виды трезвучий Б⁵₃ М⁵₃ Ув⁵₃ Ум⁵₃. 42 упражнения.</p><div class="go">Открыть →</div></a>
+    <a class="card" href="kurs-razdel-5-ritm.html" target="_blank" rel="noopener"><div class="em">⏱</div><h3>Раздел 5. Ритм и размер</h3><p>Длительности и паузы, размеры 2/4, 3/4, 4/4 и 3/8, такты, партитуры, стихи. 32 упражнения.</p><div class="go">Открыть →</div></a>
+<a class="card" href="kurs-razdel-6-tvorcheskie.html" target="_blank" rel="noopener"><div class="em">✏️</div><h3>Раздел 6. Творческие задания</h3><p>Сочиняем ритмы на стихи, допеваем ответ и пишем собственную пьесу. 10 упражнений — финал курса!</p><div class="go">Открыть →</div></a>
+  </div>
+</section>
+
+<section id="print">
+  <div class="sec-head sec-print">📋 Диагностические таблицы (для печати)</div>
+  <div class="sub" style="color:#5a6b80;font-size:14px;margin:-6px 0 14px 18px">Показывают, какие темы в каком классе изучаются по каждому предмету. Соответствуют ФГОС и ФРП — удобно сверять программу и проверять знания ребёнка</div>
+  <div class="grid">
+    <a class="card" href="tabel-matematika-1-4.html" target="_blank" rel="noopener"><div class="em">📊</div><h3>Математика · 1–4</h3><p>Темы по классам: счёт, разряды, задачи, геометрия — что должен освоить ребёнок в каждом классе</p><div class="go">Открыть →</div></a>
+    <a class="card" href="tabel-russkiy-1-4.html" target="_blank" rel="noopener"><div class="em">📖</div><h3>Русский язык · 1–4</h3><p>Темы по классам: фонетика, орфография, части речи — по программе «Школа России»</p><div class="go">Открыть →</div></a>
+    <a class="card" href="tabel-chtenie-1-4.html" target="_blank" rel="noopener"><div class="em">📚</div><h3>Литературное чтение · 1–4</h3><p>Темы по классам: техника чтения, жанры, произведения — что проверяют в ВПР</p><div class="go">Открыть →</div></a>
+    <a class="card" href="tabel-okruzhayuschiy-mir-1-4.html" target="_blank" rel="noopener"><div class="em">🌍</div><h3>Окружающий мир · 1–4</h3><p>Темы по классам: природа, общество, правила безопасности</p><div class="go">Открыть →</div></a>
+    <a class="card" href="tabel-angliyskiy-2-4.html" target="_blank" rel="noopener"><div class="em">🇬🇧</div><h3>Английский · 2–4</h3><p>Темы по классам: лексика, грамматика, разговорные навыки</p><div class="go">Открыть →</div></a>
+  </div>
+</section>
+
+<section id="emo">
+  <div class="sec-head sec-emo">🧠 Эмоции</div>
+  <div class="grid">
+    <a class="card" href="koleso-emotsiy.html" target="_blank" rel="noopener"><div class="em">🧠</div><h3>Колесо эмоций</h3><p>Учимся называть и различать чувства — дошкольникам и младшим школьникам</p><div class="go">Открыть →</div></a>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  Все уроки открываются прямо в браузере — на телефоне, планшете и компьютере.<br>
+  <b>📚 Репетитор Иванова</b> · математика · русский · чтение · английский · <a href="courses/index.html" target="_blank" rel="noopener" style="color:#7c3aed">курсы по коду доступа</a>
+  <div class="socials">
+    <span>Мои каналы:</span>
+    <a href="https://t.me/ivanova_repetitor_channel" target="_blank" rel="noopener">✈️ Telegram</a>
+    <a href="https://vk.ru/club234377511" target="_blank" rel="noopener">🔵 ВКонтакте</a>
+    <a href="https://max.ru/se13294176_biz" target="_blank" rel="noopener">🟣 MAX</a>
+  </div>
+</footer>
+
+</body>
+</html>
