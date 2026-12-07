@@ -1,14 +1,14 @@
 {
  "course": "fizika-7",
  "title": "Физика 7 · Тропа уроков",
- "ver": "97f0ccad0bf8",
+ "ver": "83f13f88a846",
  "entry": "course.html",
  "files": [
   {
    "path": "course.html",
    "bin": "course.html.bin",
-   "size": 3053,
-   "sha": "2a4bb1a5b3f0b8ea6a48488074f28252feb012c607aaeef24a03ec09ccb7b0eb"
+   "size": 3498,
+   "sha": "70afe5681476f04dc2d59b426e8b5d8d0d1ed7a948f622be9f91290369d7b72c"
   },
   {
    "path": "js/app.js",

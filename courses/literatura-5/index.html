@@ -100,6 +100,10 @@ function track(e, extra) {
   try {
     const params = Object.assign({ course: COURSE.id }, extra || {});
     ym(MUID, "reachGoal", "course_" + (e === "revoked_attempt" ? "revoked" : e), params);
+    // персональная цель u_<licId>: stat-API не отдаёт параметры целей, поэтому
+    // вход по коду дублируется в отдельную цель — по ней утренний отчёт
+    // связывает событие с конкретным кодом ученика
+    if (e === "unlock" && extra && extra.lic) ym(MUID, "reachGoal", "u_" + extra.lic, params);
   } catch (err) {}
 }
 async function codeHash(code) {

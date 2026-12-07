@@ -1,14 +1,14 @@
 {
  "course": "literatura-5",
  "title": "Литература. 5 класс",
- "ver": "80a8fe0965d0",
+ "ver": "938c41ed2ae9",
  "entry": "course.html",
  "files": [
   {
    "path": "course.html",
    "bin": "course.html.bin",
-   "size": 6611,
-   "sha": "361dbb2378ac93e7a85bfc5d1dd2da1b4da9053a1fb00edf64d44e180de20e3a"
+   "size": 7056,
+   "sha": "cf537fc4fc6ace236506355a720d31bc39d54621f5bb4c38b80b882a818f9401"
   },
   {
    "path": "js/app.js",
