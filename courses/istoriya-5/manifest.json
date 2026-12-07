@@ -1,14 +1,14 @@
 {
  "course": "istoriya-5",
  "title": "История Древнего мира · 5 класс",
- "ver": "61fd46a111aa",
+ "ver": "1862b79ad6a8",
  "entry": "start.html",
  "files": [
   {
    "path": "bogi.html",
    "bin": "bogi.html.bin",
-   "size": 2855740,
-   "sha": "8d55dbbc07023ad7432c0fa43683d726b9c8e3a2695cfd95e5a01e163d31bb3e"
+   "size": 2855772,
+   "sha": "e7ff0ad49260a9a4bf148ccff942869c0faa184a58cb38134f44878e370b7aea"
   },
   {
    "path": "js/app.js",
@@ -55,20 +55,20 @@
   {
    "path": "start.html",
    "bin": "start.html.bin",
-   "size": 3408,
-   "sha": "f24accd67f8aee7909cee0783b4d7382d75060d88ca69c19b3f067f5e97ae942"
+   "size": 3440,
+   "sha": "a6c47c60ef9aecca797a1266617ae58e40a1a5dfe75a36979e1a11c6b5601411"
   },
   {
    "path": "velmozha.html",
    "bin": "velmozha.html.bin",
-   "size": 678194,
-   "sha": "f51e6dfc539d45addeee66b9170358f10b376a22df3b4cf75978767333572297"
+   "size": 678226,
+   "sha": "47ef666884dd0691427bb8d7b2f8baa89469853729efcab6907e8acb83416b32"
   },
   {
    "path": "zemledelets.html",
    "bin": "zemledelets.html.bin",
-   "size": 2420291,
-   "sha": "0bb2f3c9ede6e087963e3af710648e8524ac2cfadc5bb2ca45be4a63a8332701"
+   "size": 2420323,
+   "sha": "bdc8522d31ebd40113dd2b57ea8f11e0c0774d4ba8780843ac962c6760d86471"
   }
  ]
 }

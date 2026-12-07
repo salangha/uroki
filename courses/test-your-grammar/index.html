@@ -100,10 +100,14 @@ function track(e, extra) {
   try {
     const params = Object.assign({ course: COURSE.id }, extra || {});
     ym(MUID, "reachGoal", "course_" + (e === "revoked_attempt" ? "revoked" : e), params);
-    // персональная цель u_<licId>: stat-API не отдаёт параметры целей, поэтому
-    // вход по коду дублируется в отдельную цель — по ней утренний отчёт
-    // связывает событие с конкретным кодом ученика
-    if (e === "unlock" && extra && extra.lic) ym(MUID, "reachGoal", "u_" + extra.lic, params);
+    // атрибуция входов для утренней сводки: stat-API Метрики не отдаёт параметры
+    // целей, а созданные через API цели считают с задержкой/ненадёжно, поэтому
+    // вход по коду отправляется служебным просмотром страницы /telemetry/… —
+    // licId и устройство зашиты в адрес, отчёт читает их через ym:pv:URL
+    if (e === "unlock" && extra && extra.lic) {
+      const dev = (window.matchMedia && matchMedia("(pointer:coarse)").matches) || navigator.maxTouchPoints > 1 ? "phone" : "pc";
+      ym(MUID, "hit", "/telemetry/enter/" + COURSE.id + "/" + extra.lic + "/" + dev + ".html", { title: "telemetry: enter", params: params });
+    }
   } catch (err) {}
 }
 async function codeHash(code) {
