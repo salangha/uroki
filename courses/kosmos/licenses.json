@@ -3,12 +3,6 @@
  "iterations": 200000,
  "licenses": [
   {
-   "id": "17eebbfa",
-   "salt": "57ddf049a809a1ed97eb0afb05144c2d",
-   "wrap": "t+uUg/E/qVHTmE+urmL5iGbbCn0fXporXGwekHW0WvzLflS17+U50pWosfAUm7R0SqWi2pAsr4GShCb1",
-   "iterations": 200000
-  },
-  {
    "id": "3309f2ee",
    "salt": "d23a2287f6815586d7621c108842af89",
    "wrap": "7QlPuuAsUiibGh61wQmFiUTRV8OIYiOZy1MGaB/r6T3ufcum3bIKP6/JsKws0gjxsu4tsGRE72APHgUg",

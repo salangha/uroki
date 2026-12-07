@@ -21,12 +21,6 @@
    "iterations": 200000
   },
   {
-   "id": "37f93d7b",
-   "salt": "fee9dd78345212276b2e2f35d49959b5",
-   "wrap": "60H73jXcfSekOX0DdAMutp1I23x4lA8Wq2ncPk3rt+AsJM/ygUKZl8lF3/aDsmqOFnH84X46OdlhtYTL",
-   "iterations": 200000
-  },
-  {
    "id": "1a5a9fa5",
    "salt": "d500ac7044bf66000076bf397c70d170",
    "wrap": "rZVr/3kKF2OwwG9jN+hKH78BnxNRiWfdfcNQNpv/iBsue5IexZM6DDPai7FpX6yKQHIUy6LEU0k9sP9h",

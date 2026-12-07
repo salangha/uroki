@@ -3,18 +3,6 @@
  "iterations": 200000,
  "licenses": [
   {
-   "id": "4bdc7d8e",
-   "salt": "4e897d070abbff964e7479557de5168f",
-   "wrap": "qGjj6+YLsx3dl+Q+Wy1NJn8RQxScLJT4fbZMwZLZlX2rW3SFvbtl4xouu35PIMNAeHEaGVB2VBW/1F8U",
-   "iterations": 200000
-  },
-  {
-   "id": "6e5f7e3f",
-   "salt": "a64326b2f4b88f1cdf44b969cfc89db5",
-   "wrap": "fYg+mOehuokfb2hBUq7YbKgd/ZYAK30FptPHAUa0m7BFW3zA4rQReoIPuYnCWdo7MoW/tSrDECQIHZmv",
-   "iterations": 200000
-  },
-  {
    "id": "5c63ed8e",
    "salt": "9c50096151b81cb27adbad79dc629342",
    "wrap": "C44Ku5MQwTJbGhaqu8oQTMt4ydPqNmyIiuTQrJUUfPr1r1gm7AFGi1lrN2Cx3JCiDOM56uonffiVLwH9",

@@ -27,12 +27,6 @@
    "iterations": 200000
   },
   {
-   "id": "80127a4c",
-   "salt": "1702d9a9065874cdf6b4b7ccc35561dc",
-   "wrap": "I31BStVyjXxtRtkKZfGaLsmxMXf4A36pHMKIocdfXAb62d9+WkIPZdAWLiQNAlUynFv9wxnKw/BUsXOw",
-   "iterations": 200000
-  },
-  {
    "id": "tester",
    "salt": "544e08b01b04b9b32016b72ffdb89467",
    "wrap": "HrT1i1+U7WL2WN4baoEit2Bx5khk8ynnrnBnGAv5p8zOdDtQmV5+36chEXkBUrOx6pBtcFlFuTtNuU+U",
