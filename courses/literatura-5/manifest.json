@@ -1,7 +1,7 @@
 {
  "course": "literatura-5",
  "title": "Литература. 5 класс",
- "ver": "d882da4a5a5b",
+ "ver": "80a8fe0965d0",
  "entry": "course.html",
  "files": [
   {
@@ -13,8 +13,8 @@
   {
    "path": "js/app.js",
    "bin": "js__app.js.bin",
-   "size": 63939,
-   "sha": "ab6edf548634e8f3c95ec692d7e16cb0ee7187d9ca42abb2d059c69b802d9613"
+   "size": 68563,
+   "sha": "2f3c36d333e80a93ecd4b05a383fda162e5e359c5ed7e668b9c347b5ee12b668"
   },
   {
    "path": "js/data.js",
@@ -25,20 +25,20 @@
   {
    "path": "js/topics-basni.js",
    "bin": "js__topics-basni.js.bin",
-   "size": 6121,
-   "sha": "7470808ea9196e08d12e5b936f6ee3f227dbbd07f3ed9b8bee28966e7417713b"
+   "size": 8046,
+   "sha": "d3cb82de0941d29f6ee78fbd1987d8606dc06861d3e26e6198f08f7de96c814c"
   },
   {
    "path": "js/topics-final.js",
    "bin": "js__topics-final.js.bin",
-   "size": 7026,
-   "sha": "7721b074c32273a34bd7aed46165f6624a5c4524c8461da5cec7a2b2348cf31c"
+   "size": 10763,
+   "sha": "85bfaba04b581cf99de310b2aa71d11e8c952e61d96c90a5ba893addf1752776"
   },
   {
    "path": "js/topics-folklor.js",
    "bin": "js__topics-folklor.js.bin",
-   "size": 8984,
-   "sha": "cc4838b9b982bce015ca376e5d543add05e22cef8eb80336ed210c7458d7432a"
+   "size": 11265,
+   "sha": "c4e11510471292e9b24f71d966e792e4f41623facc8b6fff6240b86ca18a905b"
   },
   {
    "path": "js/topics-gogol.js",
@@ -49,44 +49,44 @@
   {
    "path": "js/topics-lermontov.js",
    "bin": "js__topics-lermontov.js.bin",
-   "size": 12443,
-   "sha": "45fd29cf9cf853cf92aa82fa6ed95c34c6a6d87fc3b9b6c733298ef4a6dddc7d"
+   "size": 15971,
+   "sha": "5bca249d286a939a14f40271a8dc75922704cc6b6d7ffe31bf8007a12ce58545"
   },
   {
    "path": "js/topics-mify.js",
    "bin": "js__topics-mify.js.bin",
-   "size": 9173,
-   "sha": "549f2074b6aace6c51b1a113d25cc76961a8d62a5df6c990929c0748c17bfdc4"
+   "size": 11615,
+   "sha": "c29baac43b994e3d6cd7371045cd5ae9c00fc99c790372dbc5e6d59ff9657227"
   },
   {
    "path": "js/topics-pushkin.js",
    "bin": "js__topics-pushkin.js.bin",
-   "size": 11835,
-   "sha": "804237b6b55fb03cfc49af22d3a170fc025d594beeb8be5dd1ff22fc2992a0f3"
+   "size": 15332,
+   "sha": "d399dd399d173b29b77ac2b60ae5e391cdcf31c4363dd1a79be4c7026cda6f0d"
   },
   {
    "path": "js/topics-skazki.js",
    "bin": "js__topics-skazki.js.bin",
-   "size": 13024,
-   "sha": "6b3355f796886c63c4c2afd98fdebb278d61474a005647a95390ba91fab83243"
+   "size": 16277,
+   "sha": "ce55d35e003a8967338200c5f353e2ad6d127b3027e3338eca099b60d569ed6b"
   },
   {
    "path": "js/topics-turgenev.js",
    "bin": "js__topics-turgenev.js.bin",
-   "size": 7778,
-   "sha": "1ed6d589b528ad9660639124d7698d95871ccaad02c1555e47a532dca3f03561"
+   "size": 9784,
+   "sha": "3deab6ae4c6dd4441257c091964a1789faeb5311d0a5fcf3fe83f0044c93cf96"
   },
   {
    "path": "js/topics-vnekl.js",
    "bin": "js__topics-vnekl.js.bin",
-   "size": 97770,
-   "sha": "d85374213c92e57c4f735fc10d9dc32a8f405fa39f33972be8f4035ab59d40f1"
+   "size": 119853,
+   "sha": "8537618f1295557b1f8265e43011ce666d7a30e7531517542b6c242cece0b92f"
   },
   {
    "path": "js/topics-vvedenie.js",
    "bin": "js__topics-vvedenie.js.bin",
-   "size": 4144,
-   "sha": "1ac01dd9bd58f61a2d07d6176113cf4db76c92565e16a843105e8b5435f4a0ec"
+   "size": 4987,
+   "sha": "8b78b853e0d63e721eb0c683631b3a6d9988e412b1796a76537213b5039b4a84"
   }
  ]
 }

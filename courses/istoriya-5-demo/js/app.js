@@ -203,6 +203,14 @@ function glosFind(term){
   for (var i=0;i<GLOSSARY.length;i++){
     if (norm(GLOSSARY[i].t).indexOf(t)>=0 || t.indexOf(norm(GLOSSARY[i].t))>=0) return GLOSSARY[i];
   }
+  /* грубое совпадение по первым буквам первого слова: «родовые общины» найдёт «Родовая община», «племена» — «Племя» */
+  function stem(s){ var w = s.split(" ")[0]; return w.length>4 ? w.slice(0,4) : w; }
+  var st = stem(t);
+  if (st.length>=4){
+    for (var j=0;j<GLOSSARY.length;j++){
+      if (stem(norm(GLOSSARY[j].t))===st) return GLOSSARY[j];
+    }
+  }
   return null;
 }
 function openGloss(highlightTerm){
@@ -213,9 +221,9 @@ function openGloss(highlightTerm){
     panel.className = "gloss";
     document.body.appendChild(panel);
   }
-  panel.style.display = "block";
+  panel.style.display = "flex"; /* flex, а не block: иначе gloss-list не сжимается и не листается */
   var items = GLOSSARY.slice().sort(function(a,b){ return a.t.localeCompare(b.t,"ru"); });
-  var h = '<div class="gloss-head"><b>📖 Словарь курса</b><button class="btn" id="gloss-close">✕</button></div>'+
+  var h = '<div class="gloss-head"><b>📖 Словарь курса</b><button class="btn" id="gloss-close">✕ Закрыть</button></div>'+
     '<input class="gloss-search" id="gloss-search" placeholder="Поиск термина…">'+
     '<div class="gloss-list" id="gloss-list">';
   items.forEach(function(g,gi){
@@ -224,6 +232,12 @@ function openGloss(highlightTerm){
   h += '</div>';
   panel.innerHTML = h;
   document.getElementById("gloss-close").onclick = function(){ panel.style.display="none"; };
+  if (!panel._esc){ /* Esc тоже закрывает словарь */
+    panel._esc = true;
+    document.addEventListener("keydown", function(ev){
+      if (ev.key==="Escape" && panel.style.display!=="none") panel.style.display="none";
+    });
+  }
   document.getElementById("gloss-search").oninput = function(){
     var q = norm(this.value);
     var rows = panel.querySelectorAll(".gloss-item");
@@ -328,6 +342,17 @@ function renderTopic(){
       else if (b.t==="list"){ h += '<ul class="tlist">'; b.items.forEach(function(it){ h += '<li>'+markTerms(it)+'</li>'; }); h += '</ul>'; }
       else if (b.t==="fact") h += '<div class="tfact">'+markTerms(b.html)+'</div>';
       else if (b.t==="quote") h += '<div class="tquote">«'+esc(b.text)+'»<div class="qsrc">— '+esc(b.src||"")+'</div></div>';
+      else if (b.t==="tl"){ /* лента времени: этапы с эмодзи — на них потом опираются вопросы-цепочки */
+        h += '<div class="tline">';
+        (b.items||[]).forEach(function(it){
+          h += '<div class="tline-item"><div class="tline-em">'+(it.em||"•")+'</div><div class="tline-body">'+
+            (it.y?'<div class="tline-y">'+esc(it.y)+'</div>':'')+
+            '<div class="tline-t">'+esc(it.t)+'</div>'+
+            (it.d?'<div class="tline-d">'+esc(it.d)+'</div>':'')+
+          '</div></div>';
+        });
+        h += '</div>';
+      }
       else if (b.t==="img") h += '<figure class="tfig"><img src="'+b.src+'" alt=""><figcaption>'+esc(b.cap||"")+'</figcaption></figure>';
     });
     h += '</div>';
@@ -455,19 +480,23 @@ function qHtml(q, idx){
     var st = T.qstate;
     var inSeq = {};
     (st.seq||[]).forEach(function(i){ inSeq[i]=true; });
-    h += '<div class="instr">Нажимай карточки в правильном порядке — они встанут в цепочку. Затем «Проверить».</div>';
-    h += '<div class="seqstrip" id="seqstrip">';
+    function chipInn(it, isTl){
+      return (isTl?'<b class="y">'+esc(it.y)+'</b> ':"")+
+        (it.em?'<span class="em">'+it.em+'</span> ':"")+esc(it.t);
+    }
+    h += '<div class="instr">Нажимай карточки по одной, в правильном порядке: каждая встанет в цепочку под своим номером. Затем «Проверить». Ошиблись — нажми на карточку в цепочке, и она вернётся вниз.</div>';
+    h += '<div class="seqstrip ord" id="seqstrip">';
     (st.seq||[]).forEach(function(i,k){
       var it = q.items[i];
-      h += '<span class="chip" data-un="'+k+'"'+(q.type==="timeline"?' data-year="1"':'')+'>'+(q.type==="timeline"?'<b class="y">'+esc(it.y)+'</b> ':"")+esc(it.t)+'</span>';
+      h += '<span class="chip" data-un="'+k+'"'+(q.type==="timeline"?' data-year="1"':'')+'><i class="pos">'+(k+1)+'</i>'+chipInn(it,q.type==="timeline")+'</span>';
     });
     if (!(st.seq||[]).length) h += '<span class="tray-label">Цепочка пуста — нажимай карточки ниже по порядку</span>';
     h += '</div>';
-    h += '<div class="tray">';
+    h += '<div class="tray ord">';
     q._order.forEach(function(i){
       if (!inSeq[i]){
         var it = q.items[i];
-        h += '<span class="chip" data-pick="'+i+'">'+(q.type==="timeline"?'<b class="y">'+esc(it.y)+'</b> ':"")+esc(it.t)+'</span>';
+        h += '<span class="chip" data-pick="'+i+'">'+chipInn(it,q.type==="timeline")+'</span>';
       }
     });
     h += '</div><div class="navrow2"><button class="checkbtn" id="ord-check">✔ Проверить</button>'+
@@ -549,7 +578,8 @@ function bindQuestion(q, idx){
           } else {
             st.wrong = st.wrong||[]; if (st.wrong.indexOf(oi)<0) st.wrong.push(oi);
             render();
-            setFb(false, "❌ "+(o.fb||"Не то. Подумай ещё."));
+            /* неверный выбор не раскрывает ответ: показываем направление мысли (fb варианта или hint вопроса) */
+            setFb(false, "❌ "+(o.fb || q.hint || "Не то. Подумай ещё — в теории этой темы есть ответ."));
           }
         };
       })(opts[i]);
@@ -567,7 +597,10 @@ function bindQuestion(q, idx){
         setFb(true, "✅ "+(q.why||"Верно!"));
         nextBtn("Следующий вопрос →");
       } else {
-        setFb(false, "❌ Не то. Попробуй ещё раз — или возьми подсказку.");
+        st.tries = (st.tries||0)+1;
+        var msg = "❌ Не то. "+(q.hint ? q.hint+" " : "");
+        msg += st.tries>=2 ? "Возьми 💡 подсказку — она покажет первую букву и число знаков." : "Подумай ещё и попробуй снова.";
+        setFb(false, msg);
       }
     }
     document.getElementById("qinput-ok").onclick = check;
@@ -599,7 +632,7 @@ function bindQuestion(q, idx){
           } else {
             st.selLeft=null;
             render();
-            setFb(false, "❌ Не эта пара. Смотри внимательнее.");
+            setFb(false, "❌ Не эта пара. "+(q.hint || "Подумай, к чему слово по смыслу относится, и найди ему пару."));
           }
         };
       })(rights[j]);
@@ -634,7 +667,16 @@ function bindQuestion(q, idx){
         var nb = document.getElementById("qnext");
         if (nb) nb.focus();
       } else {
-        setFb(false, q.type==="syllables" ? "❌ Слово собрано неверно — проверь слоги ещё раз." : "❌ Порядок не тот — поправь цепочку и проверь снова.");
+        /* не называем правильный порядок — показываем, сколько карточек уже на своих местах, и направление мысли */
+        var msg = "❌ ";
+        if (q.type==="ordering" || q.type==="timeline"){
+          var fixed = 0;
+          seq.forEach(function(v,k){ if (v===k) fixed++; });
+          if (seq.length<q.items.length) msg += "В цепочке пока не все карточки. ";
+          msg += "На своих местах: "+fixed+" из "+q.items.length+". ";
+        }
+        msg += q.hint ? q.hint : (q.type==="syllables" ? "Проверь слоги ещё раз." : "Подумай, что было самым ранним, и поправь цепочку.");
+        setFb(false, msg);
       }
     };
   }
@@ -663,7 +705,8 @@ function bindQuestion(q, idx){
           } else {
             st.selItem=null;
             render();
-            setFb(false, "❌ Не в эту корзину. Подумай.");
+            /* не раскрываем правильную корзину: даём направление (поле no у карточки или hint вопроса) */
+            setFb(false, "❌ Не в эту корзину. "+(it.no || q.hint || "Подумай, к какой группе это относится по смыслу."));
           }
         };
       })(bins[j3]);
@@ -704,7 +747,9 @@ function bindQuestion(q, idx){
         st.misses = st.misses||[];
         st.misses.push({x:fx,y:fy});
         render();
-        setFb(false, "Мимо. Ищи внимательнее!");
+        /* мимо — но не называем место: даём направление (dir искомой точки или hint вопроса) */
+        var tg = spots[st.targetIdx||0];
+        setFb(false, "Мимо. "+(tg && tg.dir ? tg.dir : (q.hint || "Ищи внимательнее!")));
       }
     };
   }

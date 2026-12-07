@@ -11,15 +11,11 @@ const app = document.getElementById('app');
 const DEMO = !!window.DEMO_MODE;
 const PAY_URL = window.DEMO_PAY_URL || "../";
 const FREE_TOPICS = window.DEMO_FREE_TOPICS || [];
-/* Режим тестировщика: общий код TEST-… — флаг pw-tester ставит страница-замок
-   любого платного курса. В демо тестировщику открыты все параграфы, в тестах —
-   все вопросы темы. */
-const TESTER = (() => { try { return localStorage.getItem('pw-tester') === '1'; } catch (e) { return false; } })();
 const topTitle = document.getElementById('topTitle');
 const btnHome = document.getElementById('btnHome');
 const btnGlossary = document.getElementById('btnGlossary');
 
-const state = { view: 'home', topic: null, page: 0, questions: [], qi: 0, score: 0, results: [], answered: false, currentTopicId: null };
+const state = { view: 'home', topic: null, page: 0, questions: [], qi: 0, score: 0, results: [], answered: false, qRecorded: false, qWrong: false, currentTopicId: null };
 
 /* ---------- утилиты ---------- */
 function shuffle(arr) {
@@ -56,21 +52,20 @@ function progLoad() {
 function progSave(p) {
   try { localStorage.setItem('geo56v2-progress', JSON.stringify(p)); } catch (e) {}
 }
-const PASS_PCT = 86; /* минимальный % для зачёта параграфа */
 function markDone(topicId, pct) {
   const p = progLoad();
   p.done = p.done || {}; p.best = p.best || {};
-  const wasDone = !!p.done[topicId];
-  if (wasDone || pct >= PASS_PCT) p.done[topicId] = true;
+  const first = !p.done[topicId];
+  p.done[topicId] = true;
   if (!p.best[topicId] || p.best[topicId] < pct) p.best[topicId] = pct;
   progSave(p);
-  return { first: !wasDone && pct >= PASS_PCT, passed: pct >= PASS_PCT };
+  return { first: first };
 }
 
 /* ---------- режим учителя (пароль) ---------- */
 function isTeacher() {
   const p = progLoad();
-  return !!p.teacher || TESTER;   // тестировщик: всё открыто
+  return !!p.teacher;
 }
 function setTeacher(on) {
   const p = progLoad();
@@ -115,7 +110,7 @@ function currentTopicNode() {
 }
 function nodeState(n) {
   const p0 = progLoad();
-  if (DEMO && !TESTER && FREE_TOPICS.indexOf(n.topicId) < 0) {
+  if (DEMO && FREE_TOPICS.indexOf(n.topicId) < 0) {
     return (p0.done || {})[n.topicId] ? 'done' : 'pay';   // демо: платные узлы видны всегда
   }
   if ((p0.done || {})[n.topicId]) return 'done';
@@ -167,7 +162,7 @@ function renderCourse() {
   const H = rows * rowH + 20;
   let doneCount = topicsDoneCount();
   let total = contentNodes().length;
-  if (DEMO && !TESTER) {
+  if (DEMO) {
     total = contentNodes().filter(function (n) { return FREE_TOPICS.indexOf(n.topicId) >= 0; }).length;
     const p0 = progLoad();
     doneCount = contentNodes().filter(function (n) { return FREE_TOPICS.indexOf(n.topicId) >= 0 && (p0.done || {})[n.topicId]; }).length;
@@ -195,8 +190,8 @@ function renderCourse() {
   let html = '<div class="course-head">' +
     '<div class="course-title">🌍 Тропа уроков географии</div>' +
     '<div class="course-sub">Пройдено: <b>' + doneCount + '</b> из ' + total + (DEMO ? ' бесплатных' : '') + '</div>' +
-    (DEMO && !TESTER ? '<div class="demo-banner">🆓 Бесплатная демо-версия: открыт первый параграф и урок-игра «Один день плавания Магеллана». Полный курс — <b>55 параграфов</b>. <a href="' + PAY_URL + '">Открыть полный курс →</a></div>' : '') +
-    (isTeacher() ? '<div class="course-legend" style="color:#2f855a;font-weight:700">🎓 ' + (TESTER ? 'Режим тестировщика: все параграфы открыты, в тестах — все вопросы темы' : 'Режим учителя: все параграфы открыты для свободного просмотра') + '</div>' : '') +
+    (DEMO ? '<div class="demo-banner">🆓 Бесплатная демо-версия: открыт первый параграф и урок-игра «Один день плавания Магеллана». Полный курс — <b>55 параграфов</b>. <a href="' + PAY_URL + '">Открыть полный курс →</a></div>' : '') +
+    (isTeacher() ? '<div class="course-legend" style="color:#2f855a;font-weight:700">🎓 Режим учителя: все параграфы открыты для свободного просмотра</div>' : '') +
     '<div class="course-legend">🟢 сдан · 🔵 открыт · 💳 по коду · ⚪ пока закрыт. Коснись кружка, чтобы начать.</div>' +
     '</div>' +
     '<div class="trail" style="height:' + H + 'px">' +
@@ -214,7 +209,7 @@ function renderCourse() {
 function nodeClick(id) {
   const n = NODES.find(function (x) { return x.id === id; });
   if (!n) return;
-  if (DEMO && !TESTER && FREE_TOPICS.indexOf(n.topicId) < 0) {
+  if (DEMO && FREE_TOPICS.indexOf(n.topicId) < 0) {
     location.href = PAY_URL;                              // платные узлы демо -> замок курса
     return;
   }
@@ -425,13 +420,6 @@ function startTest() {
   const p = progLoad();
   /* вопросы темы */
   const own = shuffle(state.topic.questions.slice());
-  /* тестировщику: все вопросы темы по порядку, без повторений из других тем */
-  if (TESTER) {
-    state.questions = state.topic.questions.slice();
-    state.qi = 0; state.score = 0; state.results = []; state.answered = false;
-    renderQuestion();
-    return;
-  }
   /* подмешиваем повторение из уже сданных тем (принцип Дуолинго) */
   const doneTopics = TOPICS.filter(function (t) {
     return t.id !== state.topic.id && t.questions.length && (p.done || {})[t.id];
@@ -464,6 +452,8 @@ function termChip(id) {
 function renderQuestion() {
   const q = state.questions[state.qi];
   state.answered = false;
+  state.qRecorded = false;
+  state.qWrong = false;
   setHeader(state.topic.icon + ' Тест', true);
   let html = progressHtml();
   html += '<div class="q-card"><div class="q-text">' + termify(q.text) + '</div>';
@@ -476,7 +466,6 @@ function renderQuestion() {
   else if (q.type === 'image') html += '<div class="duo clickable" id="imgBox"></div>';
   else if (q.type === 'match') html += '<div class="match-hint">👆 Коснись карточки слева, затем её пары справа. Пары одного цвета.</div><div id="matchBox"></div>';
   else if (q.type === 'sentence') html += '<div class="match-hint">👆 Коснись слов в нужном порядке — они соберутся в предложение.</div><div id="sentenceBox"></div>';
-else if (q.type === 'syllables') html += '<div class="match-hint">👆 Собери слово из слогов по порядку — лишние слоги не нужны!</div><div id="sentenceBox"></div>';
   else if (q.type === 'ordering') html += '<div class="match-hint">' + (q.timeline ? '🕐 От раннего к позднему:' : '👆 Коснись пунктов в правильном порядке:') + '</div><div id="orderingBox" class="' + (q.timeline ? 'timeline' : '') + '"></div>';
   else if (q.type === 'input') html += '<div id="inputBox"></div>';
   else if (q.type === 'why') html += '<div class="map-hint">👆 Коснись карточки, затем корзины.</div><div id="whyTray" class="why-tray"></div><div id="whyBins" class="why-bins"></div><div class="fb-line" id="fbLine"></div>';
@@ -494,11 +483,18 @@ else if (q.type === 'syllables') html += '<div class="match-hint">👆 Собе�
       b.textContent = o.t;
       b.addEventListener('click', function () {
         if (state.answered) return;
+        if (!o.correct) {
+          /* неверный выбор не завершает вопрос: вариант гаснет, показываем направление, можно пробовать дальше */
+          b.disabled = true;
+          b.classList.add('no');
+          recordWrong(q);
+          showWrongFeedback(q);
+          return;
+        }
         Array.prototype.forEach.call(box.children, function (x) {
           x.disabled = true;
           if (x.textContent === q.options[q.correct]) x.classList.add('ok');
         });
-        if (!o.correct) b.classList.add('no');
         finishAnswer(o.correct, o.t, q.options[q.correct]);
       });
       box.appendChild(b);
@@ -515,17 +511,22 @@ else if (q.type === 'syllables') html += '<div class="match-hint">👆 Собе�
       f.innerHTML = '<img src="' + im.src + '" alt=""><figcaption>' + im.label + '</figcaption>';
       f.addEventListener('click', function () {
         if (state.answered) return;
+        if (!im.correct) {
+          f.classList.add('no');
+          recordWrong(q);
+          showWrongFeedback(q);
+          return;
+        }
         Array.prototype.forEach.call(box.children, function (x) {
-          if (x === f) x.classList.add(!!im.correct ? 'ok' : 'no');
-          else if (x.querySelector('img').getAttribute('src') === q.images.find(function (i2) { return i2.correct; }).src) x.classList.add('ok');
+          x.disabled = true;
+          if (x.querySelector('img').getAttribute('src') === q.images.find(function (i2) { return i2.correct; }).src) x.classList.add('ok');
         });
-        finishAnswer(!!im.correct, im.name, q.correctText);
+        finishAnswer(true, im.name, q.correctText);
       });
       box.appendChild(f);
     });
   } else if (q.type === 'match') renderMatch(q);
   else if (q.type === 'sentence') renderSentence(q);
-else if (q.type === 'syllables') renderSentence(Object.assign({}, q, { words: q.parts }));
   else if (q.type === 'ordering') renderOrdering(q);
   else if (q.type === 'input') renderInput(q);
   else if (q.type === 'why') renderWhy(q);
@@ -537,9 +538,38 @@ function finishAnswer(ok, chosenText, correctText) {
   if (state.answered) return;
   state.answered = true;
   const q = state.questions[state.qi];
-  state.results.push({ text: q.text, ok: ok, correctText: correctText, explain: q.explain });
-  if (ok) state.score++;
+  /* в зачёт идёт первая попытка: если ошибались — результат уже записан, повторное верное решение очков не добавляет */
+  if (!state.qRecorded) {
+    state.qRecorded = true;
+    state.results.push({ text: q.text, ok: true, correctText: correctText, explain: q.explain });
+    state.score++;
+  }
   showFeedback(ok, chosenText, correctText, q.explain, q.term);
+}
+
+/* первый неверный ответ фиксируем (он попадёт в разбор ошибок), но вопрос не закрываем */
+function recordWrong(q) {
+  state.qWrong = true;
+  if (!state.qRecorded) {
+    state.qRecorded = true;
+    let ct = q.correctText || '';
+    if (!ct && q.type === 'choice' && q.options) ct = q.options[q.correct];
+    state.results.push({ text: q.text, ok: false, correctText: ct, explain: q.explain });
+  }
+}
+
+/* направление мысли без раскрытия ответа */
+function showWrongFeedback(q, extra) {
+  const fb = document.getElementById('feedback');
+  const hint = q.hint || extra || 'Перечитай страницы теории этой темы — там есть всё, что нужно для ответа.';
+  fb.innerHTML =
+    '<div class="verdict no">🤔 Не то — но это не конец! Поправь ответ и проверь снова.</div>' +
+    '<div class="explain">' + termify(hint) + '</div>' +
+    (q.term ? termChip(q.term) : '');
+  bindTermLinks(fb);
+  const chip = fb.querySelector('.term-chip');
+  if (chip) chip.addEventListener('click', function () { openGlossary(q.term); });
+  fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function showFeedback(ok, chosenText, correctText, explain, termId) {
@@ -550,13 +580,10 @@ function showFeedback(ok, chosenText, correctText, explain, termId) {
     explain = explain.replace('{dir}', q._correctName.toLowerCase());
   }
   fb.innerHTML =
-    '<div class="verdict ' + (ok ? 'ok' : 'no') + '">' + (ok ? '🎉 Верно!' : '🤔 Неверно. Правильный ответ: ' + correctText) + '</div>' +
+    '<div class="verdict ok">' + (state.qWrong ? '🎉 Верно — дошёл сам! (не с первой попытки: в зачёт идёт первая)' : '🎉 Верно!') + '</div>' +
     '<div class="explain">' + termify(explain) + '</div>' +
-    (termId && !ok ? termChip(termId) : '') +
     '<div class="center"><button class="big-btn green" id="nextQ">' + (last ? '🏁 К результатам' : 'Далее →') + '</button></div>';
   bindTermLinks(fb);
-  const chip = fb.querySelector('.term-chip');
-  if (chip) chip.addEventListener('click', function () { openGlossary(termId); });
   document.getElementById('nextQ').addEventListener('click', function () {
     if (last) showResult();
     else { state.qi++; renderQuestion(); }
@@ -643,14 +670,20 @@ function renderMatch(q) {
       box.querySelector('[data-ri="' + ri + '"]').style.borderColor = color;
       if (!good) ok = false;
     });
-    finishAnswer(ok, '', q.correctText);
+    if (!ok) {
+      /* красные линии показывают, какие пары не сходятся: разъедини их и пересобери */
+      recordWrong(q);
+      showWrongFeedback(q, 'Красные пары не сходятся. Нажми на карточку слева, чтобы разъединить пару, и подбери другую.');
+      return;
+    }
+    finishAnswer(true, '', q.correctText);
   });
 }
 
 /* ---------- тип: СОБЕРИ ПРЕДЛОЖЕНИЕ ---------- */
 function renderSentence(q) {
   const box = document.getElementById('sentenceBox');
-  const pool = shuffle(q.words.map(function (w, i) { return { w: w, id: i }; }).concat((q.decoys || []).map(function (w, i) { return { w: w, id: 1000 + i }; })));
+  const pool = shuffle(q.words.map(function (w, i) { return { w: w, id: i }; }));
   const slots = q.words.map(function () { return null; });
   box.innerHTML =
     '<div class="slots sent" id="sentSlots"></div>' +
@@ -689,8 +722,19 @@ function renderSentence(q) {
     if (state.answered) return;
     const built = slots.map(function (s) { return s.w; }).join(' ');
     const ok = built === q.words.join(' ');
-    slotsEl.classList.add(ok ? 'all-ok' : 'all-no');
-    finishAnswer(ok, built, q.correctText);
+    if (!ok) {
+      slotsEl.classList.remove('all-ok');
+      slotsEl.classList.add('all-no');
+      recordWrong(q);
+      /* подсказка: слова, которые стоят уже на своих местах, не называем целиком — только их количество */
+      let fixed = 0;
+      slots.forEach(function (s, i) { if (norm(s.w) === norm(q.words[i])) fixed++; });
+      showWrongFeedback(q, 'Пока на своих местах слов: ' + fixed + ' из ' + q.words.length + '. ' + (q.hint || 'Перечитай определение в теории и переставь слова.'));
+      return;
+    }
+    slotsEl.classList.remove('all-no');
+    slotsEl.classList.add('all-ok');
+    finishAnswer(true, built, q.correctText);
   });
   repaint();
 }
@@ -723,6 +767,7 @@ function renderOrdering(q) {
     slots.forEach(function (s, i) {
       const body = box.querySelector('[data-body="' + i + '"]');
       const slotEl = box.querySelector('[data-slot="' + i + '"]');
+      slotEl.classList.remove('row-ok', 'row-no'); /* метки прошлой проверки гаснут, как только меняешь раскладку */
       if (s === null) { body.innerHTML = '&nbsp;'; slotEl.classList.remove('filled'); }
       else { body.innerHTML = bodyHtml(s.w); slotEl.classList.add('filled'); }
     });
@@ -751,12 +796,20 @@ function renderOrdering(q) {
   document.getElementById('ordCheck').addEventListener('click', function () {
     if (state.answered) return;
     let ok = true;
+    let fixed = 0;
     slots.forEach(function (s, i) {
       const good = s.id === i;
       box.querySelector('[data-slot="' + i + '"]').classList.add(good ? 'row-ok' : 'row-no');
+      if (good) fixed++;
       if (!good) ok = false;
     });
-    finishAnswer(ok, '', q.correctText);
+    if (!ok) {
+      /* зелёные/красные метки строк показывают, какие шаги на месте; порядок не раскрываем */
+      recordWrong(q);
+      showWrongFeedback(q, 'На своих местах: ' + fixed + ' из ' + slots.length + '. Зелёная строка — шаг стоит верно, красную надо переставить. ' + (q.hint || ''));
+      return;
+    }
+    finishAnswer(true, '', q.correctText);
   });
   repaint();
 }
@@ -774,9 +827,19 @@ function renderInput(q) {
     const val = norm(field.value);
     if (!val) { toast('Сначала впиши ответ ✍️'); return; }
     const ok = q.accept.map(norm).indexOf(val) >= 0;
-    field.disabled = true;
-    field.classList.add(ok ? 'inp-ok' : 'inp-no');
-    finishAnswer(ok, field.value, q.accept[0]);
+    if (ok) {
+      field.disabled = true;
+      field.classList.add('inp-ok');
+      finishAnswer(true, field.value, q.accept[0]);
+    } else {
+      /* не закрываем вопрос: поле остаётся редактируемым, показываем направление */
+      field.classList.remove('inp-no');
+      void field.offsetWidth;
+      field.classList.add('inp-no');
+      recordWrong(q);
+      showWrongFeedback(q);
+      field.focus();
+    }
   });
   field.addEventListener('keydown', function (ev) {
     if (ev.key === 'Enter') document.getElementById('inputCheck').click();
@@ -807,15 +870,17 @@ function renderMap(q) {
     const ok = targets.indexOf(t.dataset.id) >= 0;
     const chosen = t.dataset.name;
     const target = MAP_REGIONS.find(function (r) { return r.id === targets[0]; });
-    t.classList.add(ok ? 'hit-ok' : 'hit-no');
     if (!ok) {
-      targets.forEach(function (tid) {
-        const tp = svg.querySelector('[data-id="' + tid + '"]');
-        if (tp) tp.classList.add('hit-ok');
-      });
+      /* мимо: помечаем только нажатое и даём пробовать дальше, правильный регион не подсвечиваем */
+      svg.querySelectorAll('.region.hit-no').forEach(function (p) { p.classList.remove('hit-no'); });
+      t.classList.add('hit-no');
+      recordWrong(q);
+      showWrongFeedback(q, (q.hint || 'Найди на карте «адрес» из вопроса: относительно экватора, меридианов и известных тебе объектов.'));
+      return;
     }
+    t.classList.add('hit-ok');
     svg.querySelectorAll('.region').forEach(function (p) { p.style.pointerEvents = 'none'; });
-    finishAnswer(ok, chosen, target.name);
+    finishAnswer(true, chosen, target.name);
   });
 }
 
@@ -849,12 +914,19 @@ function renderCoordQuestion(q) {
     const vy = (ev.clientY - rect.top) / rect.height * 500;
     const [tx, ty] = project(q.target[0], q.target[1]);
     const ok = Math.hypot(vx - tx, vy - ty) <= tol;
-    const marks = '<circle cx="' + vx.toFixed(1) + '" cy="' + vy.toFixed(1) + '" r="10" fill="' + (ok ? '#38a169' : '#e53e3e') + '" stroke="#fff" stroke-width="3"/>' +
+    if (!ok) {
+      svg.querySelectorAll('.coord-mark').forEach(function (m) { m.remove(); });
+      svg.insertAdjacentHTML('beforeend', '<circle class="coord-mark" cx="' + vx.toFixed(1) + '" cy="' + vy.toFixed(1) + '" r="10" fill="#e53e3e" stroke="#fff" stroke-width="3"/>');
+      recordWrong(q);
+      showWrongFeedback(q, (q.hint || 'Вспомни правило отсчёта: широта — от экватора к полюсам, долгота — от нулевого меридиана. Пройдись по сетке шаг за шагом.'));
+      return;
+    }
+    const marks = '<circle cx="' + vx.toFixed(1) + '" cy="' + vy.toFixed(1) + '" r="10" fill="#38a169" stroke="#fff" stroke-width="3"/>' +
       '<circle cx="' + tx.toFixed(1) + '" cy="' + ty.toFixed(1) + '" r="12" fill="none" stroke="#38a169" stroke-width="4"/>' +
       '<circle cx="' + tx.toFixed(1) + '" cy="' + ty.toFixed(1) + '" r="5" fill="#38a169"/>';
     svg.insertAdjacentHTML('beforeend', marks);
     svg.querySelector('.coord-tap').style.pointerEvents = 'none';
-    finishAnswer(ok, Math.round(vx / 1000 * 360 - 180) + '° / ' + Math.round(90 - vy / 500 * 180) + '°', q.correctText);
+    finishAnswer(true, Math.round(vx / 1000 * 360 - 180) + '° / ' + Math.round(90 - vy / 500 * 180) + '°', q.correctText);
   });
 }
 
@@ -869,16 +941,24 @@ function renderRouteQuestion(q) {
       const tr = TRAVELERS.find(function (t) { return t.id === el.dataset.traveler; });
       if (!tr) return;
       const ok = tr.id === q.target;
+      if (!ok) {
+        svg.querySelectorAll('.route-line.hl').forEach(function (l) {
+          if (l.dataset.traveler === tr.id) l.setAttribute('stroke', '#e53e3e');
+          else { l.classList.remove('hl'); }
+        });
+        recordWrong(q);
+        showWrongFeedback(q, (q.hint || 'Перечитай в теории, где начал и где закончил путь этот путешественник, и сравни с маршрутами на карте.'));
+        return;
+      }
       svg.querySelectorAll('.route-line').forEach(function (l) {
-        const good = l.dataset.traveler === q.target;
-        if (good || l.dataset.traveler === tr.id) {
+        if (l.dataset.traveler === q.target) {
           l.classList.add('hl');
-          l.setAttribute('stroke', good ? '#38a169' : '#e53e3e');
+          l.setAttribute('stroke', '#38a169');
           l.setAttribute('opacity', '1');
         }
       });
       svg.querySelectorAll('.route-hit').forEach(function (h) { h.style.pointerEvents = 'none'; h.style.display = 'none'; });
-      finishAnswer(ok, tr.name, q.correctText);
+      finishAnswer(true, tr.name, q.correctText);
     });
   });
 }
@@ -917,10 +997,16 @@ function renderCompass(q) {
     b.innerHTML = '<span class="dir-letter">' + n + '</span> ' + full[i];
     b.addEventListener('click', function () {
       if (state.answered) return;
+      if (i !== correctIdx) {
+        b.disabled = true;
+        b.classList.add('no');
+        recordWrong(q);
+        showWrongFeedback(q, (q.hint || 'Стрелка показывает НАПРАВЛЕНИЕ: представь, что ты стоишь в центре компаса и смотришь, куда указывает красный конец.'));
+        return;
+      }
       Array.prototype.forEach.call(box2.children, function (x) { x.disabled = true; });
       box2.children[correctIdx].classList.add('ok');
-      if (i !== correctIdx) b.classList.add('no');
-      finishAnswer(i === correctIdx, full[i], q._correctName);
+      finishAnswer(true, full[i], q._correctName);
     });
     box2.appendChild(b);
   });
@@ -943,14 +1029,14 @@ function showResult() {
     '<div class="result-face">' + face + '</div>' +
     '<div class="result-score">Правильных ответов: ' + state.score + ' из ' + total + ' (' + pct + '%)</div>' +
     '<div class="result-word">' + word + '</div>' +
-    (res.first ? '<div class="result-unlock">🎉 Следующий параграф открыт!</div>' : (res.passed ? '' : '<div class="result-unlock" style="background:#fff4e0;color:#8a5800">🔒 Для перехода дальше нужно набрать не меньше ' + PASS_PCT + '% — пройди тест ещё раз!</div>')) +
+    (res.first ? '<div class="result-unlock">🎉 Следующий параграф открыт!</div>' : '') +
     '</div>';
   const wrong = state.results.filter(function (r) { return !r.ok; });
   if (wrong.length) {
     html += '<h2 class="result-h">Разбор ошибок</h2>';
     wrong.forEach(function (r) {
       html += '<div class="mistake"><div class="mistake-q">' + r.text + '</div>' +
-        '<div class="mistake-a">✅ Правильный ответ: <b>' + r.correctText + '</b></div>' +
+        '<div class="mistake-a">' + (r.correctText ? '✅ Правильный ответ: <b>' + r.correctText + '</b>' : '❌ Ответили неверно с первой попытки') + '</div>' +
         '<div class="mistake-e">' + termify(r.explain) + '</div></div>';
     });
   }
@@ -985,10 +1071,10 @@ function closeGlossary() {
 function renderGlossary(highlightId) {
   const search = document.getElementById('glossSearch');
   if (highlightId) search.value = '';
-  const q = norm(search.value || '').trim();
+  const q = (search.value || '').trim().toLowerCase();
   const list = document.getElementById('glossList');
-  const items = GLOSSARY.slice().sort(function (a, b) { return a.term.localeCompare(b.term, 'ru'); }).filter(function (g) {
-    return !q || norm(g.term).includes(q) || norm(g.def).includes(q);
+  const items = GLOSSARY.filter(function (g) {
+    return !q || g.term.toLowerCase().includes(q) || g.def.toLowerCase().includes(q);
   });
   list.innerHTML = items.map(function (g) {
     return '<div class="gloss-item' + (g.id === highlightId ? ' gloss-active' : '') + '" id="gl-' + g.id + '">' +

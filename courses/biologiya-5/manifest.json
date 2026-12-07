@@ -1,7 +1,7 @@
 {
  "course": "biologiya-5",
  "title": "Биология. Введение в живой мир",
- "ver": "770d8f95d688",
+ "ver": "3a53265eebf0",
  "entry": "course.html",
  "files": [
   {
@@ -13,8 +13,8 @@
   {
    "path": "js/app.js",
    "bin": "js__app.js.bin",
-   "size": 72929,
-   "sha": "3b4818f12aca1f39a0f9898e49aab9883be5d674ab91504a2c8788503b0ca560"
+   "size": 77425,
+   "sha": "ac0baabbf0d5a71a715e24f52e0f9deecd064d220bebe16d30207bb0626c47ca"
   },
   {
    "path": "js/data.js",
@@ -25,56 +25,56 @@
   {
    "path": "js/topics-chelovek.js",
    "bin": "js__topics-chelovek.js.bin",
-   "size": 6476,
-   "sha": "6d53f87a62805a5e6c75203c17c077cddd7030b557a327a4df1a3098292e5fb6"
+   "size": 7824,
+   "sha": "e154e9afa1000d98b8677616755cff63677fc0bbe1ac8f05645c0e166d88f2d6"
   },
   {
    "path": "js/topics-final.js",
    "bin": "js__topics-final.js.bin",
-   "size": 8191,
-   "sha": "125e1e1e3b71dd648fa5eef741df7d3551a3535344ac4c018059e591ae7391de"
+   "size": 11767,
+   "sha": "c419b8f7b1641c3754196156ec855294136f16d446b242bfa017ea77b5df56f5"
   },
   {
    "path": "js/topics-lab.js",
    "bin": "js__topics-lab.js.bin",
-   "size": 16105,
-   "sha": "6cf8102818b48b108a43fd20144801d2beec5fd91d03cb1075f40bd1e4776ef3"
+   "size": 20513,
+   "sha": "81e85294ed34a0e6b76a361a211029e96b46f8ae2143447bb37ceb2003bb45e0"
   },
   {
    "path": "js/topics-levenguk.js",
    "bin": "js__topics-levenguk.js.bin",
-   "size": 10238,
-   "sha": "d53ad40c26facc13528ece1f892865e67e78ad159056e1430ce19e948ea14143"
+   "size": 12152,
+   "sha": "e5c04310b70e504d9ad557944a6195f72f45cd51e90d172a8da1f49f104cd3f8"
   },
   {
    "path": "js/topics-mnogo.js",
    "bin": "js__topics-mnogo.js.bin",
-   "size": 22631,
-   "sha": "892061826f080db31b8806cb08e43e9364682817a829a7cffd47ab332f6a254c"
+   "size": 27378,
+   "sha": "b6883c925b1b8cc3fa61728ade454a10d172f146c05a209a25781881dfbbce9b"
   },
   {
    "path": "js/topics-opred.js",
    "bin": "js__topics-opred.js.bin",
-   "size": 8459,
-   "sha": "567b987e07d3555c8c72a73fac467cd4d6604a776165e2767399ad66474b0565"
+   "size": 10119,
+   "sha": "4999bb16a1cba2a49a780708d0ca736c009c17fc43eb87e16696b1bcee18f6e9"
   },
   {
    "path": "js/topics-soob.js",
    "bin": "js__topics-soob.js.bin",
-   "size": 7435,
-   "sha": "300b8d9de2565fa321addadef0d27fdb6cc1aeb9e9ac0c531b0a3a3c425cebf0"
+   "size": 8839,
+   "sha": "9311e3da0611ebcbeae1c392874e979e6e43e1860013b872fa55cccc7c96b8db"
   },
   {
    "path": "js/topics-sreda.js",
    "bin": "js__topics-sreda.js.bin",
-   "size": 4056,
-   "sha": "6d2aace6c0bdf05900cdee9eee6527469d003f1e0569e92f21c538ed296556bd"
+   "size": 5024,
+   "sha": "cff391fa8cff95da349886646379876bfbf4d5d3f3a8bfd75d3d8a68976b3a72"
   },
   {
    "path": "js/topics-vvedenie.js",
    "bin": "js__topics-vvedenie.js.bin",
-   "size": 18777,
-   "sha": "037d01c8f38fb54e860ba21717adb4f4a8b6e07d48793c252f705637760797dc"
+   "size": 23316,
+   "sha": "8c9c49a3a54c0bed41c071bc9177caa5ef5269325ba0f3d49919af59b85c9656"
   }
  ]
 }

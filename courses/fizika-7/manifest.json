@@ -1,7 +1,7 @@
 {
  "course": "fizika-7",
  "title": "Физика 7 · Тропа уроков",
- "ver": "324d99de5927",
+ "ver": "97f0ccad0bf8",
  "entry": "course.html",
  "files": [
   {
@@ -13,8 +13,8 @@
   {
    "path": "js/app.js",
    "bin": "js__app.js.bin",
-   "size": 45357,
-   "sha": "4c9380e50486279a2f83ae460d320bbe53e8716af8cc272b8147ec8d13e08503"
+   "size": 49384,
+   "sha": "b90e803ac5a74a56f9982317f9bbf9ef475375e13ee757ae3233a90b6d3626f0"
   },
   {
    "path": "js/data.js",
@@ -25,56 +25,56 @@
   {
    "path": "js/topic-01.js",
    "bin": "js__topic-01.js.bin",
-   "size": 40019,
-   "sha": "67011faff979cea48bfeb21873eceac6d36afe3f174267518781f9f39a944f40"
+   "size": 45932,
+   "sha": "e6d7c2d09234cf9b816c2bad0f336fef8e0ee0e635df14c089516660010c1163"
   },
   {
    "path": "js/topic-02.js",
    "bin": "js__topic-02.js.bin",
-   "size": 31515,
-   "sha": "ebc0bc5c690fc8d5040c639c89e7422a29d7ccb94d6d1d1a1ca1483a526f059c"
+   "size": 35626,
+   "sha": "dd075aa2110f659a8e8dc8b60b77b079cf59df464501959dfce1f13fea9322e7"
   },
   {
    "path": "js/topic-03.js",
    "bin": "js__topic-03.js.bin",
-   "size": 35290,
-   "sha": "ab14a63d611dcf756eb975c3b2666353f919490305b379ee34ca5f9f1bee2865"
+   "size": 40379,
+   "sha": "546192f62ae77f5eec8b90976749b0d016fb550eb29c060fb574357ad0ca0912"
   },
   {
    "path": "js/topic-04.js",
    "bin": "js__topic-04.js.bin",
-   "size": 35600,
-   "sha": "93c55089999058bfb40bd7c9a2312958154895c442903472e3c47bb794d3a253"
+   "size": 41414,
+   "sha": "9c1c40b646e3282b0fff25ef71b7495f68d8b9abe584ea66a4fca4565e5c92f5"
   },
   {
    "path": "js/topic-05.js",
    "bin": "js__topic-05.js.bin",
-   "size": 33244,
-   "sha": "4e290c538121f394e66a9c8bb2e1592b7fc391512a0c3b0ec7beddca629600d2"
+   "size": 37430,
+   "sha": "a8de1e82f5cef43fd10ca8916f50952e7ac8e957164f3fb32bebb256abdfda0d"
   },
   {
    "path": "js/topic-06.js",
    "bin": "js__topic-06.js.bin",
-   "size": 28051,
-   "sha": "ed3809ba4d43748db72f404122869464bc7273e31b42ea50964af41f0aa9c2d6"
+   "size": 31301,
+   "sha": "ee76c2f047878ffe159007a5482e048229d9b67fab1e8daddb05e840d0cf1ac4"
   },
   {
    "path": "js/topic-07.js",
    "bin": "js__topic-07.js.bin",
-   "size": 36740,
-   "sha": "e7426bf00ede66ee0a765bb3e5470acf0a5b2b094e3153c36c004015c58ef042"
+   "size": 40861,
+   "sha": "0592a2d51a7d6978c81711e77c9a3b3f4652b0094115e1677576efb002cb21ac"
   },
   {
    "path": "js/topic-08.js",
    "bin": "js__topic-08.js.bin",
-   "size": 39483,
-   "sha": "fa605a1ea62ce398f50eba69f79329610039e91f6cd9f54031a679212b373bbd"
+   "size": 43633,
+   "sha": "2bfc3f364fa7d1adfcf816455f859c6e2c5e749f54ef3d983a167966aa2b2db6"
   },
   {
    "path": "js/topic-09.js",
    "bin": "js__topic-09.js.bin",
-   "size": 21350,
-   "sha": "6127fb0f7cbfe7f5eead521e52abdbf8e8025fdecf02c704d04f55b5ed7382a6"
+   "size": 25031,
+   "sha": "e43f7950b914fa2d36cc547ebb4f5274fe1322bc363b9c4ad7c07395885e1430"
   }
  ]
 }
