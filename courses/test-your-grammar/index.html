@@ -106,7 +106,7 @@ function track(e, extra) {
     // licId и устройство зашиты в адрес, отчёт читает их через ym:pv:URL
     if (e === "unlock" && extra && extra.lic) {
       const dev = (window.matchMedia && matchMedia("(pointer:coarse)").matches) || navigator.maxTouchPoints > 1 ? "phone" : "pc";
-      ym(MUID, "hit", "/telemetry/enter/" + COURSE.id + "/" + extra.lic + "/" + dev + ".html", { title: "telemetry: enter", params: params });
+      ym(MUID, "hit", "/uroki/telemetry/enter/" + COURSE.id + "/" + extra.lic + "/" + dev + ".html", { title: "telemetry: enter", params: params });
     }
   } catch (err) {}
 }

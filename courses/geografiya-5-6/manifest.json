@@ -1,14 +1,14 @@
 {
  "course": "geografiya-5-6",
  "title": "География 5–6 · Тропа уроков",
- "ver": "15c42cf8cb35",
+ "ver": "5d2839a795a5",
  "entry": "course.html",
  "files": [
   {
    "path": "course.html",
    "bin": "course.html.bin",
-   "size": 3123,
-   "sha": "eeeae858877771ad6cc2abc11b6fb099d7fd02e27f7489eeaf0f10ab779c0c86"
+   "size": 3129,
+   "sha": "dc6e165570b5c54fd6b1c6ed01bede60dd9b1918d73543b96e82491d434e7f9f"
   },
   {
    "path": "js/app.js",
