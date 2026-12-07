@@ -31,6 +31,14 @@
    "salt": "639da6c4ff083fbc6ee9bf204a4ac8cb",
    "wrap": "XtQ1W6aPBktZPX2gIyfNKkWYJSXoaHdVrOU/QrIklVSXUjKQ4oDBchTmxZmcLg/7Qg1dGDjVoNf0aT5Q",
    "iterations": 200000
+  },
+  {
+   "id": "tester",
+   "salt": "c9f2a9ed82061eae31e65ea7148528d9",
+   "wrap": "IcR193UCiOLbHplBskmye95Bzw47tPEiNMVOmMPvbpXjM+B5l2AwKEm1gdJ/NjPrv2cDppj1WeMcewvT",
+   "iterations": 200000,
+   "tester": true,
+   "h": "eefa41da716643d6"
   }
  ]
 }

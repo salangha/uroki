@@ -1,14 +1,14 @@
 {
  "course": "test-your-grammar",
  "title": "Test your grammar · Английский язык",
- "ver": "adb20fb8c98d",
+ "ver": "b4a4566aa83a",
  "entry": "course.html",
  "files": [
   {
    "path": "course.html",
    "bin": "course.html.bin",
-   "size": 438863,
-   "sha": "a53989fea8dff8e8800caef1fd9a21820b6f334870cc4f20665795cab9876387"
+   "size": 439418,
+   "sha": "c8a777e268c16f215bc68d258f090af58e002e1a504b236c951b259899a58945"
   }
  ]
 }

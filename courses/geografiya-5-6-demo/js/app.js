@@ -11,6 +11,10 @@ const app = document.getElementById('app');
 const DEMO = !!window.DEMO_MODE;
 const PAY_URL = window.DEMO_PAY_URL || "../";
 const FREE_TOPICS = window.DEMO_FREE_TOPICS || [];
+/* Режим тестировщика: общий код TEST-… — флаг pw-tester ставит страница-замок
+   любого платного курса. В демо тестировщику открыты все параграфы, в тестах —
+   все вопросы темы. */
+const TESTER = (() => { try { return localStorage.getItem('pw-tester') === '1'; } catch (e) { return false; } })();
 const topTitle = document.getElementById('topTitle');
 const btnHome = document.getElementById('btnHome');
 const btnGlossary = document.getElementById('btnGlossary');
@@ -66,7 +70,7 @@ function markDone(topicId, pct) {
 /* ---------- режим учителя (пароль) ---------- */
 function isTeacher() {
   const p = progLoad();
-  return !!p.teacher;
+  return !!p.teacher || TESTER;   // тестировщик: всё открыто
 }
 function setTeacher(on) {
   const p = progLoad();
@@ -111,7 +115,7 @@ function currentTopicNode() {
 }
 function nodeState(n) {
   const p0 = progLoad();
-  if (DEMO && FREE_TOPICS.indexOf(n.topicId) < 0) {
+  if (DEMO && !TESTER && FREE_TOPICS.indexOf(n.topicId) < 0) {
     return (p0.done || {})[n.topicId] ? 'done' : 'pay';   // демо: платные узлы видны всегда
   }
   if ((p0.done || {})[n.topicId]) return 'done';
@@ -163,7 +167,7 @@ function renderCourse() {
   const H = rows * rowH + 20;
   let doneCount = topicsDoneCount();
   let total = contentNodes().length;
-  if (DEMO) {
+  if (DEMO && !TESTER) {
     total = contentNodes().filter(function (n) { return FREE_TOPICS.indexOf(n.topicId) >= 0; }).length;
     const p0 = progLoad();
     doneCount = contentNodes().filter(function (n) { return FREE_TOPICS.indexOf(n.topicId) >= 0 && (p0.done || {})[n.topicId]; }).length;
@@ -191,8 +195,8 @@ function renderCourse() {
   let html = '<div class="course-head">' +
     '<div class="course-title">🌍 Тропа уроков географии</div>' +
     '<div class="course-sub">Пройдено: <b>' + doneCount + '</b> из ' + total + (DEMO ? ' бесплатных' : '') + '</div>' +
-    (DEMO ? '<div class="demo-banner">🆓 Бесплатная демо-версия: открыт первый параграф и урок-игра «Один день плавания Магеллана». Полный курс — <b>55 параграфов</b>. <a href="' + PAY_URL + '">Открыть полный курс →</a></div>' : '') +
-    (isTeacher() ? '<div class="course-legend" style="color:#2f855a;font-weight:700">🎓 Режим учителя: все параграфы открыты для свободного просмотра</div>' : '') +
+    (DEMO && !TESTER ? '<div class="demo-banner">🆓 Бесплатная демо-версия: открыт первый параграф и урок-игра «Один день плавания Магеллана». Полный курс — <b>55 параграфов</b>. <a href="' + PAY_URL + '">Открыть полный курс →</a></div>' : '') +
+    (isTeacher() ? '<div class="course-legend" style="color:#2f855a;font-weight:700">🎓 ' + (TESTER ? 'Режим тестировщика: все параграфы открыты, в тестах — все вопросы темы' : 'Режим учителя: все параграфы открыты для свободного просмотра') + '</div>' : '') +
     '<div class="course-legend">🟢 сдан · 🔵 открыт · 💳 по коду · ⚪ пока закрыт. Коснись кружка, чтобы начать.</div>' +
     '</div>' +
     '<div class="trail" style="height:' + H + 'px">' +
@@ -210,7 +214,7 @@ function renderCourse() {
 function nodeClick(id) {
   const n = NODES.find(function (x) { return x.id === id; });
   if (!n) return;
-  if (DEMO && FREE_TOPICS.indexOf(n.topicId) < 0) {
+  if (DEMO && !TESTER && FREE_TOPICS.indexOf(n.topicId) < 0) {
     location.href = PAY_URL;                              // платные узлы демо -> замок курса
     return;
   }
@@ -421,6 +425,13 @@ function startTest() {
   const p = progLoad();
   /* вопросы темы */
   const own = shuffle(state.topic.questions.slice());
+  /* тестировщику: все вопросы темы по порядку, без повторений из других тем */
+  if (TESTER) {
+    state.questions = state.topic.questions.slice();
+    state.qi = 0; state.score = 0; state.results = []; state.answered = false;
+    renderQuestion();
+    return;
+  }
   /* подмешиваем повторение из уже сданных тем (принцип Дуолинго) */
   const doneTopics = TOPICS.filter(function (t) {
     return t.id !== state.topic.id && t.questions.length && (p.done || {})[t.id];

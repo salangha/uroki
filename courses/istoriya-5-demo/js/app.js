@@ -14,6 +14,12 @@ var PAY_URL = window.DEMO_PAY_URL || "../";
 var FREESET = {};
 (COURSE.free || []).forEach(function(id){ FREESET[id] = true; });
 
+/* Режим тестировщика: общий код TEST-… (keys/tester.code), флаг pw-tester
+   ставит страница-замок курса при входе по тестировщицкой лицензии.
+   Все уроки открыты (и в демо), тест темы — все её вопросы по порядку. */
+var TESTER = false;
+try { TESTER = localStorage.getItem("pw-tester") === "1"; } catch(e){}
+
 function loadP(){
   var p = {};
   try { p = JSON.parse(localStorage.getItem(PKEY)) || {}; } catch(e){}
@@ -30,7 +36,7 @@ COURSE.parts.forEach(function(p){
 });
 var BUILT = FLAT.filter(function(s){ return s.href || TOPICS[s.id]; });
 /* в демо играть можно только бесплатные уроки */
-var PLAY = DEMO ? BUILT.filter(function(s){ return FREESET[s.id]; }) : BUILT;
+var PLAY = (DEMO && !TESTER) ? BUILT.filter(function(s){ return FREESET[s.id]; }) : BUILT;
 (function(){
   var ok = {};
   FLAT.forEach(function(s){ if (P.done[s.id]) ok[s.id] = P.done[s.id]; });
@@ -45,6 +51,7 @@ function starsFor(pct){ return pct>=90?3 : pct>=70?2 : pct>=50?1 : 0; }
 function starsStr(n){ return n===3?"⭐⭐⭐":n===2?"⭐⭐":n===1?"⭐":""; }
 var PASS_PCT = 86; /* минимальный % для зачёта урока */
 function isOpen(id){
+  if (TESTER) return true;                     /* тестировщик: все уроки открыты */
   if (P.teacher && !DEMO) return true;
   var i = builtPos(id);
   if (i<0) return false;
@@ -96,9 +103,9 @@ function renderTrail(){
        '<div class="headbtns"><button class="btn" id="btn-gloss" title="Словарь терминов">📖 Словарь</button>'+
        (DEMO?"":'<button class="btn teacher'+(P.teacher?" on":"")+'" id="btn-teacher" title="Режим учителя: все уроки открыты">🎓</button>')+'</div></div>';
   h += '<div class="progrow"><div class="bar"><i style="width:'+pct+'%"></i></div>'+
-       '<div class="score">⭐ '+totalStars()+' · '+done+' из '+total+(DEMO?' бесплатных':' уроков')+'</div></div>';
+       '<div class="score">⭐ '+totalStars()+' · '+done+' из '+total+(DEMO?' бесплатных':' уроков')+(TESTER?' · 🎓 тестировщик':'')+'</div></div>';
   h += '</div>';
-  if (DEMO){
+  if (DEMO && !TESTER){
     h += '<div class="demobanner">🆓 Это бесплатная демо-версия: открыт первый раздел и урок-игра. '+
       'Полный курс — <b>58 параграфов</b> от первобытных людей до падения Рима. '+
       '<a href="'+PAY_URL+'">Открыть полный курс →</a></div>';
@@ -112,7 +119,7 @@ function renderTrail(){
       ch.sections.forEach(function(s){
         var d = P.done[s.id];
         var cls, dot, meta;
-        if (DEMO && !FREESET[s.id] && !d){
+        if (DEMO && !TESTER && !FREESET[s.id] && !d){
           /* платный узел демо-версии */
           cls = "node pay"; dot = "💳";
           meta = '<span class="golink">Открыть курс →</span>';
@@ -158,7 +165,7 @@ function renderTrail(){
         var id = row.getAttribute("data-id");
         var s = FLAT.filter(function(x){ return x.id===id; })[0];
         if (!s) return;
-        if (DEMO && (s.href || TOPICS[s.id]) && !FREESET[s.id] && !P.done[s.id]){
+        if (DEMO && !TESTER && (s.href || TOPICS[s.id]) && !FREESET[s.id] && !P.done[s.id]){
           location.href = PAY_URL; return;
         }
         if (TOPICS[s.id]){
@@ -262,7 +269,8 @@ function openTopic(sid){
 function toTrail(){ T = null; reportToast = null; render(); window.scrollTo(0,0); }
 
 function buildTest(tp, sid){
-  var list = shuffle(tp.questions.slice()).map(function(q){
+  /* тестировщику: все вопросы темы по порядку */
+  var list = (TESTER ? tp.questions.slice() : shuffle(tp.questions.slice())).map(function(q){
     var c = JSON.parse(JSON.stringify(q));
     c._rev = false;
     if (c.type==="choice" || c.type==="tf"){
@@ -280,7 +288,8 @@ if (c.type==="syllables"){ if (!c.words){ c.words = c.parts.concat(c.decoys||[])
     if (c.type==="why"){ c._order = shuffle(c.items.map(function(_,i){ return i; })); }
     return c;
   });
-  /* повторения из уже сданных тем — до 5 вопросов */
+  /* повторения из уже сданных тем — до 5 вопросов (тестировщику не подмешиваем) */
+  if (!TESTER) {
   var pool = [];
   FLAT.forEach(function(s){
     if (s.id!==sid && P.done[s.id] && TOPICS[s.id]) pool = pool.concat(TOPICS[s.id].questions);
@@ -300,6 +309,7 @@ if (c.type==="syllables"){ if (!c.words){ c.words = c.parts.concat(c.decoys||[])
     /* подмешать внутрь списка, а не в конец */
     list.splice(Math.floor(Math.random()*(list.length+1)), 0, c);
   });
+  }
   return list;
 }
 

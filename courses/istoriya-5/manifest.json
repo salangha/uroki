@@ -1,7 +1,7 @@
 {
  "course": "istoriya-5",
  "title": "История Древнего мира · 5 класс",
- "ver": "7f9843e9e75c",
+ "ver": "7962dd837cec",
  "entry": "start.html",
  "files": [
   {
@@ -13,14 +13,14 @@
   {
    "path": "js/app.js",
    "bin": "js__app.js.bin",
-   "size": 35577,
-   "sha": "7892187522a928302919155f8e7c2a66d472ebaf5942b7c013a3b9ed3e9ae111"
+   "size": 39271,
+   "sha": "4425c895310a71886c0943aba8268e5633ba355e0a87486e475a3352059c72df"
   },
   {
    "path": "js/data.js",
    "bin": "js__data.js.bin",
-   "size": 14391,
-   "sha": "7cd9a2220005ffa7863094ddf2a339d004b26653dc8c950568358f92baa6d518"
+   "size": 19387,
+   "sha": "8f530b02fc12846099a5972dca71eb8e837cb55135c0490c258b939ad32d6ca0"
   },
   {
    "path": "js/topics-greece.js",
@@ -31,8 +31,8 @@
   {
    "path": "js/topics-prime.js",
    "bin": "js__topics-prime.js.bin",
-   "size": 28762,
-   "sha": "0eaa0204937215f4c38a3709a0e510ba15f78ba2d85caccfc4e75c8987853760"
+   "size": 35760,
+   "sha": "c9dbe15785df00b8f9765c596e557d2f3b580da0a0c1edf3d001b6ace9530f74"
   },
   {
    "path": "js/topics-rome.js",

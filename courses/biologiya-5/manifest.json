@@ -1,7 +1,7 @@
 {
  "course": "biologiya-5",
  "title": "Биология. Введение в живой мир",
- "ver": "bf4306caaf74",
+ "ver": "770d8f95d688",
  "entry": "course.html",
  "files": [
   {
@@ -13,8 +13,8 @@
   {
    "path": "js/app.js",
    "bin": "js__app.js.bin",
-   "size": 71840,
-   "sha": "1f31bff0e5fefd22ce9107750da6e98bbd1bc4068bc963f044d29d1208dc6e5f"
+   "size": 72929,
+   "sha": "3b4818f12aca1f39a0f9898e49aab9883be5d674ab91504a2c8788503b0ca560"
   },
   {
    "path": "js/data.js",

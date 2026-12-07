@@ -138,10 +138,22 @@ async function tryLicenses(code) {
         km, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
       const raw = b64Bytes(lic.wrap);
       const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12) }, key, raw.slice(12));
-      return { key: new Uint8Array(pt), licId: lic.id || null };
+      return { key: new Uint8Array(pt), licId: lic.id || null, lic: lic };
     } catch (e) { /* не та лицензия — пробуем следующую */ }
   }
   return null;
+}
+
+/* ---------- режим тестировщика ----------
+   Общая тестировщицкая лицензия (tester: true, один код на все курсы).
+   Флаг ставится на весь сайт (localStorage без привязки к курсу): его видят
+   приложения всех курсов и демо-версий — все кружки открыты, в тестах все
+   вопросы. Вход другим (ученическим) кодом флаг снимает. */
+function setTesterMode(lic) {
+  try {
+    if (lic && lic.tester) localStorage.setItem("pw-tester", "1");
+    else localStorage.removeItem("pw-tester");
+  } catch (e) {}
 }
 
 /* ---------- расшифровка курса в кэш ---------- */
@@ -200,10 +212,12 @@ async function boot() {
     const lic = await tryLicenses(code);
     if (!lic) {
       ls.del("code"); ls.del("ver");
+      setTesterMode(null);
       await reportBadCode(code);
       showForm("Код недействителен. Введите код заново.");
       return;
     }
+    setTesterMode(lic.lic);
     await ensureSW(code);
     if (evOnce("pw-ev-auto")) track("unlock", { lic: lic.licId, h: await codeHash(code), mode: "auto" });
     await saveTrack(lic.licId, code);
@@ -250,11 +264,13 @@ async function submit() {
     const res = await tryLicenses(code);
     if (!res) {
       $("#card").classList.remove("shake"); void $("#card").offsetWidth; $("#card").classList.add("shake");
+      setTesterMode(null);
       await reportBadCode(code);
       setStatus("Код не найден. Проверьте код (регистр не важен) или напишите преподавателю.", true);
       btn.disabled = false;
       return;
     }
+    setTesterMode(res.lic);
     track("unlock", { lic: res.licId, h: await codeHash(code), mode: "code" });
     await saveTrack(res.licId, code);
     ls.set("code", code);
