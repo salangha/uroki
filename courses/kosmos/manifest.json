@@ -1,7 +1,7 @@
 {
  "course": "kosmos",
  "title": "Космический курс · Олимпиадная математика, 4 класс",
- "ver": "32207880891e",
+ "ver": "08220c278647",
  "entry": "start.html",
  "files": [
   {
@@ -19,8 +19,8 @@
   {
    "path": "m03.html",
    "bin": "m03.html.bin",
-   "size": 28135,
-   "sha": "6442cff0ad1649b737d9bc0fbbfbbbc65307edbf2594d22abc692a903b247d9c"
+   "size": 28197,
+   "sha": "93f9d3a2d0b9d887d794dafa8a17a5f13cc052e091332db9158a9fd0ca6ef26c"
   },
   {
    "path": "m04.html",
