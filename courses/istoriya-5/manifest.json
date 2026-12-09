@@ -1,20 +1,20 @@
 {
  "course": "istoriya-5",
  "title": "История Древнего мира · 5 класс",
- "ver": "120006234681",
+ "ver": "7eb185442958",
  "entry": "start.html",
  "files": [
   {
    "path": "bogi.html",
    "bin": "bogi.html.bin",
-   "size": 2855778,
-   "sha": "bb16bbd97570e640f4c89e7b6618f1c5cb8a432c9e01124879b4e3288aacfd47"
+   "size": 2856297,
+   "sha": "0106337cb51588a018f6155c3248fff6c2e3bdb26fb324728f02b49e40d4c339"
   },
   {
    "path": "js/app.js",
    "bin": "js__app.js.bin",
-   "size": 39780,
-   "sha": "d7bbe16de55b3e108704193d740d73d86efad67ac3c3a08643593b7e24626904"
+   "size": 40029,
+   "sha": "28defe14fd71d3ebd61a7d0ef08b8d81a7e6ba9407fec93aabe39cc91ed36ad3"
   },
   {
    "path": "js/data.js",
@@ -55,20 +55,20 @@
   {
    "path": "start.html",
    "bin": "start.html.bin",
-   "size": 3446,
-   "sha": "b7e7da1dbfec744cb559c9f927f501c3d58ee136fd19408e492b323ab4ec3f11"
+   "size": 3965,
+   "sha": "254670c9a46c1f9a0931c8d2f7b3e5d3f6e68530c9bb842eba5913a1806b455c"
   },
   {
    "path": "velmozha.html",
    "bin": "velmozha.html.bin",
-   "size": 678232,
-   "sha": "6caaf5c2e97613bf7b6bd841292e80fdfa3c3aa388a9d5fb819a6467438b0693"
+   "size": 678751,
+   "sha": "89e8e0316042a5c58e2c9a01b55fbbc7b6386c6356ba2f6950d83b40c739a846"
   },
   {
    "path": "zemledelets.html",
    "bin": "zemledelets.html.bin",
-   "size": 2420329,
-   "sha": "27146e1a6ad4be8db4b9ba08dc2b32fdb455e91b1dbb5236c6863b3d82027ec3"
+   "size": 2420848,
+   "sha": "f77275c6e1f79aa6770aa7cd1d9877e6f41284737208b795ee06eeb99f6e9651"
   }
  ]
 }

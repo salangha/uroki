@@ -278,6 +278,37 @@ function routePolylines(route) {
   return lines;
 }
 
+/* Позиции номеров на карте маршрутов: раскладывает badgeAt по viewBox и
+   разводит пересекающиеся кружки попарно, пока между центрами не станет
+   >= диаметра кружка, — иначе верхний номер накрывает нижний и нажать
+   его нельзя (Магеллан и Кук в Тихом океане). */
+function routeBadgePoints() {
+  const MIN = 35;  // диаметр кружка (r=16) с белой обводкой
+  const pts = TRAVELERS.map(function (tr) { return project(tr.badgeAt[0], tr.badgeAt[1]); });
+  for (let pass = 0; pass < 40; pass++) {
+    let moved = false;
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        let dx = pts[j][0] - pts[i][0], dy = pts[j][1] - pts[i][1];
+        let d = Math.hypot(dx, dy);
+        if (d >= MIN) continue;
+        if (d < 0.01) { dx = 1; dy = 0; d = 1; }  // точки совпали — разводим строго врозь
+        const push = (MIN - d) / 2;
+        pts[i][0] -= dx / d * push; pts[i][1] -= dy / d * push;
+        pts[j][0] += dx / d * push; pts[j][1] += dy / d * push;
+        moved = true;
+      }
+    }
+    if (!moved) break;
+  }
+  /* номер не должен уехать за край карты */
+  pts.forEach(function (p) {
+    p[0] = Math.max(18, Math.min(982, p[0]));
+    p[1] = Math.max(18, Math.min(482, p[1]));
+  });
+  return pts;
+}
+
 function routeSvgMarkup() {
   let s = '<image href="assets/worldmap.png" x="0" y="0" width="1000" height="500"/>';
   MAP_REGIONS.forEach(function (r) {
@@ -291,8 +322,9 @@ function routeSvgMarkup() {
       s += '<polyline class="route-hit" data-traveler="' + tr.id + '" points="' + pts + '"/>';
     });
   });
+  const badgePts = routeBadgePoints();
   TRAVELERS.forEach(function (tr, idx) {
-    const c = project(tr.badgeAt[0], tr.badgeAt[1]);
+    const c = badgePts[idx];
     s += '<g class="route-badge-g" data-traveler="' + tr.id + '">' +
       '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="16" fill="' + tr.color + '" stroke="#fff" stroke-width="2.5"/>' +
       '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] + 6).toFixed(1) + '" text-anchor="middle" class="route-badge">' + (idx + 1) + '</text></g>';

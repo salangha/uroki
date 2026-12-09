@@ -786,7 +786,9 @@ function render(){
 processReport();
 render();
 
-/* ---------- сменить код доступа ---------- */
+/* ---------- сменить код доступа ----------
+   Кнопка поднята на bottom:60px: в углу (bottom:12px) стоит кнопка «на главную
+   сайта» (в start.html и bogi.html; в платном курсе она вшивается при сборке). */
 (function () {
   function addCodeBtn() {
     if (location.protocol === "file:") return; // локальная версия — коды не нужны
@@ -794,7 +796,7 @@ render();
     b.textContent = "\uD83D\uDD11";
     b.title = "Сменить код доступа";
     b.setAttribute("aria-label", "Сменить код доступа");
-    b.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:2147483000;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.93);border:1.5px solid #d3e0f2;border-radius:50%;box-shadow:0 3px 12px rgba(20,40,80,.2);font-size:17px;line-height:1;cursor:pointer;padding:0";
+    b.style.cssText = "position:fixed;left:12px;bottom:60px;z-index:2147483000;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.93);border:1.5px solid #d3e0f2;border-radius:50%;box-shadow:0 3px 12px rgba(20,40,80,.2);font-size:17px;line-height:1;cursor:pointer;padding:0";
     b.addEventListener("click", function () {
       if (!window.confirm("Ввести другой код доступа? Прогресс курса сохранится.")) return;
       try {

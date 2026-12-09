@@ -1,86 +1,110 @@
 {
  "course": "kosmos",
  "title": "Космический курс · Олимпиадная математика, 4 класс",
- "ver": "322756e6d2f0",
+ "ver": "83ec7acf51c7",
  "entry": "start.html",
  "files": [
   {
    "path": "m01.html",
    "bin": "m01.html.bin",
-   "size": 24110,
-   "sha": "eb394956fe1d25e92650261040a3d72f2cc1fbfde009ece848d565c4d1dba2a1"
+   "size": 24629,
+   "sha": "1d1e7036faae87dbe665b7118eb1c714593e5e28c1f0d095d4d1d90531d3e1eb"
   },
   {
    "path": "m02.html",
    "bin": "m02.html.bin",
-   "size": 27598,
-   "sha": "6331d0c18f2b7cf9f65bc7ce74e4ce67b3b380f229e1739767d352ebd7f0c59c"
+   "size": 28159,
+   "sha": "5387e8168f14454c6afad2f115a57b7b15f4b4cc4b89ff7bbf0b6efb7b7ac1b1"
   },
   {
    "path": "m03.html",
    "bin": "m03.html.bin",
-   "size": 28235,
-   "sha": "72793c56f9653be965cdb0f19d2fd333262ccb914632035b70f279f74f83c3df"
+   "size": 28754,
+   "sha": "5e6943d4d2489cc89a2357ed5b3faa0ce6e6323c134d4e43a8c3fdc179c01dec"
   },
   {
    "path": "m04.html",
    "bin": "m04.html.bin",
-   "size": 25466,
-   "sha": "b911b7b46d890f1dd69851bf3a93ad7c2cc254e021cda9617b4ed016d87ae565"
+   "size": 25985,
+   "sha": "58d39a3485130425965689b61a6dba4d5a52f6351d713576a5c468a09d83df9b"
   },
   {
    "path": "m05.html",
    "bin": "m05.html.bin",
-   "size": 35139,
-   "sha": "53bcfa936e1613d75936e69425c6d9c85828757e67ee017fcf79f02730fd23aa"
+   "size": 35683,
+   "sha": "3bc757a7196f4d6bd10f65d44044af80118b1c2b6e016c712bd7722b8d56786f"
   },
   {
    "path": "m06.html",
    "bin": "m06.html.bin",
-   "size": 27491,
-   "sha": "1a4bfa5bffc07f887f39addc72ecfea16c8f03aed6302ea416b5f0cb0b975804"
+   "size": 28010,
+   "sha": "c0c7f5031ef957b7ac5ce1effd9465e805154dbedd6fb053622fc54065fdb705"
   },
   {
    "path": "m07.html",
    "bin": "m07.html.bin",
-   "size": 26448,
-   "sha": "62126bc155307d99a7ce3b6f8ea7646a45e28db231cd8c26387e92e0f7ce4379"
+   "size": 26977,
+   "sha": "d1addce5d2b207849e9aa59d05bfbc5d050728dffef9b87ea271a5b8a2eec1e1"
   },
   {
    "path": "m08.html",
    "bin": "m08.html.bin",
-   "size": 26271,
-   "sha": "585b3375fa202bd71d1c45d281c0ec7b12f43ae3c039c7b2c1e0ed4e0f5fadb4"
+   "size": 26788,
+   "sha": "1c86961b4e5515a3cbb37deeec0a5662c44b25b0ae5d631e32dfa1093a374794"
   },
   {
    "path": "m09.html",
    "bin": "m09.html.bin",
-   "size": 29681,
-   "sha": "726655889ca8c9081448104ed0341826437e509f1211bc5633a4cf863ea5d25b"
+   "size": 30198,
+   "sha": "b7fccfe294258a6be254e9f281137b0f9566a68cda9691eb5f6232d5c49cbce4"
   },
   {
    "path": "m10.html",
    "bin": "m10.html.bin",
-   "size": 26795,
-   "sha": "c7cdb3f67471dc53a81138b25c5a46c2358a3b1ed8073998d1b79db1eea4d379"
+   "size": 27303,
+   "sha": "b47bc855c986b87707e8ee9b5cce0a4ad6a6c66d1783d4a1739551d3c3f92b01"
   },
   {
    "path": "m11.html",
    "bin": "m11.html.bin",
-   "size": 36631,
-   "sha": "4c5e609bfb3b89067a843b5eb9767e5e669a5a3ab046df0d544e55eff2248a5d"
+   "size": 37126,
+   "sha": "ecc04a42da2f2b9e7fe33567108458e6c263d0613f0de3e3583ae53ea2dbaa48"
   },
   {
    "path": "m12.html",
    "bin": "m12.html.bin",
-   "size": 23871,
-   "sha": "2570b77199340331fde77f56278119a47129c7222886924c88901a86c6f8d1d7"
+   "size": 24838,
+   "sha": "5623bdea31c6692f34935f6bbdd22c56999dc625bbf3fedddfa517ecba491ae8"
+  },
+  {
+   "path": "m13.html",
+   "bin": "m13.html.bin",
+   "size": 25191,
+   "sha": "89036d92b74cac140f176cde0800e544e9d7e7b4e6a6ad3b726b1b71fefb38a3"
+  },
+  {
+   "path": "m14.html",
+   "bin": "m14.html.bin",
+   "size": 26076,
+   "sha": "a543304fc15f13fd6c40cca8cb1df8e9a1849ac87b172a006eb1ba36f0c110af"
+  },
+  {
+   "path": "m15.html",
+   "bin": "m15.html.bin",
+   "size": 25848,
+   "sha": "cc2e85492190dbc84b982b39f8c3ddfa572bee16c2ebab12de2edc8f84e66ddb"
+  },
+  {
+   "path": "m16.html",
+   "bin": "m16.html.bin",
+   "size": 25125,
+   "sha": "931ed535038c6a2ac0feb21b9842b51a01fabcaab3093c82192f98916c3aeaac"
   },
   {
    "path": "start.html",
    "bin": "start.html.bin",
-   "size": 6518,
-   "sha": "e2f0b4258401f3d4cbebf9775388eea52aaa3a06da914b305ca12f62ba40c331"
+   "size": 7760,
+   "sha": "f9a491b27cb5de1709f0d6f9408de738f83b89336a4d217956a2ea27523263a9"
   }
  ]
 }
