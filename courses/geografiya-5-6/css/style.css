@@ -526,3 +526,43 @@ body {
 
 /* портреты в тестах: показывать целиком, не обрезая лицо */
 .duo.clickable .duo-item img { object-fit: contain; background: #eef4fb; }
+
+/* ---------- лента времени (визуальная лента-стрелка) ---------- */
+.ribbon-wrap { overflow-x: auto; overflow-y: hidden; padding: 4px 2px 10px; margin: 14px 0; }
+.ribbon { position: relative; }
+.rb-eras { position: relative; height: 26px; }
+.rb-era { position: absolute; top: 0; text-align: center; color: #6b8e3a; font-weight: 700; font-size: .95rem; }
+.rb-years { position: relative; height: 64px; }
+.rb-year {
+  position: absolute; bottom: 28px; transform: translateX(-50%);
+  max-width: 130px; text-align: center;
+  font-weight: 700; color: #2b4a6f; font-size: .82rem; line-height: 1.15;
+}
+.rb-year.low { bottom: 0; }
+.rb-band { position: relative; height: 44px; }
+.rb-band::before {
+  content: ''; position: absolute; left: 6px; right: 24px; top: 14px; height: 16px;
+  background: #9db85c; border-radius: 8px 0 0 8px;
+}
+.rb-band::after {
+  content: ''; position: absolute; right: 0; top: 6px;
+  border-left: 26px solid #9db85c;
+  border-top: 16px solid transparent; border-bottom: 16px solid transparent;
+}
+.rb-tick {
+  position: absolute; top: 5px; width: 4px; height: 34px;
+  background: #2b4a6f; border-radius: 2px; transform: translateX(-50%);
+}
+.rb-names { position: relative; height: 172px; }
+.rb-ev {
+  position: absolute; top: 0; transform: translateX(-50%);
+  max-width: 140px; text-align: center;
+  font-size: .8rem; color: #3f5a2e; line-height: 1.2;
+  padding: 4px 6px; background: #f4f9ec; border-radius: 8px; border: 1px solid #d6e2b8;
+}
+.rb-ev.low { top: 70px; }
+
+/* ---------- вопросы теста копировать нельзя (выделение отключено) ---------- */
+.q-card, .q-card *:not(input):not(textarea) {
+  -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none;
+}
