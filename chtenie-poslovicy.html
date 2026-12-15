@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пословицы и поговорки — игра</title>
+<style>
+  :root {
+    --accent: #b03a2e;
+    --accent-dark: #8e2f25;
+    --green: #2e7d32;
+    --ink: #3b2f2f;
+    --paper: #f9f3e3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 16px 14px 40px; }
+  h1 {
+    text-align: center;
+    font-size: 28px;
+    margin: 10px 0 2px;
+    color: var(--accent-dark);
+  }
+  .subtitle { text-align: center; font-size: 15px; margin: 0 0 14px; opacity: .75; }
+
+  .tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 18px; flex-wrap: wrap; }
+  .tab {
+    border: 2px solid var(--accent);
+    background: #fff;
+    color: var(--accent-dark);
+    font-size: 16px;
+    font-weight: 600;
+    padding: 9px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .tab.active { background: var(--accent); color: #fff; }
+
+  .status { text-align: center; font-size: 15px; margin-bottom: 10px; opacity: .8; }
+
+  /* --- карточка с переворотом --- */
+  .card-zone { display: flex; justify-content: center; margin: 12px 0 6px; }
+  .card {
+    width: 100%; max-width: 420px; height: 250px;
+    perspective: 1000px;
+    cursor: pointer;
+  }
+  .card-inner {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform .5s;
+  }
+  .card.flipped .card-inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden;
+    border: 3px solid var(--accent);
+    border-radius: 18px;
+    background: #fff;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 18px 22px;
+    text-align: center;
+    box-shadow: 0 6px 16px rgba(59, 47, 47, .18);
+  }
+  .face.back { transform: rotateY(180deg); background: #fff7ec; }
+  .face .small { font-size: 14px; opacity: .7; margin-bottom: 10px; }
+  .face .big { font-size: 27px; line-height: 1.3; font-weight: 600; }
+  .face .full { font-size: 15px; margin-top: 12px; opacity: .85; font-style: italic; }
+
+  .controls { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+  .btn {
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 600;
+    padding: 12px 22px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.secondary { background: #fff; color: var(--accent-dark); border: 2px solid var(--accent); padding: 10px 18px; }
+  .finish {
+    text-align: center; font-size: 18px; font-weight: 600;
+    color: var(--accent-dark); margin: 14px 0 0;
+  }
+
+  /* --- соедини --- */
+  .match {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .match .col { display: flex; flex-direction: column; gap: 10px; }
+  .col-title { text-align: center; font-size: 14px; font-weight: 600; opacity: .7; margin-bottom: 2px; }
+  .piece {
+    border: 2px solid var(--accent);
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px 10px;
+    font-size: 17px;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    min-height: 64px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .piece.selected { background: #fde3d0; border-color: var(--accent-dark); box-shadow: 0 0 0 3px #fde3d0; }
+  .piece.done { background: #e6f4ea; border-color: var(--green); color: #24522a; cursor: default; opacity: .75; }
+  .piece.wrong { animation: shake .4s; background: #fdecea; border-color: #c62828; color: #8e1b12; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  .hint { text-align: center; font-size: 15px; min-height: 22px; margin-top: 10px; color: var(--accent-dark); font-weight: 600; }
+  .success {
+    text-align: center; font-size: 20px; font-weight: 700;
+    color: var(--green); margin-top: 12px;
+  }
+  .hidden { display: none !important; }
+  @media (max-width: 520px) {
+    .face .big { font-size: 21px; }
+    .card { height: 280px; }
+    .piece { font-size: 15px; min-height: 58px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Пословицы и поговорки</h1>
+  <p class="subtitle">Игра по учебникам литературного чтения 1–4 класс</p>
+
+  <div class="tabs">
+    <button class="tab active" data-t="cards" onclick="setTab('cards')">Закончи пословицу</button>
+    <button class="tab" data-t="match" onclick="setTab('match')">Соедини</button>
+    <button class="tab" data-t="idioms" onclick="setTab('idioms')">Поговорки</button>
+  </div>
+
+  <!-- РЕЖИМ 1: карточки-пословицы -->
+  <div id="view-cards">
+    <div class="status" id="cardsStatus"></div>
+    <div class="card-zone">
+      <div class="card" id="cardsCard" onclick="flipCard()">
+        <div class="card-inner">
+          <div class="face">
+            <div class="small">Закончи пословицу. Нажми на карточку</div>
+            <div class="big" id="cardsFront"></div>
+          </div>
+          <div class="face back">
+            <div class="small">Правильное продолжение:</div>
+            <div class="big" id="cardsBack"></div>
+            <div class="full" id="cardsFull"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="finish hidden" id="cardsFinish">Все пословицы! 🎉 Жми «Перемешать и играть заново».</div>
+    <div class="controls">
+      <button class="btn" id="cardsNext" onclick="cardsNext()">Дальше →</button>
+      <button class="btn secondary" onclick="cardsRestart()">Перемешать и играть заново</button>
+    </div>
+  </div>
+
+  <!-- РЕЖИМ 2: соедини -->
+  <div id="view-match" class="hidden">
+    <div class="status" id="matchStatus"></div>
+    <div class="match">
+      <div class="col">
+        <div class="col-title">НАЧАЛА</div>
+        <div id="matchBegins"></div>
+      </div>
+      <div class="col">
+        <div class="col-title">ОКОНЧАНИЯ</div>
+        <div id="matchEnds"></div>
+      </div>
+    </div>
+    <div class="hint" id="matchHint"></div>
+    <div class="success hidden" id="matchSuccess">Все четыре соединены! 👏</div>
+    <div class="controls">
+      <button class="btn hidden" id="matchNext" onclick="matchNewRound()">Новый раунд →</button>
+      <button class="btn secondary" onclick="matchRestart()">Перемешать и играть заново</button>
+    </div>
+  </div>
+
+  <!-- РЕЖИМ 3: поговорки -->
+  <div id="view-idioms" class="hidden">
+    <div class="status" id="idiomsStatus"></div>
+    <div class="card-zone">
+      <div class="card" id="idiomsCard" onclick="flipIdiom()">
+        <div class="card-inner">
+          <div class="face">
+            <div class="small">Что это значит? Нажми на карточку</div>
+            <div class="big" id="idiomsFront"></div>
+          </div>
+          <div class="face back">
+            <div class="small">Это значит:</div>
+            <div class="big" id="idiomsBack"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="finish hidden" id="idiomsFinish">Все поговорки! 🎉 Жми «Перемешать и играть заново».</div>
+    <div class="controls">
+      <button class="btn" id="idiomsNext" onclick="idiomsNext()">Дальше →</button>
+      <button class="btn secondary" onclick="idiomsRestart()">Перемешать и играть заново</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const PROVERBS = [
+  { b: "Терпение и труд", e: "всё перетрут." },
+  { b: "Без труда не вытащишь", e: "и рыбку из пруда." },
+  { b: "Делу время", e: "— потехе час." },
+  { b: "Семь раз отмерь", e: "— один раз отрежь." },
+  { b: "Не спеши языком", e: "— торопись делом." },
+  { b: "Слово не воробей:", e: "вылетит — не поймаешь." },
+  { b: "Ученье — свет,", e: "а неученье — тьма." },
+  { b: "Повторенье", e: "— мать ученья." },
+  { b: "Азбука — к мудрости", e: "ступенька." },
+  { b: "Не стыдно не знать,", e: "стыдно не учиться." },
+  { b: "Корень ученья горек,", e: "а плод его сладок." },
+  { b: "Маленькое дело", e: "лучше большого безделья." },
+  { b: "Труд кормит,", e: "а лень портит." },
+  { b: "Хочешь есть калачи —", e: "не сиди на печи." },
+  { b: "Скучен день до вечера,", e: "коли делать нечего." },
+  { b: "Глаза боятся,", e: "а руки делают." },
+  { b: "Поспешишь", e: "— людей насмешишь." },
+  { b: "Сделал дело", e: "— гуляй смело." },
+  { b: "Готовь сани летом,", e: "а телегу зимой." },
+  { b: "Что посеешь,", e: "то и пожнёшь." },
+  { b: "Не откладывай на завтра то,", e: "что можно сделать сегодня." },
+  { b: "Кто много читает,", e: "тот много знает." },
+  { b: "Книга — маленькое окошко,", e: "через него весь мир видно." },
+  { b: "Один за всех", e: "— и все за одного." },
+  { b: "Старый друг", e: "лучше новых двух." },
+  { b: "Нет друга — ищи,", e: "а нашёл — береги." },
+  { b: "Друг за друга держаться", e: "— ничего не бояться." },
+  { b: "Дерево держится корнями,", e: "а человек — друзьями." },
+  { b: "Один в поле", e: "не воин." },
+  { b: "Как аукнется,", e: "так и откликнется." },
+  { b: "Не рой другому яму —", e: "сам в неё попадёшь." },
+  { b: "Любишь кататься —", e: "люби и саночки возить." },
+  { b: "Волков бояться —", e: "в лес не ходить." },
+  { b: "Не имей сто рублей,", e: "а имей сто друзей." },
+  { b: "Мал золотник,", e: "да дорог." },
+  { b: "За правое дело", e: "стой смело." },
+  { b: "Где родился,", e: "там и пригодился." },
+  { b: "В гостях хорошо,", e: "а дома лучше." },
+  { b: "Дома и стены", e: "помогают." },
+  { b: "Мороз не велик,", e: "да стоять не велит." },
+  { b: "Много снега", e: "— много хлеба." },
+  { b: "Весна красна цветами,", e: "а осень — плодами." },
+  { b: "Кто не работает,", e: "тот не ест." },
+  { b: "Смелость", e: "города берёт." },
+  { b: "Хлеб", e: "— всему голова." }
+];
+
+const IDIOMS = [
+  { p: "Работать засучив рукава", m: "работать старательно, из всех сил." },
+  { p: "Работать спустя рукава", m: "работать плохо, кое-как, лениво." },
+  { p: "Водить за нос", m: "обманывать." },
+  { p: "Как с гуся вода", m: "всё сходит, ничего не трогает." },
+  { p: "Кот наплакал", m: "очень мало." },
+  { p: "Обвести вокруг пальца", m: "обмануть, провести." },
+  { p: "При царе Горохе", m: "очень давно, в старину." },
+  { p: "Кусать локти", m: "сильно сожалеть о упущенном." },
+  { p: "Бить баклуши", m: "бездельничать, ничего не делать." },
+  { p: "Повесить нос", m: "расстроиться, загрустить." },
+  { p: "После дождичка в четверг", m: "неизвестно когда, наверное никогда." },
+  { p: "Проглотить язык", m: "замолчать, ничего не говорить." },
+  { p: "Считать ворон", m: "быть невнимательным." },
+  { p: "Знать как свои пять пальцев", m: "знать очень хорошо." }
+];
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ---------- вкладки ---------- */
+function setTab(t) {
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.t === t));
+  ["cards", "match", "idioms"].forEach(name => {
+    document.getElementById("view-" + name).classList.toggle("hidden", name !== t);
+  });
+}
+
+/* ---------- режим 1: карточки-пословицы ---------- */
+let deck = [], idx = 0;
+
+function cardsRestart() {
+  deck = shuffle(PROVERBS.slice());
+  idx = 0;
+  document.getElementById("cardsFinish").classList.add("hidden");
+  renderCard();
+}
+
+function renderCard() {
+  const card = document.getElementById("cardsCard");
+  card.classList.remove("flipped");
+  document.getElementById("cardsFront").textContent = deck[idx].b + " …";
+  document.getElementById("cardsBack").textContent = "… " + deck[idx].e;
+  document.getElementById("cardsFull").textContent =
+    "Вся пословица: " + deck[idx].b + " " + deck[idx].e;
+  document.getElementById("cardsStatus").textContent =
+    "Карточка " + (idx + 1) + " из " + deck.length;
+  document.getElementById("cardsNext").disabled = true;
+  setTimeout(() => { document.getElementById("cardsNext").disabled = false; }, 900);
+}
+
+function flipCard() {
+  document.getElementById("cardsCard").classList.toggle("flipped");
+}
+
+function cardsNext() {
+  if (idx < deck.length - 1) {
+    idx++;
+    renderCard();
+  } else {
+    document.getElementById("cardsFinish").classList.remove("hidden");
+    document.getElementById("cardsStatus").textContent = "Готово!";
+  }
+}
+
+/* ---------- режим 2: соедини ---------- */
+let pool = [], poolPos = 0;
+let curBegins = [], curEnds = [], curMap = [];
+let selB = -1, doneCount = 0, roundsDone = 0, mistakes = 0;
+
+function matchRestart() {
+  poolPos = 0;
+  roundsDone = 0;
+  mistakes = 0;
+  matchNewRound();
+}
+
+function matchNewRound() {
+  if (poolPos + 4 > pool.length || pool.length === 0) {
+    pool = shuffle(PROVERBS.slice());
+    poolPos = 0;
+  }
+  curBegins = pool.slice(poolPos, poolPos + 4);
+  poolPos += 4;
+  curEnds = shuffle(curBegins.slice());
+  selB = -1;
+  doneCount = 0;
+  document.getElementById("matchSuccess").classList.add("hidden");
+  document.getElementById("matchNext").classList.add("hidden");
+  document.getElementById("matchHint").textContent = "";
+
+  const bBox = document.getElementById("matchBegins");
+  const eBox = document.getElementById("matchEnds");
+  bBox.innerHTML = "";
+  eBox.innerHTML = "";
+  curBegins.forEach((p, i) => {
+    const el = document.createElement("button");
+    el.className = "piece";
+    el.textContent = p.b + " …";
+    el.onclick = () => pickBegin(i);
+    bBox.appendChild(el);
+  });
+  curEnds.forEach((p, i) => {
+    const el = document.createElement("button");
+    el.className = "piece";
+    el.textContent = "… " + p.e;
+    el.onclick = () => pickEnd(i);
+    eBox.appendChild(el);
+  });
+  matchStatus();
+}
+
+function matchStatus() {
+  document.getElementById("matchStatus").textContent =
+    "Раундов пройдено: " + roundsDone + " · Ошибок: " + mistakes;
+}
+
+function pickBegin(i) {
+  if (doneCount >= 4) return;
+  selB = i;
+  [...document.getElementById("matchBegins").children].forEach((el, k) => {
+    el.classList.toggle("selected", k === i && !el.classList.contains("done"));
+  });
+  document.getElementById("matchHint").textContent = "Теперь нажми окончание";
+}
+
+function pickEnd(i) {
+  if (doneCount >= 4) return;
+  const hint = document.getElementById("matchHint");
+  const bEls = [...document.getElementById("matchBegins").children];
+  const eEls = [...document.getElementById("matchEnds").children];
+  if (selB < 0) {
+    hint.textContent = "Сначала нажми НАЧАЛО пословицы";
+    return;
+  }
+  if (curBegins[selB] === curEnds[i]) {
+    bEls[selB].classList.add("done");
+    bEls[selB].classList.remove("selected");
+    eEls[i].classList.add("done");
+    doneCount++;
+    selB = -1;
+    hint.textContent = doneCount < 4 ? "Верно! Осталось: " + (4 - doneCount) : "";
+    matchStatus();
+    if (doneCount === 4) {
+      roundsDone++;
+      matchStatus();
+      document.getElementById("matchSuccess").classList.remove("hidden");
+      document.getElementById("matchNext").classList.remove("hidden");
+    }
+  } else {
+    mistakes++;
+    matchStatus();
+    hint.textContent = "Не подходит. Попробуй другое окончание";
+    eEls[i].classList.add("wrong");
+    setTimeout(() => eEls[i].classList.remove("wrong"), 450);
+  }
+}
+
+/* ---------- режим 3: поговорки ---------- */
+let ideck = [], iidx = 0;
+
+function idiomsRestart() {
+  ideck = shuffle(IDIOMS.slice());
+  iidx = 0;
+  document.getElementById("idiomsFinish").classList.add("hidden");
+  renderIdiom();
+}
+
+function renderIdiom() {
+  document.getElementById("idiomsCard").classList.remove("flipped");
+  document.getElementById("idiomsFront").textContent = ideck[iidx].p;
+  document.getElementById("idiomsBack").textContent = ideck[iidx].m;
+  document.getElementById("idiomsStatus").textContent =
+    "Поговорка " + (iidx + 1) + " из " + ideck.length;
+  document.getElementById("idiomsNext").disabled = true;
+  setTimeout(() => { document.getElementById("idiomsNext").disabled = false; }, 900);
+}
+
+function flipIdiom() {
+  document.getElementById("idiomsCard").classList.toggle("flipped");
+}
+
+function idiomsNext() {
+  if (iidx < ideck.length - 1) {
+    iidx++;
+    renderIdiom();
+  } else {
+    document.getElementById("idiomsFinish").classList.remove("hidden");
+    document.getElementById("idiomsStatus").textContent = "Готово!";
+  }
+}
+
+/* ---------- старт ---------- */
+cardsRestart();
+matchRestart();
+idiomsRestart();
+</script>
+</body>
+</html>
