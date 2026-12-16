@@ -420,7 +420,7 @@ function init() {
   }
   regionPixels = arrays;
 
-  addEventListener('resize', fit);
+  addEventListener('resize', fit); addEventListener('load', fit);
   fit();
   wrap.addEventListener('pointermove', onMove);
   wrap.addEventListener('pointerdown', onDown);
@@ -554,7 +554,7 @@ document.getElementById('bTeacher').onclick = () => {
 function fit() {
   // ширина: вписать в доступное место с сохранением пропорций
   const avail = document.getElementById('left');
-  const maxW = Math.min(avail.clientWidth, 760);
+  const maxW = Math.min(avail.clientWidth || 760, 760);
   const mob = matchMedia('(max-width:760px)').matches;
   const maxH = Math.max(240, innerHeight - (mob ? 400 : 210));
   let w = maxW;
