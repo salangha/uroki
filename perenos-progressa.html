@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Переезд сайта · перенос прогресса</title>
+<meta name="description" content="Разовая страница переноса игрового прогресса со старого адреса сайта на новый.">
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}
+body{font-family:"Segoe UI",Verdana,Arial,sans-serif;background:#f0f4fa;color:#1c2a3a;line-height:1.55;margin:0}
+.wrap{max-width:680px;margin:0 auto;padding:26px 16px 40px}
+.card{background:#fff;border-radius:20px;padding:26px 22px;box-shadow:0 2px 12px rgba(20,40,80,.1);border:2px solid #e4ebf5;margin-top:18px}
+h1{font-size:clamp(24px,5vw,34px);margin:0;color:#243b55}
+.sub{margin-top:8px;font-size:16px;color:#4a5c74}
+.big{display:block;width:100%;margin-top:16px;padding:16px 18px;font-size:19px;font-weight:bold;color:#fff;background:linear-gradient(135deg,#7c3aed,#3b82f6);border:none;border-radius:14px;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.big:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(124,58,237,.35)}
+.big.green{background:linear-gradient(135deg,#16a34a,#0d9488)}
+.big:disabled{opacity:.55;cursor:default;transform:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{flex:1 1 180px;padding:12px 14px;font-size:16px;font-weight:bold;color:#243b55;background:#eef2fb;border:2px solid #d7e0f0;border-radius:12px;cursor:pointer;text-align:center;text-decoration:none}
+.btn:hover{background:#e2eafc}
+.stats{margin-top:14px;font-size:16px;background:#f4f8ff;border:2px solid #d7e0f0;border-radius:12px;padding:12px 14px}
+.stats b{color:#7c3aed}
+.codebox{margin-top:12px;background:#101a2e;color:#d7e6ff;border-radius:12px;padding:12px;font-family:Consolas,Menlo,monospace;font-size:13px;word-break:break-all;white-space:pre-wrap;max-height:180px;overflow-y:auto;user-select:all}
+textarea#code{width:100%;min-height:120px;margin-top:4px;font-family:Consolas,Menlo,monospace;font-size:16px;border:2px solid #d7e0f0;border-radius:12px;padding:10px;resize:vertical;color:#1c2a3a}
+.steps{margin-top:14px;font-size:15px;background:#fff8ec;border:2px solid #f3e2bd;border-radius:12px;padding:12px 14px}
+.steps ol{margin:6px 0 0;padding-left:22px}
+.steps a{color:#7c3aed;font-weight:bold}
+.ok{margin-top:14px;font-size:17px;background:#eafaf0;border:2px solid #bfe8cf;border-radius:12px;padding:12px 14px;color:#14663a}
+.err{margin-top:14px;font-size:15px;background:#fdeeee;border:2px solid #f0c4c4;border-radius:12px;padding:12px 14px;color:#8a2b2b}
+.muted{color:#7a8aa0;font-size:13px;margin-top:8px}
+.hidden{display:none}
+footer{text-align:center;color:#7a8aa0;font-size:14px;padding:22px 16px 34px}
+footer b{color:#7c3aed}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">🚚 Сайт переезжает</h1>
+  <p class="sub" id="subtitle"></p>
+
+  <!-- === ЭКСПОРТ (старый адрес) === -->
+  <div id="exp" class="hidden">
+    <div class="card">
+      <button class="big" id="collectBtn">📦 Собрать код моего прогресса</button>
+      <div id="expResult" class="hidden">
+        <div class="stats" id="expStats"></div>
+        <div class="codebox hidden" id="codeBox"></div>
+        <div class="row">
+          <button class="btn" id="copyBtn">📋 Скопировать код</button>
+          <button class="btn" id="dlBtn">⬇️ Скачать файлом</button>
+        </div>
+        <div class="steps">
+          <b>Что дальше:</b>
+          <ol>
+            <li>Сохраните код: он уже <b>скопирован в буфер</b> и скачан файлом. Не потеряйте его до переезда!</li>
+            <li>Когда преподаватель напишет, что новый сайт открыт, зайдите на страницу:<br><a href="https://salangha.ru/perenos-progressa.html" style="word-break:break-all">salangha.ru/perenos-progressa.html</a></li>
+            <li>Вставьте код в окошко и нажмите «Перенести» — весь прогресс переедет на новый адрес.</li>
+          </ol>
+        </div>
+        <p class="muted">Пока идёт переезд, новый сайт может быть закрыт — это ненадолго, так и задумано.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- === ИМПОРТ (новый адрес) === -->
+  <div id="imp" class="hidden">
+    <div class="card">
+      <label for="code" style="font-weight:bold">Ваш код прогресса:</label>
+      <textarea id="code" placeholder="Вставьте сюда код, который вы сохранили на старом адресе…"></textarea>
+      <div class="row">
+        <button class="btn" id="fileBtn">📁 Выбрать файл с кодом…</button>
+        <input type="file" id="fileInput" accept=".txt,text/plain" class="hidden">
+      </div>
+      <button class="big green" id="importBtn">🚚 Перенести мой прогресс</button>
+      <div id="impResult"></div>
+      <p class="muted">Код — это длинная строка, начинающаяся с PZ1. или P1. Повторный перенос безопасен: он просто обновит сохранения.</p>
+    </div>
+  </div>
+</div>
+
+<footer>📚 <b>Репетитор Иванова</b> · интерактивные уроки и игры · <b>salangha.ru</b></footer>
+
+<script>
+(function(){
+"use strict";
+var NEW_HOST = "salangha.ru";
+var PAGE = "/perenos-progressa.html";
+var isImport = location.hostname === NEW_HOST || /[?&]mode=import/.test(location.search);
+
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- кодирование ---------- */
+function b64urlBytes(bytes){
+  var s = "", CH = 0x8000;
+  for (var i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64urlToBytes(str){
+  str = str.replace(/-/g, "+").replace(/_/g, "/");
+  while (str.length % 4) str += "=";
+  var s = atob(str), bytes = new Uint8Array(s.length);
+  for (var i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
+  return bytes;
+}
+function pipeThrough(bytes, ctor){
+  var stream = new Blob([bytes]).stream().pipeThrough(new ctor("gzip"));
+  return new Response(stream).arrayBuffer();
+}
+function payloadEncode(items, useGzip){
+  var json = JSON.stringify({ v: 1, items: items });
+  var bytes = new TextEncoder().encode(json);
+  if (useGzip) {
+    return pipeThrough(bytes, CompressionStream).then(function(gz){
+      return "PZ1." + b64urlBytes(new Uint8Array(gz));
+    });
+  }
+  return Promise.resolve("P1." + b64urlBytes(bytes));
+}
+function payloadDecode(code){
+  return new Promise(function(resolve, reject){
+    try {
+      code = (code || "").replace(/\s+/g, "");
+      if (code.indexOf("PZ1.") === 0) {
+        pipeThrough(b64urlToBytes(code.slice(4)), DecompressionStream).then(function(buf){
+          try { resolve(JSON.parse(new TextDecoder().decode(new Uint8Array(buf)))); }
+          catch (e) { reject(e); }
+        }, reject);
+      } else if (code.indexOf("P1.") === 0) {
+        resolve(JSON.parse(new TextDecoder().decode(b64urlToBytes(code.slice(3)))));
+      } else reject(new Error("bad prefix"));
+    } catch (e) { reject(e); }
+  });
+}
+
+/* ---------- ЭКСПОРТ ---------- */
+function collectItems(){
+  var items = {};
+  for (var i = 0; i < localStorage.length; i++) {
+    var k = localStorage.key(i);
+    items[k] = localStorage.getItem(k);
+  }
+  return items;
+}
+function showExportSummary(items, code, gzipped){
+  var keys = Object.keys(items);
+  var courses = keys.filter(function(k){ return k.indexOf("pw-") === 0; });
+  $("expStats").innerHTML =
+    "Найдено сохранений: <b>" + keys.length + "</b>" +
+    (courses.length ? " · из них записи курсов: <b>" + courses.length + "</b>" : "") +
+    (gzipped ? " · код сжат" : "");
+  $("codeBox").textContent = code;
+  $("codeBox").classList.remove("hidden");
+  $("expResult").classList.remove("hidden");
+  copyCode(code);
+}
+function copyCode(code){
+  function fallback(){
+    var box = $("codeBox");
+    box.focus && box.focus();
+    var r = document.createRange(); r.selectNodeContents(box);
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    try { document.execCommand("copy"); $("copyBtn").textContent = "✔ Код выделен — скопируйте"; }
+    catch(e){ $("copyBtn").textContent = "Выделите код и скопируйте вручную"; }
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(code).then(function(){
+      $("copyBtn").textContent = "✔ Скопировано";
+    }, fallback);
+  } else fallback();
+}
+function initExport(){
+  $("title").textContent = "🚚 Сайт переезжает";
+  $("subtitle").innerHTML = "Сайт переехал на новый адрес — <b>salangha.ru</b>. " +
+    "Прогресс хранится в этом браузере и сам не переедет. " +
+    "Нажмите кнопку — код со всеми вашими сохранениями (игры и курсы) будет собран и скопирован.";
+  $("exp").classList.remove("hidden");
+  var items = null;
+  $("collectBtn").addEventListener("click", function(){
+    var btn = this;
+    if (!items) {
+      items = collectItems();
+      var n = Object.keys(items).length;
+      btn.textContent = "📦 Собрать код моего прогресса";
+      if (!n) {
+        $("expStats").innerHTML = "В этом браузере сохранений не нашлось — возможно, вы ещё не играли с этого устройства. Тогда просто переходите на новый адрес: <a href=\"https://salangha.ru/\"><b>salangha.ru</b></a>.";
+        $("expResult").classList.remove("hidden");
+        $("copyBtn").classList.add("hidden"); $("dlBtn").classList.add("hidden");
+        return;
+      }
+    }
+    btn.disabled = true; btn.textContent = "Собираю…";
+    var useGzip = typeof CompressionStream === "function";
+    payloadEncode(items, useGzip).then(function(code){
+      btn.textContent = "📦 Собрать заново"; btn.disabled = false;
+      showExportSummary(items, code, useGzip);
+    }).catch(function(){
+      btn.textContent = "📦 Собрать заново"; btn.disabled = false;
+      $("expStats").innerHTML = "Не получилось собрать код в этом браузере. Попробуйте другой браузер или напишите преподавателю.";
+      $("expResult").classList.remove("hidden");
+      $("copyBtn").classList.add("hidden"); $("dlBtn").classList.add("hidden");
+    });
+  });
+  $("copyBtn").addEventListener("click", function(){
+    var t = $("codeBox").textContent;
+    if (t) copyCode(t);
+  });
+  $("dlBtn").addEventListener("click", function(){
+    var t = $("codeBox").textContent;
+    if (!t) return;
+    var blob = new Blob([t], { type: "text/plain;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "progress-salangha.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
+  });
+}
+
+/* ---------- ИМПОРТ ---------- */
+function initImport(){
+  $("title").textContent = "🚚 Перенос прогресса";
+  $("subtitle").innerHTML = "Вы на новом адресе сайта. Вставьте код, который сохранили на старом адресе — " +
+    "все ваши сохранения (игры и курсы) переедут сюда.";
+  $("imp").classList.remove("hidden");
+  $("fileBtn").addEventListener("click", function(){ $("fileInput").click(); });
+  $("fileInput").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){ $("code").value = String(reader.result || "").trim(); };
+    reader.readAsText(f, "utf-8");
+  });
+  $("importBtn").addEventListener("click", doImport);
+  var hash = location.hash.match(/^#p=(.+)$/);
+  if (hash) { $("code").value = decodeURIComponent(hash[1]); doImport(); }
+}
+function doImport(){
+  var res = $("impResult");
+  var code = $("code").value;
+  if (!code.trim()) {
+    res.innerHTML = '<div class="err">Сначала вставьте код в окошко (или выберите файл с кодом).</div>';
+    return;
+  }
+  $("importBtn").disabled = true; $("importBtn").textContent = "Переношу…";
+  payloadDecode(code).then(function(data){
+    if (!data || data.v !== 1 || !data.items || typeof data.items !== "object") throw new Error("bad payload");
+    var keys = Object.keys(data.items), n = 0;
+    for (var i = 0; i < keys.length; i++) {
+      try { localStorage.setItem(keys[i], data.items[keys[i]]); n++; } catch(e){}
+    }
+    var courses = keys.filter(function(k){ return k.indexOf("pw-") === 0; }).length;
+    res.innerHTML =
+      '<div class="ok">🎉 <b>Готово!</b> Перенесено сохранений: <b>' + n + '</b>' +
+      (courses ? " · из них записи курсов: <b>" + courses + "</b>" : "") +
+      '.<br>Ваш прогресс теперь живёт на новом адресе.</div>' +
+      '<div class="row"><a class="btn" href="/">🏠 На главную</a><a class="btn" href="/courses/">🎓 Мои курсы</a></div>';
+  }).catch(function(){
+    res.innerHTML = '<div class="err">Не получилось прочитать код. Проверьте, что он скопирован целиком — начинается с <b>PZ1.</b> или <b>P1.</b> и без пробелов посередине. Можно также открыть файл с кодом через «Выбрать файл».</div>';
+  }).then(function(){
+    $("importBtn").disabled = false; $("importBtn").textContent = "🚚 Перенести мой прогресс";
+  });
+}
+
+/* ---------- запуск ---------- */
+if (isImport) initImport(); else initExport();
+})();
+</script>
+</body>
+</html>
