@@ -216,6 +216,43 @@ function initExport(){
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
   });
+  if (/#auto=1/.test(location.hash)) autoRun();
+}
+
+/* ---------- АВТОРЕЖИМ (#auto=1): собрать → дождаться новый сайт → перенести ---------- */
+function autoRun(){
+  var items = collectItems();
+  var n = Object.keys(items).length;
+  if (!n) { location.replace("https://salangha.ru/"); return; }
+  var btn = $("collectBtn");
+  btn.disabled = true;
+  btn.textContent = "🚚 Собираю прогресс…";
+  var useGzip = typeof CompressionStream === "function";
+  payloadEncode(items, useGzip).then(function(code){
+    if (code.length > 500000) { showExportSummary(items, code, useGzip); return; }
+    btn.textContent = "🚚 Код собран — жду новый сайт…";
+    $("expResult").classList.remove("hidden");
+    $("copyBtn").classList.add("hidden"); $("dlBtn").classList.add("hidden");
+    $("expStats").innerHTML = "Код собран: сохранений <b>" + n + "</b>. " +
+      "Теперь жду, когда откроется новый сайт (это пара минут, пока идёт переезд) — " +
+      "как только откроется, эта страница сама перенесёт прогресс. Просто не закрывайте её.";
+    var t0 = Date.now();
+    var timer = setInterval(function(){
+      fetch("https://salangha.ru/perenos-progressa.html", { cache: "no-store" }).then(function(r){
+        if (r.ok) {
+          clearInterval(timer);
+          location.href = "https://salangha.ru/perenos-progressa.html#p=" + encodeURIComponent(code);
+        }
+      }).catch(function(){ /* сайт ещё закрыт — ждём дальше */ });
+      if (Date.now() - t0 > 600000) {
+        clearInterval(timer);
+        btn.textContent = "📦 Собрать код моего прогресса"; btn.disabled = false;
+        showExportSummary(items, code, useGzip);
+      }
+    }, 3000);
+  }).catch(function(){
+    btn.textContent = "📦 Собрать код моего прогресса"; btn.disabled = false;
+  });
 }
 
 /* ---------- ИМПОРТ ---------- */
@@ -234,7 +271,11 @@ function initImport(){
   });
   $("importBtn").addEventListener("click", doImport);
   var hash = location.hash.match(/^#p=(.+)$/);
-  if (hash) { $("code").value = decodeURIComponent(hash[1]); doImport(); }
+  if (hash) {
+    $("code").value = decodeURIComponent(hash[1]);
+    doImport();
+    history.replaceState(null, "", location.pathname);
+  }
 }
 function doImport(){
   var res = $("impResult");
