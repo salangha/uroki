@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<title>Квадратики — состав числа: сложение и вычитание</title>
+<meta property="og:title" content="Квадратики — состав числа: сложение и вычитание">
+<meta property="og:description" content="Интерактивный урок от репетитора Ивановой — открывается прямо в браузере, на телефоне или компьютере.">
+<meta property="og:image" content="https://salangha.github.io/uroki/logo.jpg">
+<meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none}
+html,body{min-height:100%}
+body{margin:0;font-family:Verdana,"Segoe UI",Arial,sans-serif;background:#eef4fb;color:#16222f;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff;border-bottom:3px solid #d5e2f2;flex-wrap:wrap}
+#tabs{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+#tabs button{font-size:18px;font-weight:bold;padding:8px 14px;border-radius:12px;border:2px solid #c9d9ec;background:#fff;cursor:pointer;color:#24425f}
+#tabs button.active{background:#7c3aed;border-color:#7c3aed;color:#fff}
+#stars{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:bold;background:#fff8e1;border:2px solid #f1d27a;border-radius:12px;padding:6px 10px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;padding:14px 12px 90px}
+main>section{display:none;width:100%;max-width:1100px}
+main>section.active{display:flex;flex-direction:column;align-items:center;gap:14px}
+.cnt{font-size:22px;color:#41546b;font-weight:bold}
+.eq{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.6vw,18px);flex-wrap:wrap}
+.seg{display:flex;align-items:center;gap:clamp(8px,1.6vw,18px)}
+.gridwrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+.gridwrap small{font-size:14px;color:#7a8aa0;font-weight:bold}
+.sq{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;background:#fff;border:3px solid #334155;border-radius:10px;padding:5px}
+.sq .cell{width:var(--cell);height:var(--cell);background:#fff;border:2px solid #b9c6d8;border-radius:6px}
+.sq .cell.on{background:#171a21;border-color:#171a21}
+.sq.play{touch-action:manipulation}
+.sq.play .cell{cursor:pointer}
+.sq.play .cell:hover{border-color:#7c3aed}
+.sq.lock .cell{pointer-events:none}
+.sq.demo .cell{cursor:default}
+.sq .cell.hintOn{animation:hintPulse 1.6s}
+@keyframes hintPulse{0%,100%{background:#fff;border-color:#b9c6d8}20%,60%{background:#fde68a;border-color:#f59e0b}}
+.op{font-size:clamp(34px,6vw,64px);font-weight:bold;color:#243b55;line-height:1}
+.ansbox{min-width:clamp(74px,12vw,110px);height:clamp(64px,10vw,96px);padding:0 10px;border:4px dashed #7c3aed;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:clamp(38px,6.5vw,60px);font-weight:bold;color:#171a21}
+.ansbox.filled{border-style:solid}
+#pad{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:520px}
+#pad button{width:clamp(56px,13vw,80px);font-size:clamp(24px,4vw,34px);font-weight:bold;padding:10px 0;border-radius:14px;border:3px solid #9db7dd;background:#fff;cursor:pointer;color:#24425f;touch-action:manipulation}
+#pad button:active{background:#f0eaff;border-color:#7c3aed}
+#pad button.del{width:clamp(56px,13vw,80px)}
+.btnrow{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.bigbtn{font-size:24px;padding:14px 30px;border-radius:14px;border:none;background:#7c3aed;color:#fff;font-weight:bold;cursor:pointer;touch-action:manipulation}
+.bigbtn:disabled{background:#c6b8e8;cursor:default}
+.ghostbtn{font-size:20px;padding:12px 20px;border-radius:12px;border:2px solid #c9d9ec;background:#fff;cursor:pointer;color:#24425f;touch-action:manipulation}
+.msg{font-size:clamp(20px,3vw,28px);font-weight:bold;color:#15803d;min-height:1.4em;text-align:center;padding:0 10px}
+.msg.err{color:#dc2626}
+#finEmoji{font-size:clamp(80px,16vw,200px);line-height:1.1}
+#finText{font-size:clamp(24px,4vw,40px);font-weight:bold;text-align:center}
+#finStats{font-size:clamp(18px,2.6vw,26px);color:#41546b;font-weight:bold}
+#howText{font-size:clamp(17px,2.4vw,21px);line-height:1.55;max-width:680px;text-align:center;background:#fff;border:2px solid #d5e2f2;border-radius:16px;padding:14px 18px}
+#howText b{color:#7c3aed}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@media(max-width:640px){
+  .eq{gap:8px}.seg{gap:8px}
+  .gridwrap small{font-size:12px}
+  #tabs button{font-size:15px;padding:7px 10px}
+  #stars{font-size:18px;padding:5px 8px}
+  .bigbtn{font-size:20px;padding:12px 22px}
+  .ghostbtn{font-size:17px;padding:10px 14px}
+  #game .btnrow{order:1}
+  #game #pad{order:2}
+  #game .msg{order:3}
+}
+</style>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+   m[i].l=1*new Date();
+   for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+   k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+   (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+   ym(114071811, "init", {
+        clickmap:true,
+        trackLinks:true,
+        accurateTrackBounce:true,
+        webvisor:false
+   });
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114071811" style="position:absolute; left:-9999px;" alt=""></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</head>
+<body>
+<header>
+  <div id="tabs">
+    <button data-tab="game" data-level="l1">🔵 До 10</button>
+    <button data-tab="game" data-level="l2">🟡 До 16</button>
+    <button data-tab="game" data-level="l3">🟣 До 25</button>
+    <button data-tab="how">❓ Как решать</button>
+  </div>
+  <div id="stars">⭐ <span id="starCount">0</span></div>
+</header>
+<main>
+
+<section id="how">
+  <div class="cnt">Как решать квадратики</div>
+  <div class="eq" id="howEq"></div>
+  <div id="howText">
+    В каждой сетке — чёрные квадратики. <b>При сложении (+)</b> перенеси все квадратики из двух сеток в общую: тапай по клеткам третьей сетки и закрашивай.
+    <b>При вычитании (−)</b> убери из первой сетки те квадратики, что есть во второй, — закрась только те, что остались.
+    Потом пересчитай, сколько квадратиков закрасил, и <b>впечатай цифру</b> в окошко.
+  </div>
+  <button id="playBtn" class="bigbtn">Играть! ▶</button>
+</section>
+
+<section id="game">
+  <div class="cnt" id="taskCnt"></div>
+  <div class="eq" id="eq"></div>
+  <div id="pad"></div>
+  <div class="btnrow">
+    <button id="checkBtn" class="bigbtn">Проверить ✔</button>
+    <button id="skipBtn" class="ghostbtn">Другое задание 🔄</button>
+    <button id="hintBtn" class="ghostbtn" style="display:none">Подсказка 👀</button>
+  </div>
+  <div class="msg" id="msg"></div>
+</section>
+
+<section id="fin">
+  <div id="finEmoji">🏆</div>
+  <div id="finText"></div>
+  <div id="finStats"></div>
+  <div class="btnrow">
+    <button id="againBtn" class="bigbtn">Ещё примеры 🔄</button>
+    <button id="howBtn2" class="ghostbtn">❓ Как решать</button>
+  </div>
+  <div class="cnt" style="font-size:18px;color:#7a8aa0">Сменить уровень можно кнопками сверху ⬆</div>
+</section>
+
+</main>
+<script>
+'use strict';
+function el(id){return document.getElementById(id);}
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ---------- звёзды ---------- */
+var stars=0;
+try{stars=parseInt(localStorage.getItem('kvadratikiStars')||'0',10)||0;}catch(e){}
+function drawStars(){el('starCount').textContent=stars;}
+function addStar(){stars++;try{localStorage.setItem('kvadratikiStars',String(stars));}catch(e){}drawStars();}
+drawStars();
+
+/* ---------- вкладки ---------- */
+var LEVELS={
+  l1:{n:3,max:9},
+  l2:{n:4,max:16},
+  l3:{n:5,max:25}
+};
+var CELL={3:'clamp(30px,8.5vw,60px)',4:'clamp(24px,6.4vw,48px)',5:'clamp(20px,5.6vw,40px)'};
+var level='l1';
+try{
+  var saved=localStorage.getItem('kvadratikiLevel');
+  if(saved&&LEVELS[saved]){level=saved;}
+}catch(e){}
+var tabBtns=document.querySelectorAll('#tabs button');
+function syncTabs(){
+  for(var k=0;k<tabBtns.length;k++){
+    tabBtns[k].className=(tabBtns[k].getAttribute('data-level')===level)?'active':'';
+  }
+}
+for(var tb=0;tb<tabBtns.length;tb++){
+  (function(b){
+    b.onclick=function(){
+      var lv=b.getAttribute('data-level');
+      if(lv){
+        if(lv!==level){level=lv;saveLevel();newRound();}
+        else if(finished){newRound();}
+        showSection('game');syncTabs();
+      }else{
+        showSection(b.getAttribute('data-tab'));
+      }
+    };
+  })(tabBtns[tb]);
+}
+function saveLevel(){try{localStorage.setItem('kvadratikiLevel',level);}catch(e){}}
+function showSection(id){
+  var secs=document.querySelectorAll('main>section');
+  for(var m=0;m<secs.length;m++){secs[m].className=(secs[m].id===id)?'active':'';}
+  if(document.activeElement&&document.activeElement.blur){document.activeElement.blur();}
+}
+el('howBtn2').onclick=function(){showSection('how');};
+el('playBtn').onclick=function(){
+  try{localStorage.setItem('kvadratikiSeen','1');}catch(e){}
+  showSection(finished?'fin':'game');syncTabs();
+};
+
+/* ---------- сетки ---------- */
+function buildGrid(parent,n,cells,interactive){
+  var sq=document.createElement('div');
+  sq.className='sq'+(interactive?' play':' demo');
+  sq.style.setProperty('--n',n);
+  sq.style.setProperty('--cell',CELL[n]);
+  var set={};
+  for(var i=0;i<cells.length;i++){set[cells[i]]=1;}
+  for(var c=0;c<n*n;c++){
+    (function(c,d){
+      d.className='cell';
+      if(interactive){
+        d.onclick=function(){d.classList.toggle('on');};
+      }
+      if(set[c]){d.classList.add('on');}
+      sq.appendChild(d);
+    })(c,document.createElement('div'));
+  }
+  parent.appendChild(sq);
+  return sq;
+}
+function gridWrap(sq,label){
+  var w=document.createElement('div');
+  w.className='gridwrap';
+  w.appendChild(sq);
+  if(label){var s=document.createElement('small');s.textContent=label;w.appendChild(s);}
+  return w;
+}
+function opSpan(t){
+  var s=document.createElement('span');
+  s.className='op';s.textContent=t;
+  return s;
+}
+
+/* ---------- генератор ---------- */
+function rangeArr(n){var a=[];for(var i=0;i<n;i++){a.push(i);}return a;}
+function genAdd(cfg){
+  var n2=cfg.n*cfg.n;
+  var lo=Math.max(3,Math.ceil(cfg.max*0.4));
+  var minPart=(cfg.max<=9)?1:2;
+  var t=ri(lo,cfg.max);
+  var a=ri(minPart,t-minPart),b=t-a;
+  var idx=shuffle(rangeArr(n2));
+  return {op:'+',A:idx.slice(0,a),B:idx.slice(a,a+b),ans:t};
+}
+function genSub(cfg){
+  var n2=cfg.n*cfg.n;
+  var minA=Math.max(4,Math.ceil(n2*0.45));
+  var a=ri(minA,n2-1);
+  var b=ri(2,a-2);
+  var idx=shuffle(rangeArr(n2));
+  var A=idx.slice(0,a);
+  var B=shuffle(A).slice(0,b);
+  var correct=[];
+  for(var i=0;i<A.length;i++){if(B.indexOf(A[i])<0){correct.push(A[i]);}}
+  return {op:'-',A:A,B:B,ans:correct.length,correct:correct};
+}
+function genTask(op,cfg){return (op==='+')?genAdd(cfg):genSub(cfg);}
+function sigOf(t){return t.op+t.A.length+'.'+t.B.length+'='+t.ans;}
+function dupSig(t){
+  var s=sigOf(t);
+  for(var i=0;i<tasks.length;i++){if(sigOf(tasks[i])===s){return true;}}
+  return false;
+}
+function genUnique(op,cfg){
+  var t=genTask(op,cfg),tries=0;
+  while(dupSig(t)&&tries<20){t=genTask(op,cfg);tries++;}
+  return t;
+}
+
+/* ---------- раунд ---------- */
+var ROUND_LEN=6;
+var tasks=[],ti=0,ans='',attempts=0,firstTry=0,solved=0,resultSq=null,done=false,finished=false;
+function newRound(){
+  finished=false;
+  var ops=shuffle(['+','+','+','-','-','-']);
+  var cfg=LEVELS[level];
+  tasks=[];
+  for(var i=0;i<ROUND_LEN;i++){tasks.push(genUnique(ops[i],cfg));}
+  ti=0;firstTry=0;solved=0;
+  renderTask();
+}
+function renderTask(){
+  var t=tasks[ti],cfg=LEVELS[level];
+  ans='';attempts=0;done=false;
+  el('taskCnt').textContent='Задание '+(ti+1)+' из '+ROUND_LEN;
+  el('checkBtn').textContent='Проверить ✔';
+  var eq=el('eq');
+  eq.innerHTML='';
+  buildGrid(eq,cfg.n,t.A,false);
+  eq.appendChild(opSpan(t.op));
+  buildGrid(eq,cfg.n,t.B,false);
+  var seg=document.createElement('div');
+  seg.className='seg';
+  eq.appendChild(seg);
+  seg.appendChild(opSpan('='));
+  resultSq=buildGrid(seg,cfg.n,[],true);
+  seg.appendChild(opSpan('='));
+  var ab=document.createElement('div');
+  ab.id='ansBox';ab.className='ansbox';ab.textContent='?';
+  seg.appendChild(ab);
+  drawAns();
+  el('msg').textContent='';
+  el('msg').className='msg';
+  el('hintBtn').style.display='none';
+  showSection('game');
+}
+function drawAns(){
+  var ab=el('ansBox');
+  ab.textContent=ans||'?';
+  ab.className=ans?'ansbox filled':'ansbox';
+}
+function getUserCells(){
+  var cells=resultSq.getElementsByClassName('cell');
+  var got=[];
+  for(var i=0;i<cells.length;i++){if(cells[i].classList.contains('on')){got.push(i);}}
+  return got;
+}
+function setCells(sq,idx){
+  var cells=sq.getElementsByClassName('cell');
+  for(var i=0;i<cells.length;i++){
+    cells[i].classList.remove('on','hintOn');
+    for(var k=0;k<idx.length;k++){if(idx[k]===i){cells[i].classList.add('on');break;}}
+  }
+}
+function flashCorrect(){
+  var t=tasks[ti];
+  var target=(t.op==='+')?t.A.concat(t.B):t.correct;
+  var cells=resultSq.getElementsByClassName('cell');
+  for(var i=0;i<target.length;i++){cells[target[i]].classList.add('hintOn');}
+  setTimeout(function(){
+    for(var j=0;j<cells.length;j++){cells[j].classList.remove('hintOn');}
+  },1700);
+}
+el('hintBtn').onclick=flashCorrect;
+
+/* ---------- ввод цифр ---------- */
+(function(){
+  var pad=el('pad');
+  var keys=['1','2','3','4','5','6','7','8','9','0','⌫'];
+  for(var i=0;i<keys.length;i++){
+    (function(k){
+      var b=document.createElement('button');
+      b.textContent=k;
+      if(k==='⌫'){b.className='del';}
+      b.onclick=function(){
+        if(done){return;}
+        if(k==='⌫'){ans=ans.slice(0,-1);}
+        else if(ans.length<2){if(ans===''&&k==='0'){return;}ans+=k;}
+        drawAns();
+      };
+      pad.appendChild(b);
+    })(keys[i]);
+  }
+})();
+
+/* ---------- проверка ---------- */
+function wrongMsg(text,shakeAns){
+  var m=el('msg');
+  m.textContent=text;
+  m.className='msg err';
+  var node=shakeAns?el('ansBox'):resultSq;
+  node.classList.remove('shake');
+  void node.offsetWidth;
+  node.classList.add('shake');
+  attempts++;
+  if(attempts>=2){el('hintBtn').style.display='';}
+}
+function doCheck(){
+  var t=tasks[ti];
+  var got=getUserCells();
+  var num=parseInt(ans,10);
+  if(!ans){
+    wrongMsg('Сначала впечатай цифру — сколько квадратиков получилось?',true);
+    return;
+  }
+  if(got.length===0){
+    wrongMsg('Закрась квадратики в третьей сетке 🐣',false);
+    return;
+  }
+  var samePattern=(got.length===targetCells().length)&&cellsEqual(got,targetCells());
+  if(samePattern&&num===t.ans){
+    done=true;
+    resultSq.classList.add('lock');
+    el('hintBtn').style.display='none';
+    solved++;
+    if(attempts===0){firstTry++;}
+    addStar();
+    var m=el('msg');
+    m.className='msg';
+    m.textContent=(t.op==='+')
+      ?('🎉 Верно! '+t.A.length+' + '+t.B.length+' = '+t.ans)
+      :('🎉 Верно! '+t.A.length+' − '+t.B.length+' = '+t.ans);
+    el('checkBtn').textContent=(ti+1<ROUND_LEN)?'Следующее задание →':'Итоги 🏆';
+    return;
+  }
+  if(samePattern){
+    wrongMsg('Квадратики верно! А цифра не совпадает — пересчитай 😉',true);
+    return;
+  }
+  if(got.length===t.ans){
+    wrongMsg((t.op==='+')
+      ?'Количество верно! Но места не те: в общую сетку переходят квадратики из ОБЕИХ сеток'
+      :'Количество верно! Но места не те: закрась то, что осталось в первой сетке',false);
+    return;
+  }
+  wrongMsg('Пересчитай квадратики 🤔',false);
+}
+function targetCells(){
+  var t=tasks[ti];
+  return (t.op==='+')?t.A.concat(t.B):t.correct;
+}
+function cellsEqual(a,b){
+  if(a.length!==b.length){return false;}
+  var s={};
+  for(var i=0;i<b.length;i++){s[b[i]]=1;}
+  for(var j=0;j<a.length;j++){if(!s[a[j]]){return false;}}
+  return true;
+}
+el('checkBtn').onclick=function(){
+  if(done){
+    if(ti+1<ROUND_LEN){ti++;el('checkBtn').textContent='Проверить ✔';renderTask();}
+    else{finale();}
+    return;
+  }
+  doCheck();
+};
+el('skipBtn').onclick=function(){
+  if(done){
+    if(ti+1<ROUND_LEN){ti++;renderTask();}
+    else{finale();}
+    return;
+  }
+  tasks[ti]=genUnique(tasks[ti].op,LEVELS[level]);
+  renderTask();
+};
+
+/* ---------- итоги ---------- */
+function finale(){
+  finished=true;
+  el('finText').textContent='Раунд пройден! Уровень «'+levelName()+'»';
+  el('finStats').textContent='Решено: '+solved+' из '+ROUND_LEN+' · с первой попытки: '+firstTry+' · ⭐ всего: '+stars;
+  showSection('fin');
+}
+function levelName(){return (level==='l1')?'до 10':((level==='l2')?'до 16':'до 25');}
+el('againBtn').onclick=function(){newRound();};
+
+/* ---------- экран «Как решать» (пример с листа: 3 + 2 = 5) ---------- */
+(function(){
+  var eq=el('howEq');
+  buildGrid(eq,3,[0,4,8],false);
+  eq.appendChild(opSpan('+'));
+  buildGrid(eq,3,[3,5],false);
+  var seg=document.createElement('div');
+  seg.className='seg';
+  eq.appendChild(seg);
+  seg.appendChild(opSpan('='));
+  buildGrid(seg,3,[0,3,4,5,8],false);
+  seg.appendChild(opSpan('='));
+  var ab=document.createElement('div');
+  ab.className='ansbox filled';ab.textContent='5';
+  seg.appendChild(ab);
+})();
+
+/* ---------- запуск ---------- */
+syncTabs();
+newRound();
+var seen=false;
+try{seen=!!localStorage.getItem('kvadratikiSeen');}catch(e){}
+if(!seen){showSection('how');}
+</script>
+<a href="index.html" title="Вернуться к списку уроков" style="position:fixed;right:14px;bottom:14px;z-index:9999;padding:10px 18px;border-radius:999px;background:#7c3aed;color:#fff;font-size:16px;font-weight:bold;font-family:Verdana,Arial,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);">🏠 Все уроки</a>
+</body>
+</html>
