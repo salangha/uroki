@@ -66,7 +66,7 @@ button{font-family:inherit;cursor:pointer}
 #board{position:absolute;inset:0;border-radius:10px;background:#fff;box-shadow:0 6px 18px rgba(20,40,80,.14);overflow:hidden;container-type:size}
 #board .cell{position:absolute;background:#fff;border:1px solid #b9d7ec;cursor:pointer}
 #board .cell:hover{background:#f0f9ff}
-#board .cell .ans{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#1c2a3a}
+#board .cell .ans{position:absolute;inset:2px;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#1c2a3a;text-align:center;line-height:1.15;padding:2px}
 #board .cell.done{cursor:default;border-color:#8fc6ea}
 #board .cell.done .ans{display:none}
 #board .cell.done:hover{background:#fff}
@@ -152,14 +152,14 @@ button{font-family:inherit;cursor:pointer}
   <div id="pick">
     <h2>Выбери картинку</h2>
     <div id="scenes"></div>
-    <h2 style="margin-top:16px">Выбери класс (сложность)</h2>
+    <h2 style="margin-top:16px">Выбери уровень</h2>
     <div id="grades">
       <button data-g="1">1 класс</button>
       <button data-g="2">2 класс</button>
       <button data-g="3">3 класс</button>
       <button data-g="4">4 класс</button>
     </div>
-    <button id="go" class="off">▶️ Начать</button>
+
     <div id="pickNote">Задания — как на итоговой за год: 1 класс — счёт до 20, 2 — до 100, 3 — умножение и деление, 4 — задачи и величины. Кусочки и задания каждый раз в новом порядке.</div>
   </div>
 
@@ -1211,22 +1211,17 @@ function updateProgressBadges(){
 function selectScene(key){
   scene = key;
   document.querySelectorAll('.sceneCard').forEach(c=>c.classList.toggle('sel', c.dataset.key===key));
-  refreshGo();
+  const gr = document.getElementById('grades');
+  gr.scrollIntoView({behavior:'smooth', block:'center'});
 }
 document.querySelectorAll('#grades button').forEach(b=>{
   b.addEventListener('click', ()=>{
     grade = +b.dataset.g;
     document.querySelectorAll('#grades button').forEach(x=>x.classList.toggle('sel', x===b));
-    refreshGo();
+    startRound();
   });
 });
-function refreshGo(){
-  $('#go').classList.toggle('off', !(scene && grade));
-}
-$('#go').addEventListener('click', ()=>{
-  if(!(scene && grade)){ toast('Сначала выбери картинку и класс'); return; }
-  startRound();
-});
+function refreshGo(){}
 
 /* ==================== КУСОЧКИ И БЛАНК ==================== */
 function buildTiles(){
@@ -1297,14 +1292,14 @@ function refreshCells(){
 }
 function fontSizeFor(text){
   const L = (text||'').length;
-  if(L<=2) return 4.4;
-  if(L<=3) return 4.0;
-  if(L<=4) return 3.5;
-  if(L<=5) return 3.0;
-  if(L<=6) return 2.5;
-  if(L<=8) return 2.0;
-  if(L<=10) return 1.7;
-  return 1.5;
+  if(L<=2) return 5.4;
+  if(L<=3) return 4.9;
+  if(L<=4) return 4.3;
+  if(L<=5) return 3.8;
+  if(L<=6) return 3.2;
+  if(L<=8) return 2.8;
+  if(L<=10) return 2.5;
+  return 2.2;
 }
 
 /* ==================== СПИСОК ЗАДАНИЙ ==================== */
