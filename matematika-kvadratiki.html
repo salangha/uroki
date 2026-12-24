@@ -33,11 +33,16 @@ main>section.active{display:flex;flex-direction:column;align-items:center;gap:14
 .sq.play .cell:hover{border-color:#7c3aed}
 .sq.lock .cell{pointer-events:none}
 .sq.demo .cell{cursor:default}
+.shakebox{animation:shake .4s}
 .sq .cell.hintOn{animation:hintPulse 1.6s}
 @keyframes hintPulse{0%,100%{background:#fff;border-color:#b9c6d8}20%,60%{background:#fde68a;border-color:#f59e0b}}
 .op{font-size:clamp(34px,6vw,64px);font-weight:bold;color:#243b55;line-height:1}
 .ansbox{min-width:clamp(74px,12vw,110px);height:clamp(64px,10vw,96px);padding:0 10px;border:4px dashed #7c3aed;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:clamp(38px,6.5vw,60px);font-weight:bold;color:#171a21}
 .ansbox.filled{border-style:solid}
+.minibox{min-width:clamp(56px,10vw,92px);height:clamp(40px,7vw,58px);padding:0 6px;border:3px dashed #38bdf8;border-radius:12px;background:#f0f9ff;display:flex;align-items:center;justify-content:center;font-size:clamp(24px,4vw,34px);font-weight:bold;color:#171a21}
+.minibox.filled{border-style:solid;color:#0c4a6e}
+.minibox.active{border-style:solid;border-color:#7c3aed;background:#f5f3ff;box-shadow:0 0 0 3px #ddd6fe}
+.minibox.shakebox{animation:shake .4s}
 #pad{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:520px}
 #pad button{width:clamp(56px,13vw,80px);font-size:clamp(24px,4vw,34px);font-weight:bold;padding:10px 0;border-radius:14px;border:3px solid #9db7dd;background:#fff;cursor:pointer;color:#24425f;touch-action:manipulation}
 #pad button:active{background:#f0eaff;border-color:#7c3aed}
@@ -261,7 +266,7 @@ function genUnique(op,cfg){
 
 /* ---------- раунд ---------- */
 var ROUND_LEN=6;
-var tasks=[],ti=0,ans='',attempts=0,firstTry=0,solved=0,resultSq=null,done=false,finished=false;
+var tasks=[],ti=0,ans='',ansA='',ansB='',activeBoxId='aBox',attempts=0,firstTry=0,solved=0,resultSq=null,aBox=null,bBox=null,done=false,finished=false;
 function newRound(){
   finished=false;
   var ops=shuffle(['+','+','+','-','-','-']);
@@ -273,14 +278,21 @@ function newRound(){
 }
 function renderTask(){
   var t=tasks[ti],cfg=LEVELS[level];
-  ans='';attempts=0;done=false;
+  ans='';ansA='';ansB='';activeBoxId='aBox';attempts=0;done=false;
   el('taskCnt').textContent='Задание '+(ti+1)+' из '+ROUND_LEN;
   el('checkBtn').textContent='Проверить ✔';
   var eq=el('eq');
   eq.innerHTML='';
-  buildGrid(eq,cfg.n,t.A,false);
+  var sqA=buildGrid(eq,cfg.n,t.A,false);
+  aBox=document.createElement('div');
+  aBox.id='aBox';aBox.className='minibox active';aBox.textContent='?';
+  sqA.parentNode.appendChild(aBox);
   eq.appendChild(opSpan(t.op));
-  buildGrid(eq,cfg.n,t.B,false);
+  var sqB=buildGrid(eq,cfg.n,t.B,false);
+  bBox=document.createElement('div');
+  bBox.id='bBox';bBox.className='minibox';bBox.textContent='?';
+  sqB.parentNode.appendChild(bBox);
+  eq.appendChild(opSpan(t.op));
   var seg=document.createElement('div');
   seg.className='seg';
   eq.appendChild(seg);
@@ -290,16 +302,36 @@ function renderTask(){
   var ab=document.createElement('div');
   ab.id='ansBox';ab.className='ansbox';ab.textContent='?';
   seg.appendChild(ab);
-  drawAns();
+  aBox.onclick=function(){activeBoxId='aBox';drawBoxes();};
+  bBox.onclick=function(){activeBoxId='bBox';drawBoxes();};
+  ab.onclick=function(){activeBoxId='ansBox';drawBoxes();};
+  drawBoxes();
   el('msg').textContent='';
   el('msg').className='msg';
   el('hintBtn').style.display='none';
   showSection('game');
 }
-function drawAns(){
+function activeBox(){
+  if(activeBoxId==='aBox'){return aBox;}
+  if(activeBoxId==='bBox'){return bBox;}
+  return el('ansBox');
+}
+function moveActive(){
+  var order=['aBox','bBox','ansBox'],cur=activeBoxId,i=order.indexOf(cur);
+  for(var n=i+1;n<order.length;n++){
+    var id=order[n],v=(id==='aBox')?ansA:((id==='bBox')?ansB:ans);
+    if(v===''){activeBoxId=id;return;}
+  }
+  activeBoxId=(i+1<order.length)?order[i+1]:cur;
+}
+function drawBoxes(){
+  aBox.textContent=ansA||'?';
+  aBox.className='minibox'+(ansA?' filled':'')+(activeBoxId==='aBox'?' active':'');
+  bBox.textContent=ansB||'?';
+  bBox.className='minibox'+(ansB?' filled':'')+(activeBoxId==='bBox'?' active':'');
   var ab=el('ansBox');
   ab.textContent=ans||'?';
-  ab.className=ans?'ansbox filled':'ansbox';
+  ab.className='ansbox'+(ans?' filled':'')+(activeBoxId==='ansBox'?' active':'');
 }
 function getUserCells(){
   var cells=resultSq.getElementsByClassName('cell');
@@ -336,9 +368,18 @@ el('hintBtn').onclick=flashCorrect;
       if(k==='⌫'){b.className='del';}
       b.onclick=function(){
         if(done){return;}
-        if(k==='⌫'){ans=ans.slice(0,-1);}
-        else if(ans.length<2){if(ans===''&&k==='0'){return;}ans+=k;}
-        drawAns();
+        var box=activeBox();
+        if(!box){return;}
+        var id=box.id;
+        if(k==='⌫'){if(id==='aBox'){ansA=ansA.slice(0,-1);}else if(id==='bBox'){ansB=ansB.slice(0,-1);}else{ans=ans.slice(0,-1);}}
+        else{
+          var cur=(id==='aBox')?ansA:((id==='bBox')?ansB:ans);
+          if(cur.length>=2){moveActive();return;}
+          if(cur===''&&k==='0'){return;}
+          if(id==='aBox'){ansA=cur+k;}else if(id==='bBox'){ansB=cur+k;}else{ans=cur+k;}
+          moveActive();
+        }
+        drawBoxes();
       };
       pad.appendChild(b);
     })(keys[i]);
@@ -346,14 +387,13 @@ el('hintBtn').onclick=flashCorrect;
 })();
 
 /* ---------- проверка ---------- */
-function wrongMsg(text,shakeAns){
+function wrongBox(id,text){
+  var box=el(id);
+  box.classList.add('shakebox');
+  setTimeout(function(){box.classList.remove('shakebox');},450);
   var m=el('msg');
   m.textContent=text;
   m.className='msg err';
-  var node=shakeAns?el('ansBox'):resultSq;
-  node.classList.remove('shake');
-  void node.offsetWidth;
-  node.classList.add('shake');
   attempts++;
   if(attempts>=2){el('hintBtn').style.display='';}
 }
@@ -361,18 +401,35 @@ function doCheck(){
   var t=tasks[ti];
   var got=getUserCells();
   var num=parseInt(ans,10);
+  if(!ansA){
+    wrongBox('aBox','Сначала посчитай квадратики в ПЕРВОЙ сетке и впечатай число',false);
+    return;
+  }
+  if(parseInt(ansA,10)!==t.A.length){
+    wrongBox('aBox','Пересчитай квадратики в первой сетке 🤔',true);
+    return;
+  }
+  if(!ansB){
+    wrongBox('bBox','Теперь посчитай квадратики во ВТОРОЙ сетке и впечатай число',false);
+    return;
+  }
+  if(parseInt(ansB,10)!==t.B.length){
+    wrongBox('bBox','Пересчитай квадратики во второй сетке 🤔',true);
+    return;
+  }
   if(!ans){
-    wrongMsg('Сначала впечатай цифру — сколько квадратиков получилось?',true);
+    wrongBox('ansBox','Сначала впечатай цифру — сколько квадратиков получилось?',true);
     return;
   }
   if(got.length===0){
-    wrongMsg('Закрась квадратики в третьей сетке 🐣',false);
+    wrongBox('ansBox','Закрась квадратики в третьей сетке 🐣',false);
     return;
   }
   var samePattern=(got.length===targetCells().length)&&cellsEqual(got,targetCells());
   if(samePattern&&num===t.ans){
     done=true;
     resultSq.classList.add('lock');
+    aBox.className='minibox filled';bBox.className='minibox filled';
     el('hintBtn').style.display='none';
     solved++;
     if(attempts===0){firstTry++;}
@@ -386,16 +443,16 @@ function doCheck(){
     return;
   }
   if(samePattern){
-    wrongMsg('Квадратики верно! А цифра не совпадает — пересчитай 😉',true);
+    wrongBox('ansBox','Квадратики верно! А цифра не совпадает — пересчитай 😉',true);
     return;
   }
   if(got.length===t.ans){
-    wrongMsg((t.op==='+')
+    wrongBox('ansBox',(t.op==='+')
       ?'Количество верно! Но места не те: в общую сетку переходят квадратики из ОБЕИХ сеток'
       :'Количество верно! Но места не те: закрась то, что осталось в первой сетке',false);
     return;
   }
-  wrongMsg('Пересчитай квадратики 🤔',false);
+  wrongBox('ansBox','Пересчитай квадратики 🤔',false);
 }
 function targetCells(){
   var t=tasks[ti];
@@ -439,9 +496,11 @@ el('againBtn').onclick=function(){newRound();};
 /* ---------- экран «Как решать» (пример с листа: 3 + 2 = 5) ---------- */
 (function(){
   var eq=el('howEq');
-  buildGrid(eq,3,[0,4,8],false);
+  var wA=gridWrap(buildGrid(eq,3,[0,4,8],false),'3');
+  eq.appendChild(wA);
   eq.appendChild(opSpan('+'));
-  buildGrid(eq,3,[3,5],false);
+  var wB=gridWrap(buildGrid(eq,3,[3,5],false),'2');
+  eq.appendChild(wB);
   var seg=document.createElement('div');
   seg.className='seg';
   eq.appendChild(seg);
