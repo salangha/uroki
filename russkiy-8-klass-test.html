@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Русский язык · 8 класс · Тест</title>
+<meta property="og:title" content="Русский язык · 8 класс · Тест">
+<meta property="og:description" content="Бесплатный тест по русскому языку за 8 класс: 8 разделов программы. Ошибёшься — объясним ошибку, и вопрос ещё раз встретится в тесте. В конце — процент и разбор ошибок.">
+<meta name="description" content="Бесплатный тест по русскому языку за 8 класс: 8 разделов программы. Ошибёшься — объясним ошибку, и вопрос ещё раз встретится в тесте. В конце — процент и разбор ошибок.">
+<meta property="og:image" content="https://salangha.github.io/uroki/logo.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<style>
+  :root{
+    --bg:#eef2f7; --card:#ffffff; --ink:#1c2733; --muted:#5b6b7b;
+    --accent:#7c3aed; --accent-dark:#6d28d9;
+    --ok:#1e8e4e; --ok-bg:#e2f5ea; --bad:#c63434; --bad-bg:#fbe7e7;
+    --radius:14px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:17px; line-height:1.5;
+  }
+  .wrap{max-width:640px; margin:0 auto; padding:14px 14px 40px;}
+  .back{display:inline-block; color:var(--muted); text-decoration:none; font-size:14px; margin:4px 0 10px;}
+  .back:hover{color:var(--ink);}
+  .card{background:var(--card); border-radius:var(--radius); padding:18px; box-shadow:0 2px 10px rgba(30,50,80,.08); margin-top:14px;}
+  h1{font-size:22px; margin:8px 0 4px;}
+  .subtitle{color:var(--muted); font-size:15px; margin:0 0 10px;}
+  .freechip{display:inline-block; font-size:12px; font-weight:bold; color:#1e8e4e; background:#e2f5ea; border-radius:99px; padding:3px 12px; margin-bottom:6px;}
+  .desc{font-size:15px; color:#3a4a60; margin:6px 0 0;}
+  .desc b{color:var(--ink);}
+  .secs{display:flex; flex-wrap:wrap; gap:7px; margin-top:14px;}
+  .secchip{font-size:13px; border-radius:99px; padding:5px 12px; background:#f3f0ff; color:#3a2d63; border:1px solid #e4dcf7;}
+  .btn{
+    display:block; width:100%; border:0; border-radius:12px; cursor:pointer;
+    font-size:17px; font-family:inherit; font-weight:bold; padding:14px 16px; margin-top:14px;
+    background:var(--accent); color:#fff; transition:background .15s;
+  }
+  .btn:hover{background:var(--accent-dark);}
+  .btn.ghost{background:#fff; color:var(--accent); border:2px solid var(--accent);}
+  .btn.ghost:hover{background:#f3f0ff;}
+  .btn:disabled{opacity:.5; cursor:default;}
+  .topbar{display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-top:16px;}
+  .counter{font-size:14px; font-weight:bold; color:#3a4a60;}
+  .score{font-size:13px; color:var(--muted);}
+  .bar{height:8px; background:#dfe6f0; border-radius:99px; overflow:hidden; margin-top:8px;}
+  .bar i{display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .3s;}
+  .secname{font-size:13px; font-weight:bold; margin-top:14px; display:flex; align-items:center; gap:7px;}
+  .secname i{width:10px; height:10px; border-radius:99px; display:inline-block; flex:none;}
+  .question{font-size:18px; font-weight:bold; margin:8px 0 0; line-height:1.45;}
+  .opts{display:flex; flex-direction:column; gap:10px; margin-top:14px;}
+  .opt{
+    display:block; width:100%; text-align:left; border:2px solid #d7dfec; border-radius:12px;
+    background:#fff; cursor:pointer; font-family:inherit; font-size:16px; line-height:1.4;
+    padding:12px 14px; color:var(--ink); transition:border-color .15s, background .15s;
+  }
+  .opt:hover{border-color:var(--accent); background:#f8f5ff;}
+  .opt:disabled{cursor:default;}
+  .opt.right{border-color:var(--ok); background:var(--ok-bg); font-weight:bold;}
+  .opt.wrong{border-color:var(--bad); background:var(--bad-bg);}
+  .opt.dim{opacity:.55;}
+  .opt.sel{border-color:var(--accent); background:#f3f0ff; font-weight:bold;}
+  .multihint{color:var(--accent-dark); font-size:13.5px; font-weight:bold; margin-top:10px;}
+  .fb{border-radius:12px; padding:12px 14px; font-size:15px; margin-top:14px; display:none;}
+  .fb.ok{display:block; background:var(--ok-bg); color:#14603a; font-weight:bold;}
+  .fb.bad{display:block; background:var(--bad-bg); color:#8f2424;}
+  .fb.bad b{display:block; margin-bottom:4px;}
+  .next{display:none;}
+  /* Финал */
+  .pct{font-size:52px; font-weight:bold; text-align:center; margin:6px 0 0; line-height:1.1;}
+  .pctmsg{text-align:center; color:#3a4a60; margin:6px 0 0;}
+  .statline{display:flex; justify-content:space-between; font-size:14.5px; color:#3a4a60; border-bottom:1px dashed #dde5ef; padding:7px 2px;}
+  .statline b{color:var(--ink);}
+  .statline:first-of-type{margin-top:6px;}
+  .mgroup{margin-top:16px;}
+  .mgroup h3{font-size:15px; margin:0 0 8px; display:flex; align-items:center; gap:7px;}
+  .mgroup h3 i{width:10px; height:10px; border-radius:99px; display:inline-block; flex:none;}
+  .mitem{border:1px solid #e7d7d7; background:#fdf7f7; border-radius:12px; padding:12px 14px; margin-bottom:10px; font-size:14.5px;}
+  .mitem .mq{font-weight:bold; margin-bottom:6px;}
+  .mitem .mrow{margin:3px 0;}
+  .mitem .wrong-a{color:var(--bad);}
+  .mitem .right-a{color:var(--ok); font-weight:bold;}
+  .mitem .expl{color:#3a4a60; margin-top:6px; border-top:1px dashed #e8d5d5; padding-top:6px;}
+  .cleanmsg{margin-top:16px; background:var(--ok-bg); color:#14603a; border-radius:12px; padding:14px; font-size:15px; text-align:center;}
+  .hint{color:var(--muted); font-size:13px; text-align:center; margin-top:12px;}
+  .center{text-align:center;}
+  a.btn{text-decoration:none;}
+  .hidden{display:none;}
+</style>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+   m[i].l=1*new Date();
+   for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+   k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+   (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+   ym(114071811, "init", {
+        clickmap:true,
+        trackLinks:true,
+        accurateTrackBounce:true,
+        webvisor:false
+   });
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114071811" style="position:absolute; left:-9999px;" alt=""></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="srednyaya-shkola.html">← Средняя школа</a>
+
+  <!-- СТАРТОВЫЙ ЭКРАН -->
+  <div id="screenStart">
+    <div class="card">
+      <span class="freechip">Бесплатно</span>
+      <h1>Русский язык · 8 класс · Тест</h1>
+      <p class="subtitle">Один тест по всем разделам программы 8 класса</p>
+      <p class="desc">За один прогон — <b>30 случайных вопросов</b> из банка, каждый из 8 разделов обязательно встретится. Отвечаешь <b>верно</b> — идём дальше. <b>Ошибаешься</b> — покажем, в чём ошибка, и этот вопрос ещё раз встретится в тесте, пока не ответишь правильно. Порядок вариантов ответов перемешивается. В зачёт идёт только первый ответ на каждый вопрос. В конце — процент прохождения и разбор ошибок.</p>
+      <div class="secs" id="secChips"></div>
+      <button class="btn" id="btnStart">Начать тест</button>
+      <p class="hint">Вопросов в банке: <span id="qTotal"></span> · за один прогон — <span id="runTotal"></span> случайных вопросов</p>
+    </div>
+  </div>
+
+  <!-- ЭКРАН ВОПРОСА -->
+  <div id="screenQuiz" class="hidden">
+    <div class="topbar">
+      <div class="counter" id="counter"></div>
+      <div class="score" id="scoreLive"></div>
+    </div>
+    <div class="bar"><i id="barFill" style="width:0%"></i></div>
+    <div class="card">
+      <div class="secname"><i id="secDot"></i><span id="secName"></span></div>
+      <p class="question" id="qText"></p>
+      <div class="opts" id="options"></div>
+      <div class="multihint" id="multiHint" style="display:none">Здесь несколько верных вариантов — отметьте все и нажмите «Ответить»</div>
+      <button class="btn" id="btnSubmit" style="display:none">Ответить</button>
+      <div class="fb" id="fb"></div>
+      <button class="btn next" id="btnNext">Дальше →</button>
+    </div>
+  </div>
+
+  <!-- ФИНАЛЬНЫЙ ЭКРАН -->
+  <div id="screenEnd" class="hidden">
+    <div class="card">
+      <h1 class="center">Тест завершён!</h1>
+      <div class="pct" id="pctNum"></div>
+      <p class="pctmsg" id="pctMsg"></p>
+      <div id="stats"></div>
+      <div id="mistakesBox"></div>
+      <button class="btn ghost" id="btnAgain">Пройти ещё раз</button>
+      <a class="btn center" href="srednyaya-shkola.html">← Средняя школа</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  РАЗДЕЛЫ (названия можно менять — вопросы ссылаются по номеру)
+// ============================================================
+const SECTIONS = [
+  {n:"Повторение: словосочетание и предложение", c:"#7c3aed"},
+  {n:"Простое предложение", c:"#2563eb"},
+  {n:"Двусоставное предложение: подлежащее и сказуемое", c:"#0e7c66"},
+  {n:"Второстепенные члены предложения", c:"#b45309"},
+  {n:"Односоставные предложения", c:"#c2410c"},
+  {n:"Однородные члены предложения", c:"#8b2c2c"},
+  {n:"Обособленные члены предложения", c:"#6d28d9"},
+  {n:"Обращения, вводные слова и междометия", c:"#0f766e"}
+];
+
+// ============================================================
+//  ВОПРОСЫ
+//  s — номер раздела (0–7), q — вопрос, o — варианты, a — номер
+//  правильного варианта, e — объяснение ошибки.
+//  Порядок вариантов на экране перемешивается, поэтому a — это
+//  номер внутри массива o, а не позиция на экране.
+// ============================================================
+const QUESTIONS = [
+  // 0 · Повторение: словосочетание и предложение
+  {s:0, q:"Что изучает синтаксис?",
+   o:["Части речи и их грамматические категории","Словосочетание и предложение","Звуки речи и ударение","Правописание корней"],
+   a:1, e:"Синтаксис — раздел науки о языке, который изучает словосочетание и предложение."},
+  {s:0, q:"Чем предложение отличается от словосочетания?",
+   o:["В предложении есть грамматическая основа","Предложение состоит минимум из пяти слов","В предложении все слова стоят в именительном падеже","Ничем: это одно и то же"],
+   a:0, e:"Предложение имеет грамматическую основу — подлежащее и (или) сказуемое. У словосочетания основы нет: это соединение главного и зависимого слова."},
+  {s:0, q:"Найди грамматическую основу: «Светлая луна взошла над тихим лесом».",
+   o:["луна взошла","светлая луна","взошла над лесом","над тихим лесом"],
+   a:0, e:"Подлежащее — «луна» (что?), сказуемое — «взошла» (что сделала?). «Светлая», «над лесом», «тихим» — второстепенные члены."},
+  {s:0, q:"Сколько грамматических основ в предложении «Дождь прошёл, и выглянуло солнце»?",
+   o:["Одна","Две","Три","Основы здесь нет"],
+   a:1, e:"Это сложное предложение: две основы — «дождь прошёл» и «выглянуло солнце». Каждая основа — отдельная часть."},
+
+  // 1 · Простое предложение
+  {s:1, q:"Какое предложение простое (с одной грамматической основой)?",
+   o:["Наступил вечер, и зажглись фонари.","Мы долго гуляли по парку.","Подул ветер, и закачались ветки.","Солнце село, стало прохладно."],
+   a:1, e:"В предложении «Мы долго гуляли по парку» одна основа — «мы гуляли». В остальных по две основы, это сложные предложения."},
+  {s:1, q:"По цели высказывания предложения бывают…",
+   o:["повествовательные, вопросительные и побудительные","простые и сложные","двусоставные и односоставные","распространённые и нераспространённые"],
+   a:0, e:"По цели высказывания: повествовательное (сообщает), вопросительное (спрашивает), побудительное (побуждает к действию). Остальные пары — другая классификация."},
+  {s:1, q:"Какое по интонации предложение «Какая чудная ночь!»?",
+   o:["невосклицательное","восклицательное","побудительное","безличное"],
+   a:1, e:"Оно произносится с сильным чувством, в конце стоит восклицательный знак — значит, по интонации оно восклицательное."},
+  {s:1, q:"Какой знак нужен в конце предложения «Сколько мне ещё ждать»?",
+   o:["Точка","Вопросительный знак","Восклицательный знак","Знак не нужен"],
+   a:1, e:"Предложение вопросительное: оно содержит вопрос (подсказывает и слово «сколько»). В конце ставится вопросительный знак."},
+
+  // 2 · Подлежащее и сказуемое
+  {s:2, q:"Что такое подлежащее?",
+   o:["Главный член предложения, который называет, о ком или о чём говорится, и отвечает на вопрос кто? что?","Второстепенный член предложения, отвечающий на вопросы кого? чего?","Член предложения, обозначающий признак предмета","Служебная часть речи"],
+   a:0, e:"Подлежащее — главный член предложения: стоит в именительном падеже и отвечает на вопрос кто? или что?"},
+  {s:2, q:"Чем выражено подлежащее в предложении «Учиться — наша задача»?",
+   o:["Инфинитивом «учиться»","Местоимением","Числительным","Наречием"],
+   a:0, e:"Подлежащее может быть выражено не только существительным или местоимением, но и инфинитивом: здесь «учиться» — то, о чём говорится."},
+  {s:2, q:"Какое сказуемое в предложении «Я буду читать интересную книгу»?",
+   o:["Составное именное","Простое глагольное","Составное глагольное","Это не сказуемое"],
+   a:1, e:"«Буду читать» — простое глагольное сказуемое: форма сложного будущего времени из двух слов, но это один глагол."},
+  {s:2, q:"В каком предложении составное именное сказуемое?",
+   o:["Вечер стал прохладнее.","Мальчик читает книгу.","Начал идти дождь.","Мы пойдём в кино."],
+   a:0, e:"«Стал прохладнее» — глагол-связка «стал» плюс именная часть «прохладнее». В «начал идти» — составное глагольное сказуемое, в остальных — простые глагольные."},
+
+  // 3 · Второстепенные члены
+  {s:3, q:"На какие вопросы отвечает дополнение?",
+   o:["Какой? чей?","Кого? кому? чем? о чём?","Где? когда? куда?","Кто? что?"],
+   a:1, e:"Дополнение отвечает на вопросы косвенных падежей: кого? чего? кому? чем? о ком? Вопросы кто? что? (именительный падеж) — у подлежащего."},
+  {s:3, q:"Каким членом предложения является «у школы» в предложении «Дети посадили у школы берёзку»?",
+   o:["Дополнение","Определение","Обстоятельство","Подлежащее"],
+   a:2, e:"«У школы» — обстоятельство места: посадили (где?). «Берёзку» — дополнение: посадили (что?)."},
+  {s:3, q:"Найди определение в предложении «Поздней осенью лес становится особенно тихим».",
+   o:["поздней","осенью","тихим","лес"],
+   a:0, e:"«Поздней» — определение: осенью (какой?). «Осенью» — обстоятельство времени, «тихим» — именная часть сказуемого, «лес» — подлежащее."},
+  {s:3, q:"Что обозначает обстоятельство?",
+   o:["Признак предмета","Предмет, на который направлено действие","Время, место, способ, причину действия","Грамматическую основу"],
+   a:2, e:"Обстоятельство отвечает на вопросы где? когда? куда? откуда? как? зачем? почему? и обозначает условия действия: время, место, способ, причину, цель."},
+
+  // 4 · Односоставные предложения
+  {s:4, q:"Какое односоставное предложение «Люблю грозу в начале мая»?",
+   o:["неопределённо-личное","определённо-личное","безличное","назывное"],
+   a:1, e:"Глагол «люблю» стоит в форме 1-го лица настоящего времени — действующее лицо легко назвать: я. Это определённо-личное предложение."},
+  {s:4, q:"Какое односоставное предложение «В доме топили»?",
+   o:["определённо-личное","неопределённо-личное","обобщённо-личное","назывное"],
+   a:1, e:"Действие совершает кто-то неопределённый: «топили» — форма множественного числа прошедшего времени, лицо того, кто действовал, не определено. Это неопределённо-личное предложение."},
+  {s:4, q:"Какое односоставное предложение «Светает»?",
+   o:["назывное","определённо-личное","безличное","двусоставное"],
+   a:2, e:"Действие происходит само, без деятеля: подлежащего нет и быть не может. Это безличное предложение."},
+  {s:4, q:"Какое предложение назывное?",
+   o:["Зима.","На улице холодно.","Мне не спится.","Войди!"],
+   a:0, e:"«Зима» — один главный член, подлежащее: предложение только называет предмет или явление. «На улице холодно» и «Мне не спится» — безличные, «Войди!» — определённо-личное."},
+
+  // 5 · Однородные члены
+  {s:5, q:"Какие члены предложения называются однородными?",
+   o:["Относятся к одному и тому же слову, отвечают на один вопрос и являются одним членом предложения","Любые члены предложения, стоящие рядом","Только главные члены предложения","Члены предложения, соединённые только союзом и"],
+   a:0, e:"Однородные члены относятся к одному слову, отвечают на один вопрос, являются одним членом предложения и обычно связаны интонацией перечисления."},
+  {s:5, q:"В каком предложении нужна запятая?",
+   o:["В лесу росли берёзы осины и ели.","Мы шли медленно и осторожно.","Дождь и ветер усилились к вечеру.","Мама приготовила суп и салат."],
+   a:0, e:"Между однородными членами без союза ставится запятая: «берёзы, осины и ели». В остальных предложениях одиночный союз и соединяет два однородных члена — запятая не нужна."},
+  {s:5, q:"Какой знак ставится после обобщающего слова перед однородными членами?",
+   o:["Двоеточие","Тире","Запятая","Точка с запятой"],
+   a:0, e:"Если обобщающее слово стоит перед однородными членами, после него ставится двоеточие: «В корзине лежали грибы: сыроежки, лисички, подберёзовики»."},
+  {s:5, q:"В каком предложении запятая перед союзом и нужна?",
+   o:["Он открыл книгу и начал читать.","Мы купили хлеб и молоко.","Наступил вечер и на небе зажглись звёзды.","Брат умеет плавать и нырять."],
+   a:2, e:"«Наступил вечер» и «зажглись звёзды» — две грамматические основы, это сложное предложение, поэтому перед союзом и ставится запятая. В остальных предложениях «и» соединяет однородные члены — одиночный союз запятой не требует."},
+
+  // 6 · Обособленные члены
+  {s:6, q:"Как выделяется на письме деепричастный оборот?",
+   o:["Запятыми с двух сторон","Тире с двух сторон","Никак не выделяется","Скобками"],
+   a:0, e:"Деепричастный оборот выделяется запятыми всегда: «Улыбаясь, она вошла в комнату». Одиночные деепричастия тоже выделяются — кроме тех, что стали наречиями («не спеша», «сломя голову»)."},
+  {s:6, q:"В каком предложении есть обособленное определение?",
+   o:["Лес, окутанный туманом, молчал.","Окутанный туманом лес молчал.","Туман окутал лес.","Лес окутан туманом."],
+   a:0, e:"Согласованное определение после определяемого слова обособляется: «Лес, окутанный туманом, молчал». Перед определяемым словом («Окутанный туманом лес…») оно не обособляется."},
+  {s:6, q:"Какой знак пропущен: «Выйдя из дома он увидел друга»?",
+   o:["Запятая после «дома»","Тире после «дома»","Двоеточие после «дома»","Знаки не нужны"],
+   a:0, e:"«Выйдя из дома» — деепричастный оборот, он выделяется запятой: «Выйдя из дома, он увидел друга»."},
+  {s:6, q:"Чем является «у реки» и нужно ли выделять его запятыми: «Внизу у реки паслись лошади»?",
+   o:["Это уточняющее обстоятельство, оно выделяется запятыми","Это дополнение, оно не выделяется","Это определение, оно выделяется тире","Это подлежащее, запятые не нужны"],
+   a:0, e:"«У реки» уточняет, где именно «внизу», — это уточняющее обстоятельство места: «Внизу, у реки, паслись лошади»."},
+
+  // 7 · Обращения, вводные слова и междометия
+  {s:7, q:"Какое слово в предложении является обращением: «Анна Сергеевна, письмо уже пришло»?",
+   o:["Анна Сергеевна","письмо","пришло","уже"],
+   a:0, e:"Обращение называет того, к кому обращаются с речью. «Анна Сергеевна» — обращение: оно выделяется запятой и не является членом предложения."},
+  {s:7, q:"Какое слово здесь вводное: «Кажется, завтра будет дождь»?",
+   o:["кажется","завтра","дождь","будет"],
+   a:0, e:"«Кажется» выражает неуверенность говорящего: оно не является членом предложения и выделяется запятой."},
+  {s:7, q:"Чем обращение отличается от подлежащего?",
+   o:["Обращение стоит в именительном падеже, но не является членом предложения и с грамматической основой не связано","Обращение всегда стоит в начале предложения","Обращение отвечает на вопрос кто?","Обращение выражено глаголом"],
+   a:0, e:"Обращение стоит в именительном падеже, как и подлежащее, но членом предложения не является: со сказуемым оно грамматически не связано."},
+  {s:7, q:"Какое из слов — междометие?",
+   o:["увы","конечно","кажется","по-моему"],
+   a:0, e:"«Увы» — междометие: выражает чувство (сожаление) и выделяется запятой. «Конечно», «кажется», «по-моему» — вводные слова."}
+];
+
+const PRAISE = ["Верно!", "Точно!", "Правильно!", "Молодец!"];
+
+// За один прогон — сколько случайных вопросов из банка (все 8 разделов гарантированно)
+const RUN_SIZE = 30;
+
+// ============================================================
+//  СОСТОЯНИЕ
+// ============================================================
+let queue = [];        // очередь показа: индексы вопросов (ошибочные вставляются повторно)
+let pos = 0;           // позиция в очереди
+let done = new Set();  // уникальные вопросы, которые уже встретились
+let firstTryWrong = new Set(); // уникальные вопросы с ошибкой на первой встрече
+let wrongLog = [];     // {qi, chosen} — для разбора в конце
+let answered = false;
+let cur = null;        // {qi, order} — порядок вариантов на экране
+
+// ============================================================
+//  УТИЛИТЫ
+// ============================================================
+function shuffle(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+// 1 ошибка / 2 ошибки / 5 ошибок
+const plural = (n, f) => f[(n % 10 === 1 && n % 100 !== 11) ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 1 : 2];
+
+// ============================================================
+//  ЭКРАНЫ
+// ============================================================
+function showScreen(name){
+  $("screenStart").classList.toggle("hidden", name !== "start");
+  $("screenQuiz").classList.toggle("hidden", name !== "quiz");
+  $("screenEnd").classList.toggle("hidden", name !== "end");
+}
+
+function renderStart(){
+  $("secChips").innerHTML = SECTIONS.map(s =>
+    `<span class="secchip">${esc(s.n)}</span>`).join("");
+  $("qTotal").textContent = QUESTIONS.length;
+  $("runTotal").textContent = Math.min(RUN_SIZE, QUESTIONS.length);
+}
+
+// Отобрать RUN_SIZE вопросов: пропорционально из всех 8 разделов
+function sampleRun(){
+  const bySec = SECTIONS.map((s, si) =>
+    shuffle(QUESTIONS.map((q, i) => i).filter(i => QUESTIONS[i].s === si)));
+  const counts = bySec.map(arr => Math.min(arr.length, Math.floor(RUN_SIZE / SECTIONS.length)));
+  let rest = RUN_SIZE - counts.reduce((a, b) => a + b, 0);
+  const bySize = bySec.map((arr, si) => si).sort((a, b) => bySec[b].length - bySec[a].length);
+  let oi = 0;
+  while(rest > 0){
+    const si = bySize[oi % bySize.length];
+    if(counts[si] < bySec[si].length){ counts[si]++; rest--; }
+    oi++;
+    if(oi > 500) break;
+  }
+  const picked = [];
+  bySec.forEach((arr, si) => picked.push(...arr.slice(0, counts[si])));
+  return shuffle(picked);
+}
+
+function startTest(){
+  queue = sampleRun();
+  pos = 0;
+  done = new Set();
+  firstTryWrong = new Set();
+  wrongLog = [];
+  showScreen("quiz");
+  showQuestion();
+}
+
+function showQuestion(){
+  answered = false;
+  const qi = queue[pos];
+  const Q = QUESTIONS[qi];
+  cur = {qi, order: shuffle([...Q.o.keys()])};
+
+  const Sec = SECTIONS[Q.s];
+  $("secDot").style.background = Sec.c;
+  $("secName").textContent = Sec.n;
+  $("qText").textContent = Q.q;
+
+  $("counter").textContent = `Вопрос ${pos + 1} из ${queue.length}`;
+  $("barFill").style.width = Math.round(100 * (pos + 1) / queue.length) + "%";
+  $("scoreLive").textContent = `Верно с первой попытки: ${done.size - firstTryWrong.size}`;
+  $("btnNext").textContent = pos === queue.length - 1 ? "Показать результат" : "Дальше →";
+
+  $("options").innerHTML = cur.order.map((oi, i) =>
+    `<button class="opt" onclick="pick(${i})">${esc(Q.o[oi])}</button>`).join("");
+
+  const isMulti = Array.isArray(Q.a);
+  $("multiHint").style.display = isMulti ? "block" : "none";
+  $("btnSubmit").style.display = "none";
+
+  const fb = $("fb");
+  fb.className = "fb";
+  fb.innerHTML = "";
+  $("btnNext").style.display = "none";
+}
+
+function pick(shownIdx){
+  if(answered) return;
+  const Q = QUESTIONS[cur.qi];
+  if(Array.isArray(Q.a)){ // вопрос с несколькими верными — переключаем выбор
+    const b = document.querySelectorAll("#options .opt")[shownIdx];
+    b.classList.toggle("sel");
+    $("btnSubmit").style.display = "block";
+    return;
+  }
+  grade([shownIdx]);
+}
+
+function submitMulti(){
+  if(answered) return;
+  const chosen = [...document.querySelectorAll("#options .opt")]
+    .map((b, i) => b.classList.contains("sel") ? i : -1)
+    .filter(i => i >= 0);
+  if(chosen.length === 0) return;
+  grade(chosen);
+}
+
+function grade(chosenShown){
+  answered = true;
+
+  const Q = QUESTIONS[cur.qi];
+  const isMulti = Array.isArray(Q.a);
+  const rightCanon = (isMulti ? [...Q.a] : [Q.a]).slice().sort();
+  const chosenCanon = chosenShown.map(i => cur.order[i]).sort();
+  const rightIdx = chosenCanon.length === rightCanon.length &&
+                   chosenCanon.every((v, k) => v === rightCanon[k]);
+  const chosenText = chosenCanon.map(ci => Q.o[ci]).join("; ");
+
+  // первая встреча вопроса — фиксируем результат «по первой попытке»
+  if(!done.has(cur.qi)){
+    done.add(cur.qi);
+    if(rightIdx){
+      // зачёт
+    }else{
+      firstTryWrong.add(cur.qi);
+      wrongLog.push({qi: cur.qi, chosen: chosenText});
+    }
+  }
+
+  if(!rightIdx){
+    // вопрос вернётся позже: вставляем на 4–7 позиций вперёд
+    const at = Math.min(pos + 4 + Math.floor(Math.random() * 4), queue.length);
+    queue.splice(at, 0, cur.qi);
+  }
+
+  // подсветка вариантов
+  const btns = document.querySelectorAll("#options .opt");
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    b.classList.remove("sel");
+    const isRight = rightCanon.includes(cur.order[i]);
+    if(isRight){ b.classList.add("right"); }
+    else if(chosenShown.includes(i)){ b.classList.add("wrong"); }
+    else { b.classList.add("dim"); }
+  });
+  $("multiHint").style.display = "none";
+  $("btnSubmit").style.display = "none";
+
+  const fb = $("fb");
+  if(rightIdx){
+    fb.className = "fb ok";
+    fb.textContent = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+  }else{
+    fb.className = "fb bad";
+    fb.innerHTML = `<b>Ошибка. Этот вопрос ещё раз встретится в тесте</b>${esc(Q.e)}`;
+  }
+
+  $("barFill").style.width = Math.round(100 * (pos + 1) / queue.length) + "%";
+  $("scoreLive").textContent = `Верно с первой попытки: ${done.size - firstTryWrong.size}`;
+  if(!rightIdx) $("btnNext").textContent = "Дальше →"; // после ошибки тест продолжится
+  $("btnNext").style.display = "block";
+}
+
+function next(){
+  if(!answered) return;
+  pos++;
+  if(pos >= queue.length){ showEnd(); } else { showQuestion(); }
+}
+
+function showEnd(){
+  answered = false;
+  const total = QUESTIONS.length;
+  const okFirst = total - firstTryWrong.size;
+  const pct = Math.round(100 * okFirst / total);
+
+  let msg;
+  if(pct >= 90) msg = "Отличный результат — так держать!";
+  else if(pct >= 70) msg = "Хороший результат! Ошибки разобраны ниже — посмотри и повтори.";
+  else if(pct >= 50) msg = "Неплохо для начала, но есть что повторить.";
+  else msg = "Стоит вернуться к этим разделам — всё получится!";
+
+  $("pctNum").textContent = pct + "%";
+  $("pctNum").style.color = pct >= 70 ? "var(--ok)" : (pct >= 50 ? "#b45309" : "var(--bad)");
+  $("pctMsg").textContent = msg;
+
+  $("stats").innerHTML =
+    `<div class="statline"><span>Вопросов в тесте</span><b>${total}</b></div>` +
+    `<div class="statline"><span>Верно с первой попытки</span><b>${okFirst}</b></div>` +
+    `<div class="statline"><span>Ошибок с первой попытки</span><b>${firstTryWrong.size}</b></div>`;
+
+  const box = $("mistakesBox");
+  if(wrongLog.length === 0){
+    box.innerHTML = `<div class="cleanmsg">Все ответы верны с первой попытки — ошибок нет. Браво!</div>`;
+  }else{
+    let html = "";
+    SECTIONS.forEach((sec, si) => {
+      const items = wrongLog.filter(w => QUESTIONS[w.qi].s === si);
+      if(items.length === 0) return;
+      html += `<div class="mgroup"><h3><i style="background:${sec.c}"></i>${esc(sec.n)} · ${items.length} ${plural(items.length, ["ошибка","ошибки","ошибок"])}</h3>`;
+      items.forEach(w => {
+        const Q = QUESTIONS[w.qi];
+        html += `<div class="mitem">` +
+          `<div class="mq">${esc(Q.q)}</div>` +
+          `<div class="mrow wrong-a">Твой ответ: ${esc(w.chosen)}</div>` +
+          `<div class="mrow right-a">Правильный ответ: ${esc(Q.o[Q.a])}</div>` +
+          `<div class="expl">${esc(Q.e)}</div>` +
+        `</div>`;
+      });
+      html += `</div>`;
+    });
+    box.innerHTML = html;
+  }
+
+  showScreen("end");
+}
+
+// ============================================================
+//  СТАРТ
+// ============================================================
+  $("btnStart").addEventListener("click", startTest);
+  $("btnNext").addEventListener("click", next);
+  $("btnSubmit").addEventListener("click", submitMulti);
+  $("btnAgain").addEventListener("click", startTest);
+renderStart();
+</script>
+</body>
+</html>

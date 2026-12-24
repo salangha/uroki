@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Приёмы устного счёта — курс-тренажёр · Репетитор Иванова</title>
+<meta name="description" content="Интерактивный курс устного счёта для 5–6 класса и старше: 10 уровней с пошаговым разбором приёмов и тренировками. По классической книжке Я. И. Перельмана «Быстрый счёт».">
+<meta property="og:title" content="Приёмы устного счёта — курс-тренажёр">
+<meta property="og:description" content="10 уровней: пример-загадка, пошаговый разбор, тренировка. Проходной балл — 86%. По книжке Я. И. Перельмана «Быстрый счёт».">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://salangha.github.io/uroki/logo.jpg">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:19px}
+body{font-family:"Segoe UI",Verdana,Arial,sans-serif;background:#f0f4fa;color:#1c2a3a;line-height:1.55}
+.wrap{max-width:900px;margin:0 auto;padding:16px 16px 48px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.back{color:#7c3aed;text-decoration:none;font-size:16px;font-weight:600}
+.back:hover{text-decoration:underline}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2;margin-bottom:6px}
+.course-sub{color:#5a6b80;font-size:18px}
+.credit{font-size:15px;color:#5a6b80;margin-top:4px}
+.rules{background:#fff;border:1.5px solid #e4ebf5;border-left:6px solid #7c3aed;border-radius:12px;padding:12px 16px;margin:18px 0 8px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:16px}
+.lv{background:#fff;border:1.5px solid #e4ebf5;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 10px rgba(20,40,80,.08)}
+.lv .num{display:inline-block;font-size:13px;font-weight:bold;color:#7c3aed;background:#f1e9ff;border-radius:99px;padding:2px 12px;width:max-content}
+.lv h3{font-size:21px;line-height:1.25}
+.lv .sub{font-size:15px;color:#5a6b80}
+.lv .status{margin-top:auto;padding-top:8px;font-size:15px;font-weight:600}
+.lv.locked{opacity:.6}
+.lv.locked .status{color:#8a97ab}
+.lv button.go{margin-top:auto;justify-self:start}
+.star{color:#a8842c}
+.reset-row{text-align:center;margin-top:26px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid #d3e0f2;background:#fff;color:#1c2a3a;border-radius:12px;padding:12px 22px;font:inherit;font-weight:600;cursor:pointer;min-height:52px;transition:all .15s}
+button:hover{border-color:#7c3aed;color:#7c3aed}
+.btn-primary{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.btn-primary:hover{background:#6b2fd9;border-color:#6b2fd9;color:#fff}
+.btn-ghost{background:transparent;border-color:transparent;color:#7c3aed;min-height:44px;padding:8px 12px}
+.btn-ghost:hover{color:#6b2fd9}
+.lesson-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.lesson-head .lvl{font-size:14px;font-weight:bold;color:#7c3aed;background:#f1e9ff;border-radius:99px;padding:3px 14px}
+.lesson-head h2{font-size:clamp(22px,4vw,28px)}
+.bar-row{display:flex;align-items:center;gap:12px;margin:10px 0 18px}
+.bar{height:10px;background:#e2e9f4;border-radius:6px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:#7c3aed;width:0%;transition:width .3s}
+.counter{font-size:15px;color:#5a6b80;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card{background:#fff;border:1.5px solid #e4ebf5;border-radius:18px;padding:26px 22px;box-shadow:0 2px 10px rgba(20,40,80,.08);animation:appear .25s ease}
+@keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.q-label{font-size:17px;color:#5a6b80;margin-bottom:10px}
+.q-num{font-size:clamp(34px,7vw,50px);font-weight:bold;text-align:center;letter-spacing:1px;font-variant-numeric:tabular-nums;margin:6px 0 18px}
+.answer-row{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.answer{width:230px;font-size:30px;text-align:center;padding:10px 14px;border:2px solid #d3e0f2;border-radius:14px;font-family:inherit;color:#1c2a3a;background:#fff}
+.answer:focus{outline:none;border-color:#7c3aed}
+.answer.err{border-color:#b3402e;background:#fdf3f1}
+.hook-actions{text-align:center;margin-top:14px}
+.fb{margin-top:16px;padding:12px 16px;border-radius:12px;display:none;font-size:19px}
+.fb.ok{display:block;background:#e9f5ee;color:#1e5b3c}
+.fb.err{display:block;background:#fbeae7;color:#7c2a1c}
+.fb .verdict{font-weight:bold;font-size:20px}
+.hint-box{margin-top:10px;background:#fff6e0;border-radius:10px;padding:10px 14px;font-size:17px;color:#6b4d12}
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{font-size:clamp(20px,3.6vw,25px);font-variant-numeric:tabular-nums;animation:appear .3s ease}
+.step-head{font-size:16px;font-weight:bold;color:#7c3aed;text-transform:uppercase;letter-spacing:.6px;margin-top:10px}
+.memo{background:#f1e9ff;border-left:6px solid #7c3aed;border-radius:10px;padding:12px 16px;font-size:18px;animation:appear .3s ease}
+.why-text{font-size:clamp(19px,3vw,21px);white-space:pre-line}
+.next-row{display:flex;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+.result-num{font-size:60px;font-weight:bold;text-align:center;color:#7c3aed}
+.result-msg{text-align:center;font-size:20px;margin:8px 0 4px}
+.result-sub{text-align:center;color:#5a6b80;font-size:17px}
+footer{text-align:center;color:#7a8aa0;font-size:15px;padding:30px 16px 40px}
+footer b{color:#7c3aed}
+@media (max-width:560px){.grid{grid-template-columns:1fr}.card{padding:20px 14px}.answer{width:190px;font-size:27px}}
+[hidden]{display:none !important}
+</style>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+   m[i].l=1*new Date();
+   for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+   k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+   (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+   ym(114071811, "init", {
+        clickmap:true,
+        trackLinks:true,
+        accurateTrackBounce:true,
+        webvisor:false
+   });
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/114071811" style="position:absolute; left:-9999px;" alt=""></div></noscript>
+<!-- /Yandex.Metrika counter -->
+</head>
+<body>
+
+<div class="wrap" id="map-screen">
+  <div class="topbar"><a class="back" href="srednyaya-shkola.html">← Средняя школа · бесплатные материалы</a></div>
+  <h1>Приёмы устного счёта</h1>
+  <div class="course-sub">Интерактивный курс-тренажёр · 5–6 класс и старше</div>
+  <div class="credit">Приёмы — по классической книжке Я. И. Перельмана «Быстрый счёт» (1941)</div>
+
+  <div class="rules">
+    В каждом уровне: <b>пример-загадка</b> → <b>пошаговый разбор</b> → <b>зачем это удобно</b> → <b>тренировка</b> из 15 задач.
+    Переход на следующий уровень — с <b>86%</b> (это 13 верных из 15). Пройденные приёмы возвращаются в тренировках дальше — так навык не забывается.
+    Прогресс сохраняется в браузере.
+  </div>
+
+  <div class="grid" id="lv-grid"></div>
+
+  <div class="reset-row"><button id="btn-reset" type="button">Сбросить прогресс</button></div>
+</div>
+
+<div class="wrap" id="lesson-screen" hidden>
+  <div class="topbar"><a class="back" href="#" id="back-map">← Карта курса</a></div>
+  <div class="lesson-head"><span class="lvl" id="ls-lvl"></span><h2 id="ls-title"></h2></div>
+  <div id="ls-body"></div>
+</div>
+
+<footer>
+  Все уроки открываются прямо в браузере — на телефоне, планшете и компьютере.<br>
+  <b>📚 Репетитор Иванова</b> · Приёмы — по книжке Я. И. Перельмана «Быстрый счёт» (1941)
+</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- случай и формат ---------- */
+function ri(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function fmt(n){
+  if(Number.isInteger(n))return String(n);
+  return n.toFixed(1).replace('.',',');
+}
+function parseNum(s){
+  if(s===null||s===undefined)return NaN;
+  var t=String(s).trim().replace(/\s+/g,'').replace(',', '.');
+  if(!/^-?\d+(\.\d+)?$/.test(t))return NaN;
+  return parseFloat(t);
+}
+function eqAns(u,a){return Math.abs(u-a)<0.051;}
+
+/* ---------- генераторы задач (целые ответы; десятичные — только :5) ---------- */
+/* === GENS-START === */
+var GENS=[
+ // ур. 1 — однозначный множитель
+ function(){var a=ri(12,99),b=ri(2,9);return{q:a+' × '+b,a:a*b,hint:'Сначала десятки: 34 × 7 = 30 × 7 + 4 × 7'};},
+ function(){var a=ri(110,299),b=ri(2,9);return{q:a+' × '+b,a:a*b,hint:'Сначала сотни и десятки, потом единицы: 147 × 8 = 140 × 8 + 7 × 8'};},
+ function(){var a=ri(13,99),m=pick([6,14,18,21,24,28]);return{q:a+' × '+m,a:a*m,hint:'Разложи множитель на маленькие: 14 = 2 × 7 — умножай по очереди'};},
+ // ур. 2 — ×4 ×8 :4 :8
+ function(){var n=ri(12,240);return{q:n+' × 4',a:n*4,hint:'Удвой два раза: 112 × 4 = 224 × 2 = 448'};},
+ function(){var n=ri(11,150);return{q:n+' × 8',a:n*8,hint:'Удвой три раза: 217 × 8 = 434 × 4 = 868 × 2 = 1736'};},
+ function(){var n=4*ri(4,100);return{q:n+' : 4',a:n/4,hint:'Пополам два раза: 236 : 4 = 118 : 2 = 59'};},
+ function(){var n=8*ri(2,100);return{q:n+' : 8',a:n/8,hint:'Пополам три раза: 464 : 8 = 232 : 4 = 116 : 2 = 58'};},
+ // ур. 3 — ×5 ×25
+ function(){var n=ri(23,398);return{q:n+' × 5',a:n*5,hint:'Приписать ноль и разделить пополам: 74 × 5 = 740 : 2 = 370'};},
+ function(){var n=4*ri(2,30);return{q:n+' × 25',a:n*25,hint:'Разделить на 4 и дописать два ноля: 72 × 25 = 72 : 4 = 18 → 1800'};},
+ function(){var n=ri(10,99);return{q:n+' × 25',a:n*25,hint:'Раздели на 4 и допиши два ноля; остаток станет хвостом: 47 × 25 → 47 : 4 = 11 (остаток 3) → 1100 + 75 = 1175'};},
+ // ур. 4 — ×9 ×11
+ function(){var n=ri(13,199);return{q:n+' × 9',a:n*9,hint:'Приписать ноль и отнять число: 62 × 9 = 620 − 62 = 558'};},
+ function(){var n=ri(12,199);return{q:n+' × 11',a:n*11,hint:'Приписать ноль и прибавить число: 87 × 11 = 870 + 87 = 957'};},
+ // ур. 5 — ×1½ ×1¼ ×2½ ×¾
+ function(){var n=2*ri(7,99);return{q:n+' × 1½',a:n+n/2,hint:'Прибавь половину: 34 × 1½ = 34 + 17 = 51'};},
+ function(){var n=4*ri(3,50);return{q:n+' × 1¼',a:n+n/4,hint:'Прибавь четверть: 48 × 1¼ = 48 + 12 = 60'};},
+ function(){var n=2*ri(5,49);return{q:n+' × 2½',a:n*2+n/2,hint:'Удвой и прибавь половину: 18 × 2½ = 36 + 9 = 45'};},
+ function(){var n=4*ri(3,50);return{q:n+' × ¾',a:n*3/4,hint:'Полтора — да пополам: 40 × ¾ = (40 + 20) : 2 = 30'};},
+ // ур. 6 — ×15 ×125 ×75
+ function(){var n=ri(12,99);return{q:n+' × 15',a:n*15,hint:'Умножь на 1½ и допиши ноль: 18 × 15 = 27 × 10 = 270'};},
+ function(){var n=ri(8,60);return{q:n+' × 125',a:n*125,hint:'Сотня и четверть: 26 × 125 = 2600 + 650 = 3250'};},
+ function(){var n=ri(8,60);return{q:n+' × 75',a:n*75,hint:'Сотня без четверти: 18 × 75 = 1800 − 450 = 1350'};},
+ // ур. 7 — :5 :1½ :15
+ function(){var n=Math.random()<0.7?5*ri(7,198):ri(35,990);return{q:n+' : 5',a:n/5,hint:'Удвой и отдели запятой последнюю цифру: 68 : 5 → 136 → 13,6'};},
+ function(){var n=3*ri(5,60);return{q:n+' : 1½',a:n/1.5,hint:'Удвой и раздели на 3: 36 : 1½ = 72 : 3 = 24'};},
+ function(){var n=15*ri(2,40);return{q:n+' : 15',a:n/15,hint:'Удвой и раздели на 30: 240 : 15 = 480 : 30 = 16'};},
+ // ур. 8 — квадраты
+ function(){var n=pick([15,25,35,45,55,65,75,85,95,105,115,125]);return{q:n+'²',a:n*n,hint:'Цифру десятков умножь на следующее число и допиши 25: 85² → 8 × 9 = 72 → 7225'};},
+ function(){var t=ri(2,9),f=pick([1,-1,4,-4]),v=t*10+f;return{q:v+'²',a:v*v,hint:'Круглый сосед: 41 = 40 + 1 → 41² = 1600 + 80 + 1; а 69 = 70 − 1 → 69² = 4900 − 140 + 1'};},
+ // ур. 9 — (a+b)(a−b)
+ function(){var m=5*ri(7,19),d=Math.max(1,Math.min(ri(1,5),m-10,99-m));return{q:(m-d)+' × '+(m+d),a:m*m-d*d,hint:'Соседи круглого: 52 × 48 = (50 + 2)(50 − 2) = 2500 − 4'};},
+ // ур. 10 — полочки памяти
+ function(){var k=pick([3,6,9,12,15,18]);return{q:'37 × '+k,a:37*k,hint:'37 × 3 = 111 — повторяем полочку: 6 → 222, 9 → 333, 12 → 444'};},
+ function(){var p=pick([[77,13],[77,26],[77,39],[77,52],[91,11],[91,22],[91,33],[91,44],[143,7],[143,14],[143,21],[143,28]]);return{q:p[0]+' × '+p[1],a:p[0]*p[1],hint:'7 × 11 × 13 = 1001 — поэтому 77 × 13 = 1001, 91 × 11 = 1001, 143 × 7 = 1001'};}
+];
+/* === GENS-END === */
+
+/* ---------- уровни ---------- */
+var LEVELS=[
+{
+ title:'Разминка счетовода',
+ sub:'Однозначный множитель — но без столбика',
+ hook:{q:'34 × 7',a:238},
+ steps:[
+  '==Как получилось 238',
+  'Столбик начинают с единиц. В уме — наоборот: сначала десятки.',
+  '30 × 7 = 210',
+  '4 × 7 = 28',
+  '210 + 28 = 238',
+  '==А если множитель раскладывается на маленькие',
+  '225 × 6 = 225 × 2 × 3',
+  '225 × 2 = 450',
+  '450 × 3 = 1350',
+  'Три маленьких умножения вместо одного большого.'
+ ],
+ why:'Столбик требует бумаги и начинается с единиц — в голове от этого цифры путаются. Устный счёт идёт наоборот, с десятков: числа появляются слева направо, как в готовом ответе, и ничего не теряется.',
+ memo:'Полезный запас: таблица умножения до 19 × 9. Например, 13 × 7 = 91, 14 × 8 = 112.',
+ gens:[0,1,2]
+},
+{
+ title:'Кнопка дубля',
+ sub:'И умножение, и деление — одним лёгким движением',
+ hook:{q:'112 × 4',a:448},
+ steps:[
+  '==Умножить на 4',
+  'Удваиваем два раза.',
+  '112 × 2 = 224',
+  '224 × 2 = 448',
+  '==Умножить на 8',
+  'Удваиваем три раза.',
+  '217 × 8:  217 → 434 → 868 → 1736',
+  '==А деление — то же самое в обратную сторону',
+  ': 4 — пополам два раза:  236 → 118 → 59',
+  ': 8 — пополам три раза:  464 → 232 → 116 → 58'
+ ],
+ why:'Удвоить любое число просто — таблица умножения не нужна. Раз удвоить легко, ×4 — это два удвоения, а ×8 — три. С делением та же магия, только пополам. Так кассиры и считали до изобретения калькуляторов.',
+ memo:null,
+ gens:[3,4,5,6]
+},
+{
+ title:'Нолик и половинка',
+ sub:'Пятёрка сдаётся за два движения',
+ hook:{q:'74 × 5',a:370},
+ steps:[
+  '==Смотри, что произошло',
+  'Приписали к числу нолик: 740',
+  'Разделили пополам: 370',
+  'Готово: 74 × 5 = 370',
+  '==Чётное число? Ещё быстрее',
+  'Сначала пополам, потом нолик:  74 → 37 → 370',
+  '==А на 25?',
+  'Делим на 4 и дописываем два ноля:  72 : 4 = 18 → 1800'
+ ],
+ why:'Умножить на 5 — всё равно что умножить на 10 и взять половину: нолик приписывается мгновенно, а пополам делятся даже трёхзначные числа. С 25 так же: это сотня и четвертинка. Пять тетрадей по 24 рубля: 24 × 10 = 240, половина — 120. Один взгляд — и готово.',
+ memo:'Если число не делится на 4, остаток становится хвостом: остаток 1 → +25, остаток 2 → +50, остаток 3 → +75. Ведь 100 : 4 = 25, 200 : 4 = 50, 300 : 4 = 75.',
+ gens:[7,8,9]
+},
+{
+ title:'Соседи десятки',
+ sub:'Девять и одиннадцать живут у круглой десятки',
+ hook:{q:'87 × 11',a:957},
+ steps:[
+  '==Одиннадцать — это десять и ещё один',
+  'Приписываем ноль: 870',
+  'Прибавляем само число: 870 + 87 = 957',
+  '==А девять — это десять без одного',
+  'Приписываем ноль: 620',
+  'Отнимаем само число: 620 − 62 = 558'
+ ],
+ why:'9 и 11 стоят по обе стороны круглой десятки. Поэтому один приём на двоих: приписать ноль — а дальше одно движение. Отнять само число, если умножаем на 9. Прибавить, если на 11.',
+ memo:null,
+ gens:[10,11]
+},
+{
+ title:'Полтора и четверть',
+ sub:'Цены и величины «с половинкой» — считаются в пару движений',
+ hook:{q:'34 × 1½',a:51},
+ steps:[
+  '==Полтора — это само число и половинка',
+  'Половина от 34 — это 17',
+  '34 + 17 = 51',
+  '==Число с четвертью — прибавляем четверть',
+  '48 × 1¼:  четверть от 48 — это 12,  и 48 + 12 = 60',
+  '==Два с половиной — удвой и половинку',
+  '18 × 2½:  36 + 9 = 45',
+  '==Три четверти — полтора, да пополам',
+  '40 × ¾:  40 × 1½ = 60,  и 60 : 2 = 30'
+ ],
+ why:'Полтора часа, полтора килограмма, четверть метра — такие числа окружают нас каждый день. И считать с ними легко: 1½ — прибавь половинку, 1¼ — прибавь четверть, 2½ — удвой и половинку, ¾ — полтора да пополам.',
+ memo:null,
+ gens:[12,13,14,15]
+},
+{
+ title:'Сотня с прибавкой',
+ sub:'Неудобные на вид 15, 75 и 125 прячут круглые числа',
+ hook:{q:'18 × 15',a:270},
+ steps:[
+  '==Пятнадцать — это полтора десятка',
+  '18 × 1½ = 18 + 9 = 27',
+  '27 × 10 = 270',
+  '==Сто двадцать пять — это сотня и ещё четверть',
+  '26 × 125:  26 × 100 = 2600',
+  'Четверть от 2600 — это 650',
+  '2600 + 650 = 3250',
+  '==Семьдесят пять — это сотня без четверти',
+  '18 × 75:  18 × 100 = 1800',
+  'Четверть от 1800 — это 450',
+  '1800 − 450 = 1350'
+ ],
+ why:'15, 75 и 125 выглядят неудобными, но каждая прячет круглое число с маленькой прибавкой: 15 — это полтора десятка; 125 — сотня и четверть; 75 — сотня без четверти. Развернул — и считаешь двумя лёгкими шагами.',
+ memo:null,
+ gens:[16,17,18]
+},
+{
+ title:'Деление наоборот',
+ sub:'Неудобный делитель превращаем в круглый',
+ hook:{q:'240 : 15',a:16},
+ steps:[
+  '==Делить на пять',
+  'Удвой число: 68 × 2 = 136',
+  'Отдели запятой последнюю цифру: 13,6',
+  'А если после удвоения в конце ноль — запятая не нужна: 245 : 5 → 490 → 49',
+  '==Делить на полтора',
+  'Удвой и дели на 3:  36 : 1½ = 72 : 3 = 24',
+  '==Делить на пятнадцать',
+  'Удвой и дели на 30:  240 : 15 = 480 : 30 = 16'
+ ],
+ why:'В делении всё наоборот: делитель делают круглым. На 5? Удвой число — и дели на 10. На 15? Удвой — и дели на 30. На 1½? Удвой — и дели на 3. Даже запятая в ответе не страшна: она просто отделяет последнюю цифру.',
+ memo:null,
+ gens:[19,20,21]
+},
+{
+ title:'Пятёрка в квадрате',
+ sub:'Числа на пятёрке возводятся в квадрат мгновенно',
+ hook:{q:'85²',a:7225},
+ steps:[
+  '==Число кончается пятёркой?',
+  'Цифру десятков умножь на следующее число: 8 × 9 = 72',
+  'Допиши 25: 7225',
+  '45²:  4 × 5 = 20 → 2025',
+  '145²:  14 × 15 = 210 → 21025',
+  '==А если пятёрки нет?',
+  'Поможет круглый сосед: 41 = 40 + 1',
+  'К квадрату 40 × 40 добавились две полоски по 40 и уголок 1:  41² = 1600 + 80 + 1 = 1681',
+  '69 = 70 − 1: у квадрата 70 × 70 отрезали ряд и столбик — 140, а уголок 1 вернём:  69² = 4900 − 140 + 1 = 4761',
+  'Так же работает четвёрка: 64 = 60 + 4 →  64² = 3600 + 480 + 16 = 4096',
+  '36 = 35 + 1:  36² = 1225 + 70 + 1 = 1296'
+ ],
+ why:'Квадраты нужны в задачах на площадь и степень. Числа на пятёрке возводятся мгновенно: десятки на следующее число — и 25 в хвосте. Остальные числа спасает ближайший круглый сосед: чуть прибавить или отнять — и квадрат распадается на два лёгких куска.',
+ memo:null,
+ gens:[22,23]
+},
+{
+ title:'Плюс-минус',
+ sub:'Множители-соседи вокруг круглого числа',
+ hook:{q:'52 × 48',a:2496},
+ steps:[
+  '==Оба множителя — соседи круглого числа',
+  '52 = 50 + 2,  а 48 = 50 − 2',
+  '(50 + 2) × (50 − 2) = 50² − 2²',
+  '2500 − 4 = 2496',
+  '==Ещё примеры',
+  '69 × 71 = 70² − 1 = 4899',
+  '84 × 86 = 85² − 1 = 7225 − 1 = 7224',
+  '33 × 27 = 30² − 9 = 891'
+ ],
+ why:'Множители-соседи вроде 52 и 48 постоянно попадаются в контрольных: каждый чуть отступил от круглого числа — в разные стороны. Формула (a + b)(a − b) = a² − b² убирает оба отступа сразу — и остаётся одно вычитание.',
+ memo:null,
+ gens:[24]
+},
+{
+ title:'Золотая полочка',
+ sub:'Два факта — и из них получается целое семейство примеров',
+ hook:{q:'37 × 3',a:111},
+ steps:[
+  '==Первая полочка',
+  '37 × 3 = 111',
+  '37 × 6 = 222,   37 × 9 = 333,   37 × 12 = 444',
+  '==Вторая полочка',
+  '7 × 11 × 13 = 1001',
+  '77 × 13 = 1001,   91 × 11 = 1001,   143 × 7 = 1001',
+  'Удвоим, утроим — и дальше:  77 × 26 = 2002,   91 × 33 = 3003'
+ ],
+ why:'Две полочки памяти: 37 × 3 = 111 и 7 × 11 × 13 = 1001. Каждая выскакивает целым семейством примеров — от 37 × 9 = 333 до 91 × 22 = 2002. Так начинают все, кто быстро считает в уме: сначала полочка, потом фокусы. Финальная тренировка вернёт приёмы всего курса.',
+ memo:null,
+ gens:[25,26]
+}
+];
+
+/* ---------- прогресс ---------- */
+var LS='uschet-v1';
+var state={best:{},unlocked:1};
+function load(){try{var s=JSON.parse(localStorage.getItem(LS)||'{}');if(s&&s.best)state.best=s.best;if(s&&s.unlocked)state.unlocked=s.unlocked;}catch(e){}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+var PASS=0.86, TOTAL=15, NEED=Math.ceil(PASS*TOTAL); /* 13 из 15 = 87% ≥ 86% */
+
+/* ---------- экраны ---------- */
+var mapScreen=document.getElementById('map-screen');
+var lessonScreen=document.getElementById('lesson-screen');
+var grid=document.getElementById('lv-grid');
+var lsLvl=document.getElementById('ls-lvl');
+var lsTitle=document.getElementById('ls-title');
+var lsBody=document.getElementById('ls-body');
+var cur=-1, phase='', reveal=0, session=null;
+
+function renderMap(){
+  var h='';
+  LEVELS.forEach(function(L,i){
+    var locked=i+1>state.unlocked;
+    var best=state.best[i]||0;
+    var passed=best>=NEED; /* сохранён лучший только по факту попыток; проходные помечаем */
+    h+='<div class="lv'+(locked?' locked':'')+'">'
+      +'<span class="num">Уровень '+(i+1)+(i===LEVELS.length-1?' · бонус':'')+'</span>'
+      +'<h3>'+L.title+'</h3>'
+      +'<div class="sub">'+L.sub+'</div>'
+      +'<div class="status">';
+    if(locked){
+      h+='🔒 Пройди предыдущий уровень';
+    }else if(passed){
+      h+='<span class="star">⭐</span> Пройден · '+best+'% — можно повторить';
+    }else if(best>0){
+      h+='Лучшая попытка: '+best+'% (нужно '+NEED+' верных из '+TOTAL+') — попробуй ещё';
+    }else{
+      h+='Можно начинать';
+    }
+    h+='</div>';
+    if(!locked)h+='<button type="button" class="go'+(passed?'':' btn-primary')+'" data-lv="'+i+'">'+(passed?'Повторить':'Начать')+' →</button>';
+    h+='</div>';
+  });
+  grid.innerHTML=h;
+  Array.prototype.forEach.call(grid.querySelectorAll('button[data-lv]'),function(b){
+    b.addEventListener('click',function(){openLevel(+b.getAttribute('data-lv'));});
+  });
+}
+
+function openLevel(i){
+  cur=i;phase='hook';reveal=0;session=null;
+  mapScreen.hidden=true;lessonScreen.hidden=false;
+  lsLvl.textContent='Уровень '+(i+1)+(i===LEVELS.length-1?' · бонус':'');
+  lsTitle.textContent=LEVELS[i].title;
+  window.scrollTo(0,0);
+  renderHook();
+}
+
+function backToMap(){
+  cur=-1;session=null;
+  lessonScreen.hidden=true;mapScreen.hidden=false;
+  renderMap();window.scrollTo(0,0);
+}
+
+/* ---------- фаза 1: пример-загадка ---------- */
+function renderHook(){
+  var L=LEVELS[cur];
+  lsBody.innerHTML=
+   '<div class="card">'
+   +'<div class="q-label">Посчитай в уме. Без калькулятора и столбика — честно!</div>'
+   +'<div class="q-num">'+L.hook.q+'</div>'
+   +'<div class="answer-row"><input class="answer" id="ans" inputmode="decimal" autocomplete="off" placeholder="?">'
+   +'<button type="button" class="btn-primary" id="btn-check">Проверить</button></div>'
+   +'<div class="fb" id="fb"></div>'
+   +'<div class="hook-actions"><button type="button" class="btn-ghost" id="btn-skip">Не считаю — покажи, в чём фокус</button></div>'
+   +'</div>';
+  var ans=document.getElementById('ans'),fb=document.getElementById('fb');
+  setTimeout(function(){ans.focus();},50);
+  function done(good){
+    if(good){
+      fb.className='fb ok';
+      fb.innerHTML='<span class="verdict">Верно! Это '+L.hook.a+'.</span> А теперь смотри, как получить ответ ещё быстрее.';
+    }else{
+      fb.className='fb err';
+      fb.innerHTML='<span class="verdict">Ничего страшного. Правильный ответ — '+L.hook.a+'.</span> Сейчас покажу приём, после которого такие примеры считаются на лету.';
+    }
+    document.getElementById('btn-check').hidden=true;
+    ans.disabled=true;
+    var nx=document.createElement('button');
+    nx.type='button';nx.className='btn-primary';nx.textContent='Смотреть разбор →';
+    nx.addEventListener('click',function(){phase='steps';reveal=0;renderSteps();});
+    document.querySelector('.answer-row').appendChild(nx);
+  }
+  document.getElementById('btn-check').addEventListener('click',function(){
+    var v=parseNum(ans.value);
+    if(isNaN(v)){ans.classList.add('err');fb.className='fb err';fb.textContent='Введи число — просто цифрами.';ans.focus();return;}
+    done(eqAns(v,L.hook.a));
+  });
+  ans.addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('btn-check').click();});
+  ans.addEventListener('input',function(){ans.classList.remove('err');fb.className='fb';});
+  document.getElementById('btn-skip').addEventListener('click',function(){done(false);});
+}
+
+/* ---------- фаза 2: пошаговый разбор ---------- */
+function renderSteps(){
+  var L=LEVELS[cur];
+  var steps=L.steps;
+  lsBody.innerHTML='<div class="card"><div class="steps" id="steps"></div>'
+   +'<div class="next-row"><button type="button" class="btn-primary" id="btn-next">Дальше</button></div></div>';
+  var box=document.getElementById('steps'),btn=document.getElementById('btn-next');
+  function addStep(){
+    var s=steps[reveal];reveal++;
+    if(s.indexOf('==')===0){
+      var d=document.createElement('div');d.className='step-head';d.textContent=s.slice(2);box.appendChild(d);
+    }else{
+      var d2=document.createElement('div');d2.className='step';d2.textContent=s;box.appendChild(d2);
+    }
+    if(L.memo&&reveal===steps.length){
+      var m=document.createElement('div');m.className='memo';m.style.marginTop='14px';m.textContent=L.memo;box.appendChild(m);
+    }
+    if(reveal>=steps.length){
+      btn.textContent=L.memo?'Запомнил — что дальше?':'Зачем это удобно? →';
+      btn.removeEventListener('click',addStep);
+      btn.addEventListener('click',function(){phase='why';renderWhy();});
+    }
+    var last=box.lastChild; if(last&&last.scrollIntoView)last.scrollIntoView({block:'nearest',behavior:'smooth'});
+  }
+  btn.addEventListener('click',addStep);
+  addStep();
+}
+
+/* ---------- фаза 3: зачем это нужно ---------- */
+function renderWhy(){
+  var L=LEVELS[cur];
+  lsBody.innerHTML='<div class="card">'
+   +'<div class="q-label">Зачем это удобно</div>'
+   +'<div class="why-text">'+L.why+'</div>'
+   +'<div class="next-row"><button type="button" class="btn-primary" id="btn-go-train">К тренировке →</button></div>'
+   +'</div>';
+  document.getElementById('btn-go-train').addEventListener('click',function(){phase='train';startSession();});
+}
+
+/* ---------- фаза 4: тренировка ---------- */
+function makeTask(gi){return GENS[gi]();}
+function buildSession(i){
+  var L=LEVELS[i];
+  var newN=i===0?TOTAL:(i===LEVELS.length-1?8:9);
+  var tasks=[],used={};
+  function push(t){used[t.q]=1;tasks.push(t);}
+  var guard=0;
+  while(tasks.length<newN&&guard<200){
+    guard++;var t=makeTask(pick(L.gens));
+    if(!used[t.q])push(t);
+  }
+  var earlier=LEVELS.slice(0,i);
+  guard=0;
+  while(tasks.length<TOTAL&&guard<200){
+    guard++;
+    var pool;
+    if(i===LEVELS.length-1){pool=pick(earlier);}
+    else if(earlier.length>=2&&Math.random()<0.6){pool=pick(earlier.slice(earlier.length-2));}
+    else{pool=pick(earlier);}
+    var t2=makeTask(pick(pool.gens));
+    if(!used[t2.q])push(t2);
+  }
+  return shuffle(tasks);
+}
+function startSession(){
+  session={tasks:buildSession(cur),ti:0,ok:0};
+  renderTask();
+}
+function renderTask(){
+  var t=session.tasks[session.ti];
+  var pctBar=Math.round(session.ti/TOTAL*100);
+  lsBody.innerHTML=
+   '<div class="bar-row"><div class="bar"><i style="width:'+pctBar+'%"></i></div>'
+   +'<div class="counter">Задача '+(session.ti+1)+' из '+TOTAL+' · верно: '+session.ok+'</div></div>'
+   +'<div class="card">'
+   +'<div class="q-num">'+t.q+' = ?</div>'
+   +'<div class="answer-row"><input class="answer" id="ans" inputmode="decimal" autocomplete="off" placeholder="?">'
+   +'<button type="button" class="btn-primary" id="btn-ans">Ответить</button></div>'
+   +'<div class="fb" id="fb"></div>'
+   +'</div>';
+  var ans=document.getElementById('ans'),fb=document.getElementById('fb');
+  setTimeout(function(){ans.focus();},50);
+  function next(){session.ti++;if(session.ti>=TOTAL)renderResult();else renderTask();}
+  function answer(){
+    var v=parseNum(ans.value);
+    if(isNaN(v)){ans.classList.add('err');fb.className='fb err';fb.textContent='Введи число — просто цифрами.';ans.focus();return;}
+    var good=eqAns(v,t.a);
+    if(good)session.ok++;
+    ans.disabled=true;document.getElementById('btn-ans').hidden=true;
+    if(good){
+      fb.className='fb ok';
+      fb.innerHTML='<span class="verdict">'+pick(['Верно!','Точно!','Есть!','Именно так!'])+'</span> '+t.a;
+      var nb=document.createElement('button');nb.type='button';nb.className='btn-primary';nb.textContent='Дальше →';
+      nb.addEventListener('click',next);
+      document.querySelector('.answer-row').appendChild(nb);
+      setTimeout(function(){nb.focus();},30);
+    }else{
+      fb.className='fb err';
+      fb.innerHTML='<span class="verdict">Верный ответ: '+fmt(t.a)+'.</span>'
+       +'<div class="hint-box">Подсказка приёма: '+t.hint+'</div>';
+      var nb2=document.createElement('button');nb2.type='button';nb2.className='btn-primary';nb2.textContent='Дальше →';
+      nb2.addEventListener('click',next);
+      document.querySelector('.answer-row').appendChild(nb2);
+      setTimeout(function(){nb2.focus();},30);
+    }
+  }
+  document.getElementById('btn-ans').addEventListener('click',answer);
+  ans.addEventListener('keydown',function(e){if(e.key==='Enter')answer();});
+  ans.addEventListener('input',function(){ans.classList.remove('err');fb.className='fb';});
+}
+function renderResult(){
+  var ok=session.ok,pct=Math.round(ok/TOTAL*100);
+  var passed=ok/TOTAL>=PASS;
+  if(passed){
+    state.best[cur]=Math.max(state.best[cur]||0,pct);
+    state.unlocked=Math.max(state.unlocked,Math.min(cur+2,LEVELS.length));
+    save();
+  }else{
+    state.best[cur]=Math.max(state.best[cur]||0,pct);
+    save();
+  }
+  var hasNext=cur+1<LEVELS.length;
+  var msg,sub='';
+  if(passed){
+    msg='Уровень пройден!';
+    sub=hasNext
+      ?('Открыт следующий уровень: «'+LEVELS[cur+1].title+'». '+ok+' из '+TOTAL+' — '+pct+'%.')
+      :('Весь курс пройден: '+ok+' из '+TOTAL+' — '+pct+'%. Приёмы из книжки Перельмана — теперь твои.');
+  }else{
+    msg=pct+'% — '+(ok>=NEED-2?'до проходных 86% чуть-чуть.':'до проходных 86% не хватило.');
+    sub='Нужно '+NEED+' верных из '+TOTAL+'. Разбери подсказки и попробуй ещё — числа будут новые.';
+  }
+  lsBody.innerHTML=
+   '<div class="card">'
+   +'<div class="result-num">'+pct+'%</div>'
+   +'<div class="result-msg">'+(passed?'🎉 ':'')+msg+'</div>'
+   +'<div class="result-sub">'+sub+'</div>'
+   +'<div class="next-row">'
+   +(passed&&hasNext?'<button type="button" class="btn-primary" id="btn-next-lv">Следующий уровень →</button>':'')
+   +'<button type="button" id="btn-again">Ещё раз, новые числа</button>'
+   +'<button type="button" id="btn-tomap">К карте курса</button>'
+   +'</div></div>';
+  var nb=document.getElementById('btn-next-lv');
+  if(nb)nb.addEventListener('click',function(){openLevel(cur+1);});
+  document.getElementById('btn-again').addEventListener('click',function(){startSession();});
+  document.getElementById('btn-tomap').addEventListener('click',backToMap);
+}
+
+/* ---------- прочее ---------- */
+document.getElementById('back-map').addEventListener('click',function(e){e.preventDefault();backToMap();});
+document.getElementById('btn-reset').addEventListener('click',function(){
+  if(confirm('Сбросить весь прогресс курса?')){try{localStorage.removeItem(LS);}catch(e){}state={best:{},unlocked:1};renderMap();}
+});
+
+load();
+renderMap();
+})();
+</script>
+</body>
+</html>
